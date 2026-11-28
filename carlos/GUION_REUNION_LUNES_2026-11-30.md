@@ -11,7 +11,7 @@ de la tabla de cambios de acierto. Todas coinciden.
 **Estado al 28-11.** Se le sumaron los arreglos acordados, el apéndice de
 análisis por clase y una revisión simulada completa:
 [`revision_paper/RONDA6_REVISION_PATTERN_RECOGNITION.md`](revision_paper/RONDA6_REVISION_PATTERN_RECOGNITION.md),
-resumida en la sección 7. Las dos versiones compilan sin errores: 21 páginas
+resumida en la sección 7. Las dos versiones compilan sin errores: 22 páginas
 en español y 34 en inglés.
 
 ---
@@ -249,8 +249,10 @@ honestidad estadística y la tabla de cambios de acierto. Lo débil:
    - la frase de posicionamiento frente a Neshov en DTD y KTH;
    - por qué CUReT en gris;
    - la licencia de las fotos de KTH;
-   - la frase «la cascada ahorra cómputo, no memoria»;
-   - confirmar en Kaggle el año y el artículo que piden citar para Soil.
+   - la frase «la cascada ahorra cómputo, no memoria».
+
+   La cita de Soil ya quedó resuelta: Kaggle pide citar a Sheth et al. (2025),
+   y ya está en el paper.
 
 ## 8. Agenda sugerida (30–40 min)
 

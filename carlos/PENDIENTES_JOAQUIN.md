@@ -52,9 +52,13 @@ Partí de tu versión (`cb8a2d2`) y apliqué lo que me confirmaste:
 
     Agregué en las dos versiones un párrafo de limitaciones que lo explica.
     Revisalo por si querés matizar algo.
-  - **D1, sigue abierta:** ¿qué año y qué artículo pide citar Kaggle para
-    Soil? Hay que mirarlo en el navegador, porque la página no se puede leer
-    automáticamente.
+  - **D1, resuelta (28-11, noche):** los metadatos públicos del dataset en
+    Kaggle (formato Croissant) dicen: versión 1, publicada el 12-06-2025,
+    licencia CC BY-NC-SA 4.0. Piden citar a Sheth, Mathur, Gupta y Chaurasia,
+    *Eng. Appl. Artif. Intell.* 158 (2025) 111425,
+    doi:10.1016/j.engappai.2025.111425. Agregué esa cita junto a la del dataset
+    en las dos versiones. También aclaré que usamos solo las imágenes
+    originales, sin las generadas con CycleGAN. No tenés que hacer nada.
 
 ## Actualización 23-11: DeepLumina B integrado y versión única del paper
 

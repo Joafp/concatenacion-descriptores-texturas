@@ -52,10 +52,15 @@ Lo revisé sin correr nada y sin depender de Joaquín.
 
   Con eso **M3 queda declarado como limitación**. Correr semillas de ResMLP
   sigue siendo opcional.
-- **D1, la cita de Soil.** Sigue pendiente. Kaggle no se puede leer sin
-  navegador, y no tuve permiso para abrir el repositorio de GitHub de Sheth et
-  al. Hay que mirar a mano en la página de Kaggle el año y el artículo que
-  piden citar.
+- **D1, la cita de Soil. Resuelto (28-11, noche).** Los metadatos Croissant
+  del dataset en Kaggle (JSON público) confirman: versión 1, publicada el
+  12-06-2025, licencia CC BY-NC-SA 4.0. Piden citar a Sheth et al., *Eng. Appl.
+  Artif. Intell.* 158 (2025) 111425, doi:10.1016/j.engappai.2025.111425. Se
+  agregó `sheth2025soil` junto a `ai4alab2025soil` en las dos versiones, con la
+  aclaración de que se excluyen las imágenes generadas con CycleGAN. Para que
+  la versión en inglés siga en 34 páginas, se resumió la frase de trazabilidad
+  del apéndice en Disponibilidad de datos (ahora remite a los archivos
+  `e1_*.csv`).
 
 ## 1. Decisión simulada: revisión mayor
 
@@ -172,11 +177,11 @@ m < τ y la de E1 con m ≤ τ.
 - **Arreglo:** se agregó `ai4alab2025soil` (Kaggle, AI4A Lab,
   *Comprehensive Soil Classification Datasets*, versión 1) en ambas
   versiones.
-- **Falta confirmar en la página de Kaggle:**
-  - el año (2025 es la última actualización visible);
-  - si piden citar un artículo asociado. Neshov cita la versión aumentada con
-    Sheth et al., *Eng. Appl. Artif. Intell.* 158 (2025) 111425.
-- **Estado:** Aplicado, falta confirmar.
+- **Confirmado el 28-11 con los metadatos de Kaggle:**
+  - año 2025 (versión 1 publicada el 12-06-2025), licencia CC BY-NC-SA 4.0;
+  - el artículo que piden citar es Sheth et al., *Eng. Appl. Artif. Intell.*
+    158 (2025) 111425. Se agregó como `sheth2025soil`.
+- **Estado:** Resuelto.
 
 **D2 (menor). Posicionamiento frente al estado del arte.**
 
@@ -304,5 +309,5 @@ de BibTeX: 21 páginas en español y 34 en inglés.
 4. **¿Queda el apéndice de análisis por clase?** Pesa 2 páginas sobre un
    límite de 35.
 5. **Cosas menores:** la frase de posicionamiento (D2), CUReT en gris (D3),
-   la licencia de KTH (D4), la frase sobre memoria (P1), la cita de Soil (D1)
-   y la frase de DeepLumina B (ver el guion).
+   la licencia de KTH (D4), la frase sobre memoria (P1) y la frase de
+   DeepLumina B (ver el guion). La cita de Soil (D1) ya está resuelta.
