@@ -155,7 +155,7 @@ The panel also includes two always-on ensembles. Both evaluate 15 heads on four-
 
 \section{Experimental protocol}
 
-A condition is defined by an outer split and an evaluation configuration. DTD uses its ten official tests, with the training and validation sets combined for inner selection and exact training duplicates of test images removed \citep{cimpoi2014dtd}. FMD and Soil use five stratified group folds for each of seeds 42, 123 and 2026 \citep{sharan2013fmd}. Soil comprises 1,140 original images after exact deduplication and groups related file families. CUReT uses a grayscale subset of 61 classes and 92 common capture conditions. Alternating the condition IDs gives two complementary halves of 46 conditions \citep{varma2003filter}. Outex uses an official TC 00013 split with 680 images on each side \citep{ojala2002outex}. KTH-TIPS2-b uses four splits that each hold out a complete physical sample per class \citep{mallikarjuna2005kth,scabini2023radam}.
+A condition is defined by an outer split and an evaluation configuration. DTD uses its ten official tests, with the training and validation sets combined for inner selection and exact training duplicates of test images removed \citep{cimpoi2014dtd}. FMD and Soil use five stratified group folds for each of seeds 42, 123 and 2026 \citep{sharan2013fmd}. Soil comprises 1,140 original images from version 1 of a public soil collection \citep{ai4alab2025soil} after exact deduplication and groups related file families. CUReT uses a grayscale subset of 61 classes and 92 common capture conditions. Alternating the condition IDs gives two complementary halves of 46 conditions \citep{varma2003filter}. Outex uses an official TC 00013 split with 680 images on each side \citep{ojala2002outex}. KTH-TIPS2-b uses four splits that each hold out a complete physical sample per class \citep{mallikarjuna2005kth,scabini2023radam}.
 
 The linear SVM uses $C=1$, balanced class weights, squared hinge loss, $L_2$ regularization, a tolerance of $10^{-4}$, and at most 10,000 iterations. ResMLP uses a width of 256, three residual blocks, layer normalization, GELU, and dropout of 0.1. AdamW uses a learning rate of $10^{-3}$, weight decay of $10^{-4}$, batch size 256, and at most 100 epochs. Early stopping restores the best training-loss checkpoint after ten epochs without an improvement of at least $10^{-4}$.
 
@@ -317,7 +317,7 @@ The first contrast counts corrections minus lost correct predictions among escal
 
 \subsection{Observed online latency}
 
-The margin-gated ensemble lowers mean latency relative to direct Top-4 in all twelve dataset--classifier combinations. SVM latency falls from 245.06 to 39.93 ms per image, with accuracy changing from 94.23\% to 93.96\%. For ResMLP, latency falls from 232.76 to 36.10 ms and accuracy rises from 94.02\% to 94.39\%. On KTH-TIPS2-b, accuracy falls by 1.60 and 1.51 points respectively; on Outex it rises by 3.24 points with ResMLP. On Soil, even as mean latency drops, the 95th percentile rises from 117.6 to 136.7 ms for SVM and from 128.4 to 145.4 ms for ResMLP. Escalated inputs can incur the cost of both stages (Table~\ref{tab:panel}).
+The margin-gated ensemble lowers mean latency relative to direct Top-4 in all twelve dataset--classifier combinations (Table~\ref{tab:panel}). SVM latency falls from 245.06 to 39.93 ms per image, with accuracy changing from 94.23\% to 93.96\%. For ResMLP, latency falls from 232.76 to 36.10 ms and accuracy rises from 94.02\% to 94.39\%. On KTH-TIPS2-b, accuracy falls by 1.60 and 1.51 points respectively; on Outex it rises by 3.24 points with ResMLP. On Soil, even as mean latency drops, the 95th percentile rises from 117.6 to 136.7 ms for SVM and from 128.4 to 145.4 ms for ResMLP. These percentiles pool the calls of each dataset, head and policy and are not shown in the table. Escalated inputs can incur the cost of both stages.
 
 \begin{table}[htbp]
 \centering
@@ -475,12 +475,12 @@ Self-sup. / multimodal & DINOv2-S & \nolinkurl{vit_small_patch14_dinov2.lvd142m}
 \toprule
 Dataset & Cond. & Top-4 & Top-4 + N-grams & $\Delta$ (pp) \\
 \midrule
-DTD & 10 & 0.8703 & 0.8636 & -0.67 \\
-FMD & 15 & 0.9823 & 0.9807 & -0.17 \\
-CUReT & 2 & 0.9986 & 0.9988 & +0.02 \\
-Outex & 1 & 0.9294 & 0.9618 & +3.24 \\
-Soil & 15 & 0.9272 & 0.9257 & -0.15 \\
-KTH-TIPS2-b & 4 & 0.9575 & 0.9628 & +0.53 \\
+DTD & 10 & 0.8703 & 0.8636 & $-0.67$ \\
+FMD & 15 & 0.9823 & 0.9807 & $-0.17$ \\
+CUReT & 2 & 0.9986 & 0.9988 & $+0.02$ \\
+Outex & 1 & 0.9294 & 0.9618 & $+3.24$ \\
+Soil & 15 & 0.9272 & 0.9257 & $-0.15$ \\
+KTH-TIPS2-b & 4 & 0.9575 & 0.9628 & $+0.53$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -719,12 +719,12 @@ The pooled error counts in E1 give more weight to datasets with more test calls.
 \toprule
 Dataset & Conditions & Mean & Minimum & Maximum & Gains & Ties & Losses \\
 \midrule
-DTD & 10 & +0.085 & -0.319 & +0.479 & 6 & 0 & 4 \\
-FMD & 5 & +0.100 & +0.000 & +0.500 & 1 & 4 & 0 \\
-CUReT & 2 & -0.071 & -0.143 & +0.000 & 0 & 1 & 1 \\
-Outex & 1 & -0.294 & -0.294 & -0.294 & 0 & 0 & 1 \\
-Soil & 5 & +0.175 & +0.000 & +0.439 & 2 & 3 & 0 \\
-KTH-TIPS2-b & 4 & +0.084 & -0.084 & +0.421 & 1 & 2 & 1 \\
+DTD & 10 & $+0.085$ & $-0.319$ & $+0.479$ & 6 & 0 & 4 \\
+FMD & 5 & $+0.100$ & $+0.000$ & $+0.500$ & 1 & 4 & 0 \\
+CUReT & 2 & $-0.071$ & $-0.143$ & $+0.000$ & 0 & 1 & 1 \\
+Outex & 1 & $-0.294$ & $-0.294$ & $-0.294$ & 0 & 0 & 1 \\
+Soil & 5 & $+0.175$ & $+0.000$ & $+0.439$ & 2 & 3 & 0 \\
+KTH-TIPS2-b & 4 & $+0.084$ & $-0.084$ & $+0.421$ & 1 & 2 & 1 \\
 \bottomrule
 \end{tabular}
 \end{table}

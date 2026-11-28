@@ -14,7 +14,7 @@ We believe the study would interest readers working on feature fusion and cost-a
 
 **Public benchmarks.** We use DTD, FMD, grayscale CUReT, Outex TC 00013, KTH-TIPS2-b, and the original-image subset of the Comprehensive Soil Classification Datasets. The data guide links the manifests and original distributions or archived source descriptions.
 
-**Validation measures.** We report accuracy and, where available in the paired analyses, macro-precision, macro-recall, and macro-F1. The online experiment measures single-image latency, including mean and tail behavior, from the calls that make the predictions. For the fixed Top-4 cascade, the evaluation reports escalation rate and projected extraction cost.
+**Validation measures.** We report accuracy and, where available in the paired analyses, macro-precision, macro-recall, and macro-F1. For the fixed Top-4 cascade we also report the standard deviation across conditions, Cohen's kappa, per-class confusion matrices, and misclassified examples. The online experiment measures single-image latency, including mean and tail behavior, from the calls that make the predictions. For the fixed Top-4 cascade, the evaluation reports escalation rate and projected extraction cost.
 
 Sincerely,
 

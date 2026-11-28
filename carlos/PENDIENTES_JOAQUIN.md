@@ -34,6 +34,17 @@ Partí de tu versión (`cb8a2d2`) y apliqué lo que me confirmaste:
 - **Para el lunes.** Las decisiones abiertas están en
   `GUION_REUNION_LUNES_2026-11-30.md`: DeepLumina B en el texto o no, la
   latencia de E1 como trabajo futuro y el envío.
+- **Revisión simulada para Pattern Recognition:**
+  `revision_paper/RONDA6_REVISION_PATTERN_RECOGNITION.md`. Ya apliqué en las
+  dos versiones la cita de Soil, la aclaración del p95, los signos menos y la
+  carta. Para vos hay cuatro preguntas:
+  - **M1.** ¿Por qué Individual no coincide con k = 1? Con SVM solo difiere
+    KTH; con ResMLP difieren los seis datasets, con Outex en 94,85 frente a
+    92,21.
+  - **M2.** ¿Por qué Top-4 y Completa-22 cambian entre la tabla estática y
+    el panel? Pasa con ResMLP en Outex y KTH, y con Completa-22 SVM en Outex.
+  - **M4.** ¿El panel escala con m < τ y E1 con m ≤ τ a propósito?
+  - **D1.** ¿Qué año y qué artículo pide citar Kaggle para Soil?
 
 ## Actualización 23-11: DeepLumina B integrado y versión única del paper
 

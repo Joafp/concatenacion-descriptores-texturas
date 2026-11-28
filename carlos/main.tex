@@ -241,7 +241,7 @@ El panel incluye dos ensambles de uso directo. Ambos aplican 15 cabezas sobre su
 
 \section{Protocolo experimental}
 
-La unidad experimental es una condición, definida por una partición externa y una configuración de evaluación. DTD usa sus diez tests oficiales, con entrenamiento y validación unidos para la selección interna y deduplicación de entrenamiento frente al test \citep{cimpoi2014dtd}. FMD y Soil usan cinco folds estratificados y agrupados con cada una de las semillas 42, 123 y 2026 \citep{sharan2013fmd}. Soil usa 1.140 imágenes originales tras eliminar duplicados exactos y agrupa familias de archivos. CUReT usa un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones \citep{varma2003filter}. Outex usa una partición oficial de la suite TC 00013 (680 imágenes por lado) \citep{ojala2002outex}. KTH-TIPS2-b evalúa cuatro particiones que reservan una muestra física por clase para test y entrenan con las otras tres \citep{mallikarjuna2005kth,scabini2023radam}.
+La unidad experimental es una condición, definida por una partición externa y una configuración de evaluación. DTD usa sus diez tests oficiales, con entrenamiento y validación unidos para la selección interna y deduplicación de entrenamiento frente al test \citep{cimpoi2014dtd}. FMD y Soil usan cinco folds estratificados y agrupados con cada una de las semillas 42, 123 y 2026 \citep{sharan2013fmd}. Soil usa 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil}, tras eliminar duplicados exactos, y agrupa familias de archivos. CUReT usa un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones \citep{varma2003filter}. Outex usa una partición oficial de la suite TC 00013 (680 imágenes por lado) \citep{ojala2002outex}. KTH-TIPS2-b evalúa cuatro particiones que reservan una muestra física por clase para test y entrenan con las otras tres \citep{mallikarjuna2005kth,scabini2023radam}.
 
 La SVM lineal usa $C=1$, ponderación balanceada, pérdida cuadrática \emph{hinge}, regularización $L_2$, tolerancia $10^{-4}$ y hasta 10.000 iteraciones. ResMLP es una cabeza residual sobre vectores: dimensión interna 256, tres bloques, normalización de capa, GELU y \emph{dropout} 0,1. Se ajusta con AdamW, tasa $10^{-3}$, decaimiento $10^{-4}$, lotes de 256 y hasta 100 épocas. La parada restaura el mejor estado según la pérdida de entrenamiento, con paciencia de diez épocas y cambio mínimo de $10^{-4}$. Para el ranking y la selección de ruta se usa macro-F1. La métrica principal de reporte es accuracy, la proporción de imágenes correctamente clasificadas. La precisión mide el acierto entre las predicciones de cada clase y el recall mide la recuperación entre sus ejemplos reales. Sus promedios macro dan el mismo peso a cada clase. El macro-F1 promedia el F1 calculado por clase. Las tres métricas complementarias están disponibles para el panel propio y se usa macro-F1 en los contrastes que lo requieren.
 
@@ -417,7 +417,7 @@ La primera resta los aciertos perdidos de los errores corregidos entre las llama
 
 \subsection{Latencia observada de nuestras políticas}
 
-En el panel online (Tabla~\ref{tab:panel}), el margen con ensamble reduce la latencia media de Top-4 en las doce combinaciones. Con SVM, la media pasa de 245,06 a 39,93 ms y la accuracy de 94,23\,\% a 93,96\,\%. Con ResMLP, la latencia pasa de 232,76 a 36,10 ms y la accuracy de 94,02\,\% a 94,39\,\%. Los efectos varían por dataset. En KTH-TIPS2-b, la accuracy baja 1,60 y 1,51 puntos con SVM y ResMLP. En Outex sube 3,24 puntos con ResMLP. En Soil mejora la latencia media, pero el percentil 95 del margen con ensamble sube de 117,6 a 136,7 ms con SVM y de 128,4 a 145,4 ms con ResMLP. Los casos que requieren rescate pueden pagar el costo de las dos etapas.
+En el panel online (Tabla~\ref{tab:panel}), el margen con ensamble reduce la latencia media de Top-4 en las doce combinaciones. Con SVM, la media pasa de 245,06 a 39,93 ms y la accuracy de 94,23\,\% a 93,96\,\%. Con ResMLP, la latencia pasa de 232,76 a 36,10 ms y la accuracy de 94,02\,\% a 94,39\,\%. Los efectos varían por dataset. En KTH-TIPS2-b, la accuracy baja 1,60 y 1,51 puntos con SVM y ResMLP. En Outex sube 3,24 puntos con ResMLP. En Soil mejora la latencia media, pero el percentil 95 del margen con ensamble sube de 117,6 a 136,7 ms con SVM y de 128,4 a 145,4 ms con ResMLP. Estos percentiles reúnen las llamadas de cada dataset, cabeza y política y no figuran en la tabla. Los casos que requieren rescate pueden pagar el costo de las dos etapas.
 
 \begin{table}[pos=htbp]
 \centering
@@ -582,12 +582,12 @@ Autosup./multimodal & DINOv2-S & \texttt{vit\_small\_patch14\_dinov2.lvd142m} & 
 \toprule
 Dataset & Cond. & Top-4 & Top-4 + N-gramas & $\Delta$ (pp) \\
 \midrule
-DTD & 10 & 0,8703 & 0,8636 & -0,67 \\
-FMD & 15 & 0,9823 & 0,9807 & -0,17 \\
-CUReT & 2 & 0,9986 & 0,9988 & +0,02 \\
-Outex & 1 & 0,9294 & 0,9618 & +3,24 \\
-Soil & 15 & 0,9272 & 0,9257 & -0,15 \\
-KTH-TIPS2-b & 4 & 0,9575 & 0,9628 & +0,53 \\
+DTD & 10 & 0,8703 & 0,8636 & $-0{,}67$ \\
+FMD & 15 & 0,9823 & 0,9807 & $-0{,}17$ \\
+CUReT & 2 & 0,9986 & 0,9988 & $+0{,}02$ \\
+Outex & 1 & 0,9294 & 0,9618 & $+3{,}24$ \\
+Soil & 15 & 0,9272 & 0,9257 & $-0{,}15$ \\
+KTH-TIPS2-b & 4 & 0,9575 & 0,9628 & $+0{,}53$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -835,12 +835,12 @@ DTD aporta 18.800 llamadas al recuento por imagen y Outex aporta 680. El estiman
 \toprule
 Dataset & Cond. & Media & Mín. & Máx. & Ganancias & Empates & Pérdidas \\
 \midrule
-DTD & 10 & +0,085 & -0,319 & +0,479 & 6 & 0 & 4 \\
-FMD & 5 & +0,100 & +0,000 & +0,500 & 1 & 4 & 0 \\
-CUReT & 2 & -0,071 & -0,143 & +0,000 & 0 & 1 & 1 \\
-Outex & 1 & -0,294 & -0,294 & -0,294 & 0 & 0 & 1 \\
-Soil & 5 & +0,175 & +0,000 & +0,439 & 2 & 3 & 0 \\
-KTH-TIPS2-b & 4 & +0,084 & -0,084 & +0,421 & 1 & 2 & 1 \\
+DTD & 10 & $+0{,}085$ & $-0{,}319$ & $+0{,}479$ & 6 & 0 & 4 \\
+FMD & 5 & $+0{,}100$ & $+0{,}000$ & $+0{,}500$ & 1 & 4 & 0 \\
+CUReT & 2 & $-0{,}071$ & $-0{,}143$ & $+0{,}000$ & 0 & 1 & 1 \\
+Outex & 1 & $-0{,}294$ & $-0{,}294$ & $-0{,}294$ & 0 & 0 & 1 \\
+Soil & 5 & $+0{,}175$ & $+0{,}000$ & $+0{,}439$ & 2 & 3 & 0 \\
+KTH-TIPS2-b & 4 & $+0{,}084$ & $-0{,}084$ & $+0{,}421$ & 1 & 2 & 1 \\
 \bottomrule
 \end{tabular}
 \end{table}

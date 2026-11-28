@@ -4,10 +4,15 @@ Fecha: 2026-11-27, actualizado el 28-11. Uso de Carlos, para la reunión con
 el profesor y Joaquín.
 
 Este documento compara la versión de Joaquín (commit `cb8a2d2`, del 26-11)
-con la que integramos el 23-11 (`7ec6334`). La versión nueva compila sin
-errores ni referencias rotas: 19 páginas en pdfLaTeX local. Verifiqué contra
-las tablas las cifras principales: medias, Wilcoxon, intervalos, no
-inferioridad y totales de la tabla de cambios de acierto. Todas coinciden.
+con la que integramos el 23-11 (`7ec6334`). Verifiqué contra las tablas las
+cifras principales: medias, Wilcoxon, intervalos, no inferioridad y totales
+de la tabla de cambios de acierto. Todas coinciden.
+
+**Estado al 28-11.** Se le sumaron los arreglos acordados, el apéndice de
+análisis por clase y una revisión simulada completa:
+[`revision_paper/RONDA6_REVISION_PATTERN_RECOGNITION.md`](revision_paper/RONDA6_REVISION_PATTERN_RECOGNITION.md),
+resumida en la sección 7. Las dos versiones compilan sin errores: 21 páginas
+en español y 34 en inglés.
 
 ---
 
@@ -138,6 +143,22 @@ La política con ensamble pierde 1,60 pp con SVM y 1,51 con ResMLP. En Soil
 baja la latencia media, pero sube el percentil 95. Ambas cosas están en el
 resumen y en la discusión como límites.
 
+**9. «¿Por qué Individual no coincide con el primer punto de la curva?»**
+(Lo puede notar un lector atento.)
+- **Con SVM** coinciden en cinco datasets. Solo difiere KTH (94,15 frente a
+  93,60), porque Individual viene de un archivo de KTH que tiene una reserva
+  sobre la agrupación interna.
+- **Con ResMLP** difieren en los seis, sobre todo en Outex (94,85 frente a
+  92,21).
+- **Respuesta honesta:** lo está revisando Joaquín; puede deberse a otra
+  corrida o a otro ranking.
+
+**10. «¿Por qué cambia Top-4 entre la tabla estática y el panel online?»**
+- **Soil con SVM:** está explicado (ViT-B/16 cambia al reextraer).
+- **Outex y KTH con ResMLP, y Completa-22 en Outex:** todavía falta la frase
+  que lo explique. Candidatas: las matrices históricas de ViT y DeiT en Outex
+  y el reentrenamiento de ResMLP. Lo revisa Joaquín.
+
 ## 4. Números para tener a mano
 
 | Qué | Valor |
@@ -193,7 +214,38 @@ quedó repuesto como apéndice.
 | 16 | Receta de HyTexNet | Resuelto: solo se usan cifras publicadas. |
 | — | Carta de presentación | Borrador en `revision_paper/COVER_LETTER_DRAFT.md`: revisar y firmar. |
 
-## 7. Agenda sugerida (30–40 min)
+## 7. Revisión simulada del 28-11 (resumen)
+
+**Decisión simulada: revisión mayor.** Lo fuerte: la trazabilidad, la
+honestidad estadística y la tabla de cambios de acierto. Lo débil:
+- el ahorro del 75 % es proyectado;
+- la latencia medida es de otra política;
+- hay diferencias sin explicar con ResMLP.
+
+**Ya aplicado en ambas versiones:**
+- la cita del dataset Soil, que no tenía;
+- la aclaración de que el p95 no está en la tabla del panel;
+- los signos menos en dos tablas;
+- la carta, con las métricas nuevas.
+
+**Para decidir el lunes:**
+1. ¿Se mide E1 en línea antes de enviar, o se refuerza el encuadre como
+   «método de evaluación pareada»?
+2. Joaquín explica las diferencias de ResMLP (preguntas 9 y 10). ¿Corremos
+   semillas de ResMLP?
+3. **Resumen:** ¿agregamos que el margen no se distingue del puntaje máximo
+   ni de la entropía (p de Holm de 1,0 y 0,84), y que con SVM Top-4 no es no
+   inferior a Completa-22 (cota de −1,80)? Un revisor lo va a señalar si no
+   lo decimos.
+4. ¿Queda el apéndice nuevo? Pesa 2 páginas; el límite es 35.
+5. **Cosas menores:**
+   - la frase de posicionamiento frente a Neshov en DTD y KTH;
+   - por qué CUReT en gris;
+   - la licencia de las fotos de KTH;
+   - la frase «la cascada ahorra cómputo, no memoria»;
+   - confirmar en Kaggle el año y el artículo que piden citar para Soil.
+
+## 8. Agenda sugerida (30–40 min)
 
 1. **Estado y revista** (3 min): Pattern Recognition, versiones en inglés y
    en español.
@@ -207,6 +259,8 @@ quedó repuesto como apéndice.
      kappa)?
    - ¿Mencionamos DeepLumina B?
    - ¿Aceptamos la latencia de E1 como trabajo futuro?
+   - ¿Cambiamos el resumen (puntos DA2 y DA3 de la revisión)?
+   - Diferencias de ResMLP: qué explica Joaquín y si hacen falta semillas.
    - Declaración de IA.
    - ¿Enviamos ya o esperamos algo?
 5. **Próximos pasos y fechas** (5 min).
