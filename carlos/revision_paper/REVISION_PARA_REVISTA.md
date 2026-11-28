@@ -23,7 +23,7 @@ La [versión en español](../main_topk_margen.pdf) conserva el formato de revisi
 
 ## Pendientes de envío
 
-1. La guía específica se consultó el 26 de noviembre de 2026. El PDF en inglés tiene 32 páginas y 38 referencias; usa una columna, Times New Roman y doble espacio. Se ajustaron los márgenes, los tamaños tipográficos, la numeración de anexos y la carta. La guía contiene dos formulaciones sobre el conteo de anexos. El manuscrito entra en el rango de 20 a 35 páginas contando el PDF completo y también sin las páginas que contienen únicamente anexos. [Guía para autores](https://www.sciencedirect.com/journal/pattern-recognition/publish/guide-for-authors)
+1. La guía específica se consultó el 26 de noviembre de 2026. El PDF en inglés tiene 34 páginas desde el 28-11, por el apéndice de análisis por clase, y 38 referencias; usa una columna, Times New Roman y doble espacio. Se ajustaron los márgenes, los tamaños tipográficos, la numeración de anexos y la carta. La guía contiene dos formulaciones sobre el conteo de anexos. El manuscrito entra en el rango de 20 a 35 páginas contando el PDF completo y también sin las páginas que contienen únicamente anexos. [Guía para autores](https://www.sciencedirect.com/journal/pattern-recognition/publish/guide-for-authors)
 2. Se confirmó ausencia de financiamiento y de conflictos de intereses. Quedan la aprobación del texto final, la revisión de contribuciones y exclusividad, y el archivo Word de la declaración de intereses que la guía pide generar con la herramienta de Elsevier. A pedido de Joaquín, el PDF de revisión omite el texto de asistencia de IA. La declaración para la versión de envío y los créditos de las figuras requieren revisión de los autores. [Política de IA de Elsevier](https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals)
 3. La verificación de resultados archivados pasó en una exportación independiente de Git. Volver a entrenar o medir requiere los datasets y reconstruir los pesos, cabezas y embeddings en el entorno experimental. [Verificación reproducible](#verificar-la-evidencia-del-paper)
 4. Para una cifra de ahorro físico de la cascada exacta queda pendiente su medición pareada. El manuscrito atribuye el ahorro del 75 % al modelo de extracción. [Alcance de las trazas disponibles](#alcance-de-las-trazas-disponibles)
@@ -83,3 +83,11 @@ La [inspección de procedencia de ViT](../../results/analysis/vit_provenance_202
 ## Registro editorial de asistencia
 
 OpenAI Codex (GPT-6) asistió en la reorganización y revisión de la prosa, la versión en inglés, la preparación en LaTeX y la comprobación de conteos contra archivos existentes. En las Figuras 1 y 2 asistió con el código TikZ y los rótulos. En las figuras de resultados asistió con el código y el rotulado de Matplotlib; los valores provienen de los CSV versionados. Los autores deben revisar el alcance completo antes del envío y confirmar si hubo herramientas adicionales.
+
+Claude (Anthropic), usado por Carlos Ayala en Claude Code, asistió en:
+- el análisis por imagen de E1 (scripts de `carlos/analisis_paper/`), incluidas las matrices de confusión y la elección de ejemplos de KTH-TIPS2-b;
+- revisiones de consistencia del manuscrito contra los archivos del repositorio;
+- redacción y edición en español, y su traducción al inglés en los apéndices agregados el 28-11;
+- el código LaTeX y pgfplots de las tablas y figuras de esos apéndices.
+
+Los valores provienen de las predicciones y los CSV versionados. Los autores son responsables de revisarlos antes del envío.

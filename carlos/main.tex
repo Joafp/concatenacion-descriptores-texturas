@@ -29,6 +29,8 @@
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \definecolor{figblue}{HTML}{1B416C}
 \definecolor{figteal}{HTML}{087B76}
 \definecolor{figink}{HTML}{1D2938}
@@ -318,7 +320,7 @@ Como comparación complementaria, la evaluación archivada por macro-F1 incluye 
 
 \subsection{Cuándo conviene activar la concatenación}
 
-La Tabla~\ref{tab:cascada} compara las dos rutas sobre las mismas imágenes. Con SVM, el margen escala el 21,1\,\% en promedio y la accuracy pasa de 94,44\,\% a 94,46\,\%. El costo proyectado cae un 75,0\,\%, de 468,3 a 117,1 ms por imagen. La mayor ganancia ocurre en Soil ($+0{,}18$ puntos porcentuales) y la mayor pérdida en Outex ($-0{,}29$). La precisión, el recall y el F1 macro de ambas rutas figuran en la Tabla~\ref{tab:e1-macro}. Con ResMLP sobre los bloques elegidos para SVM, la cascada escala el 22,5\,\% y obtiene 94,24\,\% frente a 94,28\,\% del uso directo. La Tabla~\ref{tab:e4-datasets} desglosa el resultado por dataset.
+La Tabla~\ref{tab:cascada} compara las dos rutas sobre las mismas imágenes. Con SVM, el margen escala el 21,1\,\% en promedio y la accuracy pasa de 94,44\,\% a 94,46\,\%. El costo proyectado cae un 75,0\,\%, de 468,3 a 117,1 ms por imagen. La mayor ganancia ocurre en Soil ($+0{,}18$ puntos porcentuales) y la mayor pérdida en Outex ($-0{,}29$). La precisión, el recall y el F1 macro de ambas rutas figuran en la Tabla~\ref{tab:e1-macro}; la dispersión entre condiciones, el kappa de Cohen y las matrices de confusión, en el Apéndice~\ref{app:por-clase}. Con ResMLP sobre los bloques elegidos para SVM, la cascada escala el 22,5\,\% y obtiene 94,24\,\% frente a 94,28\,\% del uso directo. La Tabla~\ref{tab:e4-datasets} desglosa el resultado por dataset.
 
 \begin{table}[pos=htbp]
 \centering
@@ -496,7 +498,7 @@ Fuentes: Neshov, Tabla 4. HyTexNet, Tabla 1 para KTH-TIPS2-b y Figura 9 y Secci�
 
 Compartir la métrica o el nombre del dataset permite ubicar los resultados. La comparación directa requiere verificar las particiones, las imágenes y la receta. En KTH-TIPS2-b, por ejemplo, nuestras particiones excluyen del entrenamiento la muestra física completa que se evalúa en test. Para CUReT usamos imágenes en gris y agrupamos por condición de captura. El Soil de nuestro panel se construyó a partir de imágenes originales deduplicadas. En Outex TC 00013 ambos estudios usan la partición oficial. La cifra publicada de RGB Pixel N-grams selecciona el mejor resultado entre tres familias de clasificadores. Nuestra ablación fija la cabeza SVM y agrega un bloque comprimido.
 
-Los artículos aportan otras medidas para preguntas específicas. Neshov informa dispersión entre particiones y complejidad del backbone. HyTexNet presenta curvas de aprendizaje, matrices de confusión, robustez y estabilidad entre inicializaciones. Las AUC-ROC y AUC-PR de Chang evalúan la detección de contornos en DRIVE. Nuestro análisis por imagen estudia qué errores dirige la compuerta a Top-4.
+Los artículos aportan otras medidas para preguntas específicas. Neshov informa dispersión entre particiones y complejidad del backbone. HyTexNet presenta curvas de aprendizaje, matrices de confusión, robustez y estabilidad entre inicializaciones. Las AUC-ROC y AUC-PR de Chang evalúan la detección de contornos en DRIVE. Nuestro análisis por imagen estudia qué errores dirige la compuerta a Top-4, y el Apéndice~\ref{app:por-clase} incluye matrices de confusión y ejemplos mal clasificados.
 
 \FloatBarrier
 \section{Discusión y limitaciones}
@@ -617,6 +619,118 @@ Media & 94,37 & 93,59 & 93,67 & 94,37 & 93,62 & 93,68 \\
 \bottomrule
 \end{tabular}
 \end{table}
+\FloatBarrier
+
+\section{Análisis por clase y dispersión entre condiciones}\label{app:por-clase}
+
+La Tabla~\ref{tab:e1-dispersion} agrega a las medias de E1 la desviación estándar entre condiciones y el kappa de Cohen medio. La desviación describe la variación entre particiones, que pueden compartir imágenes, y no es un intervalo para la media del dataset. El kappa descuenta el acuerdo esperado por azar dadas las frecuencias de clase y ordena las dos rutas igual que la accuracy en los seis datasets.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Accuracy de E1 con SVM como media $\pm$ desviación estándar entre condiciones (\%), y kappa de Cohen medio. Outex tiene una sola condición. La última fila da el mismo peso a cada dataset.}
+\label{tab:e1-dispersion}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{Kappa} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Dataset & Cond. & Top-4 directo & Cascada Top-4 & Directo & Cascada \\
+\midrule
+DTD & 10 & $87{,}03\pm0{,}81$ & $87{,}11\pm0{,}75$ & 0,8674 & 0,8683 \\
+FMD & 5 & $98{,}20\pm1{,}68$ & $98{,}30\pm1{,}60$ & 0,9800 & 0,9811 \\
+CUReT & 2 & $99{,}86\pm0{,}05$ & $99{,}79\pm0{,}15$ & 0,9986 & 0,9978 \\
+Outex & 1 & 92,94 & 92,65 & 0,9284 & 0,9254 \\
+Soil & 5 & $92{,}89\pm1{,}77$ & $93{,}07\pm1{,}95$ & 0,9131 & 0,9153 \\
+KTH-TIPS2-b & 4 & $95{,}75\pm3{,}36$ & $95{,}83\pm3{,}45$ & 0,9532 & 0,9542 \\
+\midrule
+Media & 27 & 94,44 & 94,46 & 0,9401 & 0,9404 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:confusion} muestra las matrices de confusión de la cascada en FMD y KTH-TIPS2-b. Ambos datasets tienen pocas clases (10 y 11) y, en E1, cada imagen aparece una sola vez en el test: 1.000 imágenes en los cinco folds de FMD y 4.752 en las cuatro particiones de KTH-TIPS2-b. Las matrices de Top-4 directo difieren en 2 celdas en FMD y en 8 en KTH-TIPS2-b, ninguna en más de cuatro imágenes. En FMD, el recall de cada clase es al menos 0,96. En KTH-TIPS2-b, el error se concentra en el algodón: el 23\,\% de sus imágenes se asigna a lino y el 6\,\% a pana, y su recall es 0,655 con ambas rutas. El recall de las otras diez clases es al menos 0,94. HyTexNet señala la misma confusión entre lino y algodón \citep{gupta2026hytexnet}. En nuestras particiones, el error depende de la muestra física: de las 100 imágenes de algodón que la cascada asigna a lino, 81 pertenecen a la muestra b, que forma el test de una sola partición. La Figura~\ref{fig:errores-kth} sugiere una explicación: esa muestra tiene una trama abierta con los hilos visibles, como el lino, mientras que las muestras a, c y d tienen un tejido más cerrado y otro color. Como la muestra de test no participa del entrenamiento, este error refleja el cambio entre muestras físicas que evalúa el protocolo.
+
+\begin{figure}[pos=htbp]
+\centering
+\pgfplotsset{
+  confusion/.style={
+    width=6.4cm, height=6.4cm, scale only axis=false,
+    enlargelimits=false, axis on top,
+    colormap={azul}{color(0)=(white) color(1)=(figblue!55)},
+    point meta min=0, point meta max=100,
+    y dir=reverse, tick style={draw=none},
+    x tick label style={rotate=90, font=\scriptsize},
+    y tick label style={font=\scriptsize},
+    xlabel={Clase predicha}, ylabel={Clase real},
+    label style={font=\footnotesize}, title style={font=\footnotesize},
+    nodes near coords={\pgfmathfloatifflags{\pgfplotspointmeta}{0}{}{\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}},
+    nodes near coords style={font=\sffamily\tiny, anchor=center},
+    name=ax,
+  }
+}
+\begin{tikzpicture}[baseline=(ax.north)]
+\begin{axis}[confusion, title={(a) FMD},
+  xtick={0,...,9}, ytick={0,...,9},
+  xticklabels={tela,follaje,vidrio,cuero,metal,papel,plástico,piedra,agua,madera},
+  yticklabels={tela,follaje,vidrio,cuero,metal,papel,plástico,piedra,agua,madera}]
+\addplot[matrix plot*, point meta=explicit, mesh/cols=10, mesh/rows=10] table[meta=v, row sep=\\]{
+x y v\\
+0 0 99\\ 1 0 0\\ 2 0 0\\ 3 0 0\\ 4 0 0\\ 5 0 1\\ 6 0 0\\ 7 0 0\\ 8 0 0\\ 9 0 0\\
+0 1 0\\ 1 1 100\\ 2 1 0\\ 3 1 0\\ 4 1 0\\ 5 1 0\\ 6 1 0\\ 7 1 0\\ 8 1 0\\ 9 1 0\\
+0 2 0\\ 1 2 0\\ 2 2 99\\ 3 2 0\\ 4 2 0\\ 5 2 0\\ 6 2 1\\ 7 2 0\\ 8 2 0\\ 9 2 0\\
+0 3 0\\ 1 3 0\\ 2 3 0\\ 3 3 98\\ 4 3 2\\ 5 3 0\\ 6 3 0\\ 7 3 0\\ 8 3 0\\ 9 3 0\\
+0 4 0\\ 1 4 0\\ 2 4 0\\ 3 4 0\\ 4 4 99\\ 5 4 0\\ 6 4 1\\ 7 4 0\\ 8 4 0\\ 9 4 0\\
+0 5 0\\ 1 5 0\\ 2 5 0\\ 3 5 0\\ 4 5 0\\ 5 5 99\\ 6 5 0\\ 7 5 1\\ 8 5 0\\ 9 5 0\\
+0 6 1\\ 1 6 0\\ 2 6 0\\ 3 6 0\\ 4 6 1\\ 5 6 2\\ 6 6 96\\ 7 6 0\\ 8 6 0\\ 9 6 0\\
+0 7 0\\ 1 7 0\\ 2 7 2\\ 3 7 0\\ 4 7 0\\ 5 7 0\\ 6 7 0\\ 7 7 97\\ 8 7 0\\ 9 7 1\\
+0 8 0\\ 1 8 2\\ 2 8 1\\ 3 8 0\\ 4 8 0\\ 5 8 0\\ 6 8 0\\ 7 8 0\\ 8 8 97\\ 9 8 0\\
+0 9 0\\ 1 9 0\\ 2 9 0\\ 3 9 1\\ 4 9 0\\ 5 9 0\\ 6 9 0\\ 7 9 0\\ 8 9 0\\ 9 9 99\\
+};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline=(ax.north)]
+\begin{axis}[confusion, title={(b) KTH-TIPS2-b},
+  xtick={0,...,10}, ytick={0,...,10},
+  xticklabels={aluminio,pan integral,pana,corcho,algodón,galleta,lechuga,lino,pan blanco,madera,lana},
+  yticklabels={aluminio,pan integral,pana,corcho,algodón,galleta,lechuga,lino,pan blanco,madera,lana}]
+\addplot[matrix plot*, point meta=explicit, mesh/cols=11, mesh/rows=11] table[meta=v, row sep=\\]{
+x y v\\
+0 0 100\\ 1 0 0\\ 2 0 0\\ 3 0 0\\ 4 0 0\\ 5 0 0\\ 6 0 0\\ 7 0 0\\ 8 0 0\\ 9 0 0\\ 10 0 0\\
+0 1 0\\ 1 1 100\\ 2 1 0\\ 3 1 0\\ 4 1 0\\ 5 1 0\\ 6 1 0\\ 7 1 0\\ 8 1 0\\ 9 1 0\\ 10 1 0\\
+0 2 0\\ 1 2 0\\ 2 2 98\\ 3 2 0\\ 4 2 2\\ 5 2 0\\ 6 2 0\\ 7 2 0\\ 8 2 0\\ 9 2 0\\ 10 2 0\\
+0 3 0\\ 1 3 0\\ 2 3 0\\ 3 3 100\\ 4 3 0\\ 5 3 0\\ 6 3 0\\ 7 3 0\\ 8 3 0\\ 9 3 0\\ 10 3 0\\
+0 4 0\\ 1 4 0\\ 2 4 6\\ 3 4 0\\ 4 4 66\\ 5 4 0\\ 6 4 1\\ 7 4 23\\ 8 4 0\\ 9 4 1\\ 10 4 3\\
+0 5 0\\ 1 5 0\\ 2 5 0\\ 3 5 0\\ 4 5 0\\ 5 5 100\\ 6 5 0\\ 7 5 0\\ 8 5 0\\ 9 5 0\\ 10 5 0\\
+0 6 0\\ 1 6 0\\ 2 6 0\\ 3 6 0\\ 4 6 0\\ 5 6 0\\ 6 6 100\\ 7 6 0\\ 8 6 0\\ 9 6 0\\ 10 6 0\\
+0 7 0\\ 1 7 0\\ 2 7 0\\ 3 7 0\\ 4 7 6\\ 5 7 0\\ 6 7 0\\ 7 7 94\\ 8 7 0\\ 9 7 0\\ 10 7 0\\
+0 8 0\\ 1 8 0\\ 2 8 0\\ 3 8 0\\ 4 8 0\\ 5 8 0\\ 6 8 0\\ 7 8 0\\ 8 8 100\\ 9 8 0\\ 10 8 0\\
+0 9 0\\ 1 9 0\\ 2 9 0\\ 3 9 0\\ 4 9 0\\ 5 9 0\\ 6 9 0\\ 7 9 0\\ 8 9 0\\ 9 9 100\\ 10 9 0\\
+0 10 0\\ 1 10 0\\ 2 10 1\\ 3 10 0\\ 4 10 2\\ 5 10 0\\ 6 10 0\\ 7 10 0\\ 8 10 0\\ 9 10 0\\ 10 10 97\\
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Matrices de confusión de la cascada Top-4 con SVM (E1), sumadas sobre las condiciones de cada dataset y normalizadas por fila: porcentaje de las imágenes de cada clase real asignado a cada clase predicha. Se omiten los valores que redondean a cero. Las matrices de Top-4 directo difieren en 2 celdas en FMD y en 8 en KTH-TIPS2-b, ninguna en más de cuatro imágenes.}
+\label{fig:confusion}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{cccc}
+\includegraphics[width=0.2\textwidth]{figures/kth_errores/algodon_b_escala2.png} &
+\includegraphics[width=0.2\textwidth]{figures/kth_errores/algodon_b_escala5.png} &
+\includegraphics[width=0.2\textwidth]{figures/kth_errores/algodon_b_escala8.png} &
+\includegraphics[width=0.2\textwidth]{figures/kth_errores/algodon_b_escala10.png} \\
+\footnotesize Algodón b, escala 2 & \footnotesize Algodón b, escala 5 & \footnotesize Algodón b, escala 8 & \footnotesize Algodón b, escala 10 \\[4pt]
+\includegraphics[width=0.2\textwidth]{figures/kth_errores/algodon_a_escala10.png} &
+\includegraphics[width=0.2\textwidth]{figures/kth_errores/algodon_c_escala10.png} &
+\includegraphics[width=0.2\textwidth]{figures/kth_errores/algodon_d_escala10.png} &
+\includegraphics[width=0.2\textwidth]{figures/kth_errores/lino_b_escala10.png} \\
+\footnotesize Algodón a, escala 10 & \footnotesize Algodón c, escala 10 & \footnotesize Algodón d, escala 10 & \footnotesize Lino b, escala 10 \\
+\end{tabular}
+\caption{Ejemplos de KTH-TIPS2-b \citep{mallikarjuna2005kth}. Fila superior: imágenes de algodón de la muestra física b que Top-4 directo y la cascada clasifican como lino, a cuatro escalas. Fila inferior: algodón de las otras tres muestras y lino de la muestra b, que ambas rutas clasifican correctamente. Para cada escala o muestra se tomó la primera imagen del manifiesto que cumple la condición.}
+\label{fig:errores-kth}
+\end{figure}
 \FloatBarrier
 
 \section{Sensibilidad al clasificador ResMLP}
@@ -787,7 +901,7 @@ KTH-TIPS2-b & SVM & 95,75 & 367,46 & 95,73 & 345,56 \\
 
 \section{Trazabilidad}
 
-Las curvas externas y las métricas de la evaluación estática y del panel online se consolidan en \nolinkurl{results/analysis/thesis_accuracy_primary_20261115_v3/}. La curva interna de SVM se reconstruye a partir de \nolinkurl{k_sweep_inner.csv} en \nolinkurl{results/exploratory/k_sweep/}. Las comparaciones de Top-4 por margen se reconstruyen desde las predicciones y puntuaciones archivadas. Las medias se verifican en \nolinkurl{results/analysis/top4_fixed_kth_completion_audit_20261115_v1/}. Las Tablas~\ref{tab:cascada} y~\ref{tab:e1-macro} se construyen a partir de \nolinkurl{e1_complete_dataset_means.csv}, que también es la fuente de la Figura~\ref{fig:e1-por-dataset}. La Tabla~\ref{tab:e2-compuertas} usa \nolinkurl{e2_conditions.csv} y el ajuste múltiple registrado en \nolinkurl{e2_statistics.csv}. La Tabla~\ref{tab:contrastes-margen} se basa en \nolinkurl{e1_contrastes.txt}, \nolinkurl{e1_no_inferioridad.txt} y \nolinkurl{e4_e5_resumen.txt}, en el directorio de análisis del artículo. La comparación con GFS procede de \nolinkurl{results/analysis/selection_stats/}. El análisis por imagen se documenta en \nolinkurl{carlos/analisis_paper/}. Los valores de la Tabla~\ref{tab:e1-cambios} se obtienen sumando las columnas de \nolinkurl{e1_mcnemar_compuerta.csv} por dataset. Los errores corregibles son la suma de \nolinkurl{rescatados} y \nolinkurl{b_top4_acierta_cascada_falla}, y los aciertos preservados provienen de \nolinkurl{c_cascada_acierta_top4_falla}. La Tabla~\ref{tab:e4-datasets} se reconstruye de \nolinkurl{summary.json} en \nolinkurl{results/analysis/e4_resmlp_complete_audit_20261116_v1/}. La comparación de color se verifica en \nolinkurl{results/analysis/e5_top4_plus_ngram_audit_20261116_v1/}. Las cifras externas proceden de las fuentes identificadas en la Tabla~\ref{tab:publicados}. El cotejo de métricas y protocolos está en \nolinkurl{docs/fsc_tex/METRICAS_PUBLICADAS_Y_COMPARABILIDAD_2026-11-23.md}.
+Las curvas externas y las métricas de la evaluación estática y del panel online se consolidan en \nolinkurl{results/analysis/thesis_accuracy_primary_20261115_v3/}. La curva interna de SVM se reconstruye a partir de \nolinkurl{k_sweep_inner.csv} en \nolinkurl{results/exploratory/k_sweep/}. Las comparaciones de Top-4 por margen se reconstruyen desde las predicciones y puntuaciones archivadas. Las medias se verifican en \nolinkurl{results/analysis/top4_fixed_kth_completion_audit_20261115_v1/}. Las Tablas~\ref{tab:cascada} y~\ref{tab:e1-macro} se construyen a partir de \nolinkurl{e1_complete_dataset_means.csv}, que también es la fuente de la Figura~\ref{fig:e1-por-dataset}. La Tabla~\ref{tab:e2-compuertas} usa \nolinkurl{e2_conditions.csv} y el ajuste múltiple registrado en \nolinkurl{e2_statistics.csv}. La Tabla~\ref{tab:contrastes-margen} se basa en \nolinkurl{e1_contrastes.txt}, \nolinkurl{e1_no_inferioridad.txt} y \nolinkurl{e4_e5_resumen.txt}, en el directorio de análisis del artículo. La comparación con GFS procede de \nolinkurl{results/analysis/selection_stats/}. El análisis por imagen se documenta en \nolinkurl{carlos/analisis_paper/}. Los valores de la Tabla~\ref{tab:e1-cambios} se obtienen sumando las columnas de \nolinkurl{e1_mcnemar_compuerta.csv} por dataset. Los errores corregibles son la suma de \nolinkurl{rescatados} y \nolinkurl{b_top4_acierta_cascada_falla}, y los aciertos preservados provienen de \nolinkurl{c_cascada_acierta_top4_falla}. La Tabla~\ref{tab:e1-dispersion} y la Figura~\ref{fig:confusion} provienen de \nolinkurl{e1_resumen_por_dataset.csv} y \nolinkurl{e1_confusion.csv}, en la misma carpeta; las métricas por clase de los seis datasets están en \nolinkurl{e1_por_clase.csv}. Las imágenes de la Figura~\ref{fig:errores-kth} se eligieron con \nolinkurl{e1_por_imagen.csv} y el manifiesto \nolinkurl{results/analysis/hytex_kth_external_queue_20261102_v1/canonical_manifest.csv}. La Tabla~\ref{tab:e4-datasets} se reconstruye de \nolinkurl{summary.json} en \nolinkurl{results/analysis/e4_resmlp_complete_audit_20261116_v1/}. La comparación de color se verifica en \nolinkurl{results/analysis/e5_top4_plus_ngram_audit_20261116_v1/}. Las cifras externas proceden de las fuentes identificadas en la Tabla~\ref{tab:publicados}. El cotejo de métricas y protocolos está en \nolinkurl{docs/fsc_tex/METRICAS_PUBLICADAS_Y_COMPARABILIDAD_2026-11-23.md}.
 
 El comando \nolinkurl{scripts/verify_topk_paper_evidence.py} reconstruye los conteos, las métricas y el costo proyectado de E1. Comprueba los hashes de las 94 trazas online y vuelve a calcular accuracy, métricas macro, latencia media y percentiles a partir de las llamadas archivadas. La verificación usa Python y los archivos versionados.
 

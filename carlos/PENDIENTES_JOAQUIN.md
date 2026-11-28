@@ -1,10 +1,39 @@
 # Pendientes para Joaquín: paper Top-k directo vs activación por margen
 
-Fecha: 2026-11-18 (actualizado a la noche) · De: Carlos · Para: Joaquín
+Fecha: 2026-11-18 (actualizado el 28-11) · De: Carlos · Para: Joaquín
 
 Joaco, junté acá todo lo que queda pendiente del paper (`carlos/main.tex`) y
 que necesita tu máquina, tus datos o tu decisión. Yo no corro experimentos;
 cuando algo esté, avisame qué carpeta queda como canónica y actualizo el paper.
+
+## Actualización 28-11: tu versión de Pattern Recognition, con tres arreglos y un apéndice
+
+Partí de tu versión (`cb8a2d2`) y apliqué lo que me confirmaste:
+
+- **Los tres arreglos del 27-11 (`c321bfa`) ahora también en inglés.** Definí
+  la cascada restringida a ResNet-50 en `main_en.tex`. En español ya estaban
+  esa definición, «fuera de fold (OOF)» y la sensibilidad que saca un dataset
+  por vez.
+- **Apéndice nuevo «Análisis por clase y dispersión entre condiciones»**, en
+  español y en inglés. Responde al pedido del revisor (matrices de confusión y
+  más métricas) sin tocar tus tablas:
+  - una tabla de E1 con media ± DE entre condiciones y kappa de Cohen;
+  - las matrices de confusión de la cascada en FMD y KTH-TIPS2-b;
+  - los ejemplos de algodón y lino de KTH-TIPS2-b.
+
+  Las cifras salen de `analisis_paper/e1_resumen_por_dataset.csv` y
+  `e1_confusion.csv`. El inglés pasa de 32 a 34 páginas; el límite es 35. Si
+  el profe prefiere sacarlo, es un bloque autocontenido.
+- **Declaración de IA.** En el registro de
+  `revision_paper/REVISION_PARA_REVISTA.md` agregué que usé Claude (Anthropic).
+- **PDF.** Regeneré los dos PDF a partir de las fuentes:
+  - `main_topk_margen.pdf`, con pdfLaTeX;
+  - `main_topk_margen_en.pdf`, con XeLaTeX.
+- **Overleaf.** Como todavía no subiste nada, podés importar desde el repo
+  directamente.
+- **Para el lunes.** Las decisiones abiertas están en
+  `GUION_REUNION_LUNES_2026-11-30.md`: DeepLumina B en el texto o no, la
+  latencia de E1 como trabajo futuro y el envío.
 
 ## Actualización 23-11: DeepLumina B integrado y versión única del paper
 
@@ -72,12 +101,12 @@ Antes de esto, ese mismo día, ya había agregado:
 
 | # | Qué | Tipo | Prioridad | Estado |
 |---|---|---|---|---|
-| 1 | Latencia online de E1: Top-4 directo frente a la cascada por margen con Top-4 | Experimento | **Alta** | Pendiente |
-| 2 | DeepLumina: completar DTD `f3` y corregir la convergencia | Experimento | — | **Integrado el 23-11** (variante B) |
+| 1 | Latencia online de E1: Top-4 directo frente a la cascada por margen con Top-4 | Experimento | **Alta** | Desde el 26-11 figura como trabajo futuro (3 condiciones ViT en revisión). Decidir el lunes |
+| 2 | DeepLumina: completar DTD `f3` y corregir la convergencia | Experimento | — | Corrida B hecha; desde el 26-11 fuera del paper (solo cifras publicadas) |
 | 3 | E4: cascada con ResMLP | Experimento | — | **Integrado el 18-11** |
 | 4 | Reservas de KTH (evaluación estática) y Outex (DeiT-S) | Verificación | **Alta** | Pendiente |
 | 5 | Parámetros y GFLOPs de nuestras 16 redes | Cálculo sin entrenar | Media | Pendiente (el de HyTex ya está) |
-| 6 | Figura con ejemplos mal clasificados | — | — | **Hecho por Carlos** (Figura 5) |
+| 6 | Figura con ejemplos mal clasificados | — | — | **Hecho por Carlos**; desde el 28-11 en el apéndice de análisis por clase |
 | 7 | t-SNE de los embeddings de Top-4 | Cálculo sin entrenar | Media | Pendiente |
 | 8 | Curvas de entrenamiento de ResMLP, si se guardaron | Consulta | Media | Pendiente |
 | 9 | E6: diagnóstico de ViT-B/16 online frente a guardado (Soil y CUReT) | Diagnóstico | Media | Pendiente |
@@ -85,9 +114,9 @@ Antes de esto, ese mismo día, ya había agregado:
 | 11 | E1 con otras semillas | Experimento | Baja | Pendiente |
 | 12 | Robustez de Top-4 a ruido y brillo, y evaluación cruzada entre datasets | Experimento | Opcional | Pendiente (la de HyTex en FMD ya está) |
 | 13 | E7 (memoria de GPU) y E8 (variación entre equipos con ResMLP) | Experimento | Opcional | Pendiente |
-| 14 | Decisiones y declaraciones de los autores | Decisión | **Alta** | Pendiente |
+| 14 | Decisiones y declaraciones de los autores | Decisión | **Alta** | Financiamiento, conflictos de intereses y CRediT, listos. Faltan la aprobación final, la exclusividad, el Word de intereses y la declaración de IA (Codex + Claude) |
 | 15 | E4: etapa barata, costo proyectado y predicciones por imagen | Datos que faltan | Media | **Nuevo** |
-| 16 | ¿Qué receta de HyTexNet va en la tabla de métodos recientes? | Decisión | Media | **Nuevo** |
+| 16 | ¿Qué receta de HyTexNet va en la tabla de métodos recientes? | Decisión | — | **Resuelto el 26-11:** la tabla usa solo cifras publicadas |
 
 ## 1. Latencia online de E1 (alta)
 

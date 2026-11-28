@@ -1,6 +1,7 @@
 # Preparación de la reunión del lunes 30-11
 
-Fecha: 2026-11-27. Uso de Carlos, para la reunión con el profesor y Joaquín.
+Fecha: 2026-11-27, actualizado el 28-11. Uso de Carlos, para la reunión con
+el profesor y Joaquín.
 
 Este documento compara la versión de Joaquín (commit `cb8a2d2`, del 26-11)
 con la que integramos el 23-11 (`7ec6334`). La versión nueva compila sin
@@ -44,31 +45,40 @@ inferioridad y totales de la tabla de cambios de acierto. Todas coinciden.
 
 | Estaba el 23-11 | Ahora | Por qué importa |
 |---|---|---|
-| Matriz de confusión de E1 (Fig. 4) | **Salió** | El revisor pidió matrices de confusión explícitamente. |
-| Ejemplos mal clasificados de KTH, algodón y lino (Fig. 5) | **Salió** | Era lo del esquema de HyTexNet. |
-| McNemar por condición y kappa | Queda una frase, sin tabla ni kappa | — |
-| Media ± DE entre particiones | **Salió** | HyTexNet informa ± DE. |
+| Matriz de confusión de E1 (Fig. 4) | **Repuesta el 28-11** en el apéndice «Análisis por clase» | El revisor pidió matrices de confusión explícitamente. |
+| Ejemplos mal clasificados de KTH, algodón y lino (Fig. 5) | **Repuestos el 28-11** en el mismo apéndice | Era lo del esquema de HyTexNet. |
+| McNemar por condición y kappa | McNemar queda en una frase; **kappa repuesto el 28-11** en el apéndice | — |
+| Media ± DE entre particiones | **Repuesta el 28-11** para E1 en el apéndice | HyTexNet informa ± DE. |
 | Tabla de ablación | Salió; sus partes están repartidas (Top-4 frente a Completa-22, E4, E5) | — |
 | Tabla con nuestras corridas de HyTexNet y DeepLumina (A y B) | Se reemplazó por «Resultados publicados»: solo las cifras de cada artículo, con su protocolo | **Ya no decimos que les ganamos.** DeepLumina B no aparece. |
 | Tabla del piloto físico | Una frase en la Discusión | — |
 
-El material quitado sigue en el repo. Si se decide volver a ponerlo, son unos
-minutos:
-- `analisis_paper/e1_confusion.csv` y `e1_por_clase.csv`;
-- `figures/kth_errores/`;
-- las auditorías de DeepLumina B.
+El 28-11, con el visto bueno de Joaquín, repuse en un apéndice nuevo, en
+español y en inglés, la matriz de confusión, los ejemplos de KTH, la media ±
+DE y el kappa. Si el profesor prefiere sacarlo, es un bloque autocontenido. La
+versión en inglés quedó en 34 páginas; el límite es 35. DeepLumina B sigue
+fuera del texto; ver la pregunta 1.
 
 ## 3. Preguntas probables y qué responder
 
 **1. «¿Por qué DeepLumina no convergía en DTD?»**
-No era solo DTD: pasaba en los seis datasets. La causa eran los rasgos sin
-escalar. Joaquín corrió la variante B (rasgos estandarizados y hasta 100.000
-iteraciones): convergió en las 47 condiciones, sin ningún clasificador en el
-tope. La accuracy cambió como mucho ±0,3 puntos (DTD 70,55 %), así que la
-falta de convergencia no explicaba la distancia a Top-4. Si pregunta por qué
+No era solo DTD: pasaba en los seis datasets. La adaptación original usaba
+rasgos sin escalar y un tope de 10.000 iteraciones. Joaquín corrió la variante
+B (rasgos estandarizados y hasta 100.000 iteraciones): convergió en las 47
+condiciones, sin ningún clasificador en el tope. Como cambiaron las dos cosas
+a la vez, no se sabe cuál de las dos lo resolvió. La accuracy cambió como
+mucho ±0,3 puntos (DTD 70,55 %), así que la falta de convergencia no
+explicaba la distancia a Top-4. Si pregunta por qué
 no está en el paper: el paper ahora usa solo cifras publicadas, porque
 nuestras adaptaciones no son réplicas fieles. B quedó documentada en el repo.
-*Decidir con él si quiere una frase sobre B.*
+*Decidir con él si quiere una frase sobre B.* Si la quiere, esta es la frase
+lista para pegar al final del párrafo que sigue a la tabla de resultados
+publicados:
+> Como referencia, una adaptación local de DeepLumina evaluada con nuestras
+> particiones obtuvo 70,55\,\% en DTD con rasgos estandarizados y hasta
+> 100.000 iteraciones, configuración con la que sus clasificadores
+> convergieron en las 47 condiciones. No la incluimos en la tabla porque no
+> reproduce la implementación original.
 
 **2. «¿Cómo se comparan con el estado del arte?»**
 La tabla de resultados publicados muestra cada cifra con el protocolo de su
@@ -92,7 +102,9 @@ Accuracy es la métrica principal. Además se informan:
 - Wilcoxon exacto, Friedman, Holm, no inferioridad y McNemar por condición;
 - la tabla de cambios de acierto por imagen.
 
-Las matrices de confusión salieron (ver sección 2). Si las pide, se reponen.
+Las matrices de confusión, la media ± DE y el kappa están en el apéndice
+«Análisis por clase». En KTH, el algodón se confunde con el lino (recall
+0,655), sobre todo por una muestra física de trama abierta.
 
 **4. «¿El ahorro del 75 % es real?»**
 Es una **proyección** con tiempos por bloque: 468,3 → 117,1 ms. No medimos en
@@ -141,17 +153,15 @@ resumen y en la discusión como límites.
 
 ## 5. Para corregir antes de enviar (comentarle a Joaquín)
 
-Los puntos 1 a 3 ya los corregí en `main.tex` (español) el 27-11. No toqué
-`main_en.tex` ni el PDF de Joaquín.
+Joaquín aprobó los cambios. Los puntos 1 a 3 quedaron aplicados en español
+(27-11) y en inglés (28-11), y el punto 4 está agregado al registro. El punto 5
+quedó repuesto como apéndice.
 
 1. **«Cascada restringida a ResNet-50» (corregido en español).** Entraba en la
    familia de Holm, pero no se definía en ninguna parte. Agregué una frase al
    final del párrafo de las etapas iniciales candidatas, en el Método. En la
    versión anterior daba p = 0,1562 (Holm 0,4688).
-   **Falta en inglés.** El problema está en la línea 264 de `main_en.tex`.
-   Frase propuesta para el párrafo de la línea 143: *«As an additional
-   reference, the cascade restricted to ResNet-50 applies the same selection
-   with ResNet-50 as the only initial-stage candidate.»*
+   **En inglés también quedó aplicado** el 28-11.
 2. **«Pliegue» y «fold» (corregido).** «Fuera de pliegue» pasó a «fuera de
    fold (OOF)» en el Método, la Discusión y el apéndice E2.
 3. **Sensibilidad que saca un dataset por vez (agregada al español).**
@@ -163,17 +173,19 @@ Los puntos 1 a 3 ya los corregí en `main.tex` (español) el 27-11. No toqué
 4. **Declaración de uso de IA.** Elsevier la exige al enviar. El registro de
    `REVISION_PARA_REVISTA.md` nombra solo a OpenAI Codex y pide «confirmar si
    hubo herramientas adicionales». **Yo usé Claude (Anthropic)** para el
-   análisis por imagen, revisiones de consistencia y redacción. Hay que
-   sumarlo a la declaración.
-5. **Lo que pidió el revisor.** Faltan la matriz de confusión, los ejemplos
-   mal clasificados y la media ± DE. Propuesta: volver a ponerlos como
-   apéndice. Lo decidimos con el profesor.
+   análisis por imagen, revisiones de consistencia y redacción. **Agregado el
+   28-11** al registro de `REVISION_PARA_REVISTA.md`. Falta redactar la
+   declaración final para el envío.
+5. **Lo que pidió el revisor (repuesto el 28-11).** La matriz de confusión,
+   los ejemplos mal clasificados, la media ± DE y el kappa quedaron en un
+   apéndice. Confirmar con el profesor si quedan.
 
 ## 6. Estado de los pendientes de Joaquín
 
 | # | Pendiente | Estado con la versión nueva |
 |---|---|---|
 | 1 | Latencia online de E1 | Declarada como **trabajo futuro**. El paper dice «proyectado». |
+| 6 | Ejemplos mal clasificados | Repuestos el 28-11 en el apéndice. |
 | 2 | DeepLumina | Corrida B hecha, pero **fuera del paper**. |
 | 4 | Reservas de KTH y Outex | Siguen como limitación. |
 | 5, 7, 8 | Parámetros y GFLOPs, t-SNE, curvas de ResMLP | No están. ¿Se descartan? |
@@ -191,7 +203,8 @@ Los puntos 1 a 3 ya los corregí en `main.tex` (español) el 27-11. No toqué
 3. **Respuesta a lo que pidió** (5 min): DeepLumina B y métricas
    complementarias.
 4. **Decisiones** (10 min):
-   - ¿Reponemos la matriz de confusión y los ejemplos de KTH?
+   - ¿Queda el apéndice nuevo (matriz de confusión, ejemplos de KTH, ± DE y
+     kappa)?
    - ¿Mencionamos DeepLumina B?
    - ¿Aceptamos la latencia de E1 como trabajo futuro?
    - Declaración de IA.

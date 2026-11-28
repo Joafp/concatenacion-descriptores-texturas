@@ -23,6 +23,8 @@
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \definecolor{figblue}{HTML}{1B416C}
 \definecolor{figteal}{HTML}{087B76}
 \definecolor{figink}{HTML}{1D2938}
@@ -140,7 +142,7 @@ The threshold $\tau_q$ is the $q$-quantile of the margins from out-of-fold predi
 \end{equation}
 Route selection uses the training escalation rate; reporting uses the observed test rate. If $b\in S_k$, the savings come from skipping the remaining blocks on a fraction $1-\rho_q$ of the inputs. Otherwise, savings require $(1-\rho_q)C_{\mathrm{direct}}>C_b$. The model sums extraction profiles and excludes classifier scoring and routing overhead.
 
-For the Top-4 comparison we evaluated $q\in\{0.25,0.50,0.75\}$. Candidate first-stage blocks were ResNet-50, SigLIP-B, BEiTv2-B and ConvNeXt V2-T, with candidates restricted to ResNet-50 and BEiTv2-B for KTH-TIPS2-b. We chose the lowest projected-cost route whose out-of-fold macro-F1 was no more than 0.005 below direct Top-4. Direct use remained available if the candidates offered no admissible savings. The heads were refitted across the inner folds for threshold estimation, with the four blocks already fixed by the outer training split.
+For the Top-4 comparison we evaluated $q\in\{0.25,0.50,0.75\}$. Candidate first-stage blocks were ResNet-50, SigLIP-B, BEiTv2-B and ConvNeXt V2-T, with candidates restricted to ResNet-50 and BEiTv2-B for KTH-TIPS2-b. We chose the lowest projected-cost route whose out-of-fold macro-F1 was no more than 0.005 below direct Top-4. Direct use remained available if the candidates offered no admissible savings. As an additional reference, the cascade restricted to ResNet-50 applies the same selection with ResNet-50 as the only first-stage candidate. The heads were refitted across the inner folds for threshold estimation, with the four blocks already fixed by the outer training split.
 
 For each candidate block and quantile, we substitute the Top-4 prediction on inner out-of-fold calls at or below the candidate threshold. We compute macro-F1 on the pooled substituted predictions and compare it with the pooled macro-F1 of direct Top-4. Eligible routes compete on projected mean extraction cost. Exact cost ties favor direct Top-4 and then a ResNet-50 first stage among cascades. The selected heads are fitted on the full outer training split, and the selected threshold is applied unchanged. The quantile determines how the threshold is learned; the test margin distribution determines the test escalation rate.
 
@@ -227,7 +229,7 @@ Adding the RGB N-grams + SVD block raises mean SVM accuracy from 94.42\% to 94.8
 
 \subsection{Which images benefit from escalation?}
 
-Across 27 paired SVM conditions, mean accuracy is 94.44\% for direct Top-4 and 94.46\% for the cascade. The gate escalates 21.1\% of images on average and projected acquisition cost drops by 75.0\% (Table~\ref{tab:cascada}). Changes range from $-0.29$ percentage points on Outex to $+0.18$ on Soil (Figure~\ref{fig:e1-por-dataset}). With ResMLP on the SVM-ranked blocks, the gate escalates 22.5\% of images and obtains 94.24\% accuracy versus 94.28\% for direct use (Table~\ref{tab:e4-datasets}).
+Across 27 paired SVM conditions, mean accuracy is 94.44\% for direct Top-4 and 94.46\% for the cascade. The gate escalates 21.1\% of images on average and projected acquisition cost drops by 75.0\% (Table~\ref{tab:cascada}). Changes range from $-0.29$ percentage points on Outex to $+0.18$ on Soil (Figure~\ref{fig:e1-por-dataset}). With ResMLP on the SVM-ranked blocks, the gate escalates 22.5\% of images and obtains 94.24\% accuracy versus 94.28\% for direct use (Table~\ref{tab:e4-datasets}). Appendix~\ref{app:per-class} adds between-condition dispersion, Cohen's kappa, confusion matrices, and misclassified examples.
 
 \begin{table}[htbp]
 \centering
@@ -532,6 +534,118 @@ Mean & 27 & 94.28 & 94.24 & $-0.03$ & 93.37 & 93.31 & 22.5 \\
 \end{table}
 \FloatBarrier
 
+\section{Per-class analysis and between-condition dispersion}\label{app:per-class}
+
+Table~\ref{tab:e1-dispersion} adds the standard deviation across conditions and the mean Cohen's kappa to the E1 means. The standard deviation describes variation across splits, which may share images; it is not an interval for the dataset mean. Kappa discounts chance agreement given the class frequencies and ranks the two routes in the same order as accuracy on all six datasets.
+
+\begin{table}[htbp]
+\centering
+\caption{E1 accuracy with SVM as mean $\pm$ standard deviation across conditions (\%), and mean Cohen's kappa. Outex has a single condition. The last row weights each dataset equally.}
+\label{tab:e1-dispersion}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{Kappa} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Dataset & Cond. & Direct Top-4 & Top-4 cascade & Direct & Cascade \\
+\midrule
+DTD & 10 & $87.03\pm0.81$ & $87.11\pm0.75$ & 0.8674 & 0.8683 \\
+FMD & 5 & $98.20\pm1.68$ & $98.30\pm1.60$ & 0.9800 & 0.9811 \\
+CUReT & 2 & $99.86\pm0.05$ & $99.79\pm0.15$ & 0.9986 & 0.9978 \\
+Outex & 1 & 92.94 & 92.65 & 0.9284 & 0.9254 \\
+Soil & 5 & $92.89\pm1.77$ & $93.07\pm1.95$ & 0.9131 & 0.9153 \\
+KTH-TIPS2-b & 4 & $95.75\pm3.36$ & $95.83\pm3.45$ & 0.9532 & 0.9542 \\
+\midrule
+Mean & 27 & 94.44 & 94.46 & 0.9401 & 0.9404 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:confusion} shows the cascade's confusion matrices on FMD and KTH-TIPS2-b. Both datasets have few classes (10 and 11), and in E1 each image appears once in the test sets: 1,000 images across the five FMD folds and 4,752 across the four KTH-TIPS2-b splits. The direct Top-4 matrices differ in 2 cells on FMD and 8 on KTH-TIPS2-b, none by more than four images. On FMD, every class has recall of at least 0.96. On KTH-TIPS2-b, errors concentrate on cotton: 23\% of its images are assigned to linen and 6\% to corduroy, for a recall of 0.655 under both routes. The other ten classes have recall of at least 0.94. HyTexNet reports the same linen--cotton confusion \citep{gupta2026hytexnet}. In our splits, the error depends on the physical sample: of the 100 cotton images that the cascade assigns to linen, 81 belong to sample b, which forms the test set of a single split. Figure~\ref{fig:errores-kth} suggests an explanation: that sample has an open weave with visible threads, like linen, whereas samples a, c, and d have a tighter weave and a different color. Because the test sample is excluded from training, this error reflects the between-sample shift that the protocol evaluates.
+
+\begin{figure}[htbp]
+\centering
+\pgfplotsset{
+  confusion/.style={
+    width=5.6cm, height=5.6cm, scale only axis=false,
+    enlargelimits=false, axis on top,
+    colormap={blues}{color(0)=(white) color(1)=(figblue!55)},
+    point meta min=0, point meta max=100,
+    y dir=reverse, tick style={draw=none},
+    x tick label style={rotate=90, font=\scriptsize},
+    y tick label style={font=\scriptsize},
+    xlabel={Predicted class}, ylabel={True class},
+    label style={font=\footnotesize}, title style={font=\footnotesize},
+    nodes near coords={\pgfmathfloatifflags{\pgfplotspointmeta}{0}{}{\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}}},
+    nodes near coords style={font=\sffamily\tiny, anchor=center},
+    name=ax,
+  }
+}
+\begin{tikzpicture}[baseline=(ax.north)]
+\begin{axis}[confusion, title={(a) FMD},
+  xtick={0,...,9}, ytick={0,...,9},
+  xticklabels={fabric,foliage,glass,leather,metal,paper,plastic,stone,water,wood},
+  yticklabels={fabric,foliage,glass,leather,metal,paper,plastic,stone,water,wood}]
+\addplot[matrix plot*, point meta=explicit, mesh/cols=10, mesh/rows=10] table[meta=v, row sep=\\]{
+x y v\\
+0 0 99\\ 1 0 0\\ 2 0 0\\ 3 0 0\\ 4 0 0\\ 5 0 1\\ 6 0 0\\ 7 0 0\\ 8 0 0\\ 9 0 0\\
+0 1 0\\ 1 1 100\\ 2 1 0\\ 3 1 0\\ 4 1 0\\ 5 1 0\\ 6 1 0\\ 7 1 0\\ 8 1 0\\ 9 1 0\\
+0 2 0\\ 1 2 0\\ 2 2 99\\ 3 2 0\\ 4 2 0\\ 5 2 0\\ 6 2 1\\ 7 2 0\\ 8 2 0\\ 9 2 0\\
+0 3 0\\ 1 3 0\\ 2 3 0\\ 3 3 98\\ 4 3 2\\ 5 3 0\\ 6 3 0\\ 7 3 0\\ 8 3 0\\ 9 3 0\\
+0 4 0\\ 1 4 0\\ 2 4 0\\ 3 4 0\\ 4 4 99\\ 5 4 0\\ 6 4 1\\ 7 4 0\\ 8 4 0\\ 9 4 0\\
+0 5 0\\ 1 5 0\\ 2 5 0\\ 3 5 0\\ 4 5 0\\ 5 5 99\\ 6 5 0\\ 7 5 1\\ 8 5 0\\ 9 5 0\\
+0 6 1\\ 1 6 0\\ 2 6 0\\ 3 6 0\\ 4 6 1\\ 5 6 2\\ 6 6 96\\ 7 6 0\\ 8 6 0\\ 9 6 0\\
+0 7 0\\ 1 7 0\\ 2 7 2\\ 3 7 0\\ 4 7 0\\ 5 7 0\\ 6 7 0\\ 7 7 97\\ 8 7 0\\ 9 7 1\\
+0 8 0\\ 1 8 2\\ 2 8 1\\ 3 8 0\\ 4 8 0\\ 5 8 0\\ 6 8 0\\ 7 8 0\\ 8 8 97\\ 9 8 0\\
+0 9 0\\ 1 9 0\\ 2 9 0\\ 3 9 1\\ 4 9 0\\ 5 9 0\\ 6 9 0\\ 7 9 0\\ 8 9 0\\ 9 9 99\\
+};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline=(ax.north)]
+\begin{axis}[confusion, title={(b) KTH-TIPS2-b},
+  xtick={0,...,10}, ytick={0,...,10},
+  xticklabels={aluminium,brown bread,corduroy,cork,cotton,cracker,lettuce,linen,white bread,wood,wool},
+  yticklabels={aluminium,brown bread,corduroy,cork,cotton,cracker,lettuce,linen,white bread,wood,wool}]
+\addplot[matrix plot*, point meta=explicit, mesh/cols=11, mesh/rows=11] table[meta=v, row sep=\\]{
+x y v\\
+0 0 100\\ 1 0 0\\ 2 0 0\\ 3 0 0\\ 4 0 0\\ 5 0 0\\ 6 0 0\\ 7 0 0\\ 8 0 0\\ 9 0 0\\ 10 0 0\\
+0 1 0\\ 1 1 100\\ 2 1 0\\ 3 1 0\\ 4 1 0\\ 5 1 0\\ 6 1 0\\ 7 1 0\\ 8 1 0\\ 9 1 0\\ 10 1 0\\
+0 2 0\\ 1 2 0\\ 2 2 98\\ 3 2 0\\ 4 2 2\\ 5 2 0\\ 6 2 0\\ 7 2 0\\ 8 2 0\\ 9 2 0\\ 10 2 0\\
+0 3 0\\ 1 3 0\\ 2 3 0\\ 3 3 100\\ 4 3 0\\ 5 3 0\\ 6 3 0\\ 7 3 0\\ 8 3 0\\ 9 3 0\\ 10 3 0\\
+0 4 0\\ 1 4 0\\ 2 4 6\\ 3 4 0\\ 4 4 66\\ 5 4 0\\ 6 4 1\\ 7 4 23\\ 8 4 0\\ 9 4 1\\ 10 4 3\\
+0 5 0\\ 1 5 0\\ 2 5 0\\ 3 5 0\\ 4 5 0\\ 5 5 100\\ 6 5 0\\ 7 5 0\\ 8 5 0\\ 9 5 0\\ 10 5 0\\
+0 6 0\\ 1 6 0\\ 2 6 0\\ 3 6 0\\ 4 6 0\\ 5 6 0\\ 6 6 100\\ 7 6 0\\ 8 6 0\\ 9 6 0\\ 10 6 0\\
+0 7 0\\ 1 7 0\\ 2 7 0\\ 3 7 0\\ 4 7 6\\ 5 7 0\\ 6 7 0\\ 7 7 94\\ 8 7 0\\ 9 7 0\\ 10 7 0\\
+0 8 0\\ 1 8 0\\ 2 8 0\\ 3 8 0\\ 4 8 0\\ 5 8 0\\ 6 8 0\\ 7 8 0\\ 8 8 100\\ 9 8 0\\ 10 8 0\\
+0 9 0\\ 1 9 0\\ 2 9 0\\ 3 9 0\\ 4 9 0\\ 5 9 0\\ 6 9 0\\ 7 9 0\\ 8 9 0\\ 9 9 100\\ 10 9 0\\
+0 10 0\\ 1 10 0\\ 2 10 1\\ 3 10 0\\ 4 10 2\\ 5 10 0\\ 6 10 0\\ 7 10 0\\ 8 10 0\\ 9 10 0\\ 10 10 97\\
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Confusion matrices of the Top-4 cascade with SVM (E1), summed over each dataset's conditions and row-normalized: percentage of images of each true class assigned to each predicted class. Values that round to zero are omitted. The direct Top-4 matrices differ in 2 cells on FMD and 8 on KTH-TIPS2-b, none by more than four images.}
+\label{fig:confusion}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{cccc}
+\includegraphics[width=0.22\textwidth]{figures/kth_errores/algodon_b_escala2.png} &
+\includegraphics[width=0.22\textwidth]{figures/kth_errores/algodon_b_escala5.png} &
+\includegraphics[width=0.22\textwidth]{figures/kth_errores/algodon_b_escala8.png} &
+\includegraphics[width=0.22\textwidth]{figures/kth_errores/algodon_b_escala10.png} \\
+\footnotesize Cotton b, scale 2 & \footnotesize Cotton b, scale 5 & \footnotesize Cotton b, scale 8 & \footnotesize Cotton b, scale 10 \\[4pt]
+\includegraphics[width=0.22\textwidth]{figures/kth_errores/algodon_a_escala10.png} &
+\includegraphics[width=0.22\textwidth]{figures/kth_errores/algodon_c_escala10.png} &
+\includegraphics[width=0.22\textwidth]{figures/kth_errores/algodon_d_escala10.png} &
+\includegraphics[width=0.22\textwidth]{figures/kth_errores/lino_b_escala10.png} \\
+\footnotesize Cotton a, scale 10 & \footnotesize Cotton c, scale 10 & \footnotesize Cotton d, scale 10 & \footnotesize Linen b, scale 10 \\
+\end{tabular}
+\caption{KTH-TIPS2-b examples \citep{mallikarjuna2005kth}. Top row: cotton images from physical sample b that both direct Top-4 and the cascade classify as linen, at four scales. Bottom row: cotton from the other three samples and linen from sample b, correctly classified by both routes. For each scale or sample we took the first manifest image meeting the condition.}
+\label{fig:errores-kth}
+\end{figure}
+\FloatBarrier
+
 \section{Gates at a matched escalation count}
 
 Training-fold thresholds at $q=0.25$ produce different test escalation rates across gates. E2 also includes a retrospective control in which the maximum-score and entropy gates rank the test batch and escalate the same number of calls as the margin gate in each condition. This uses the target test count to compare how the gates rank images under an equal request budget. A deployment that sees inputs one at a time cannot apply this test-batch ranking.
@@ -673,7 +787,7 @@ KTH-TIPS2-b & SVM & 95.75 & 367.46 & 95.73 & 345.56 \\
 From a repository checkout, \nolinkurl{scripts/verify_topk_paper_evidence.py} reconstructs the paired E1 prediction counts, macro metrics, and extraction cost projections. It also checks the hashes of the 94 online timing traces and recomputes accuracy, macro metrics, mean latency, and the reported percentiles from the recorded calls. The audit uses Python's standard library and runs without models, image data, or a GPU. Repeating the measurements requires the original datasets, model checkpoints, and evaluation setup.
 
 
-The code and archived results are in the \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{frozen repository snapshot}. The \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/main/carlos/revision_paper/DATA_AVAILABILITY.md}{dataset guide} identifies the six manifests and source versions. The static curves and online metrics are consolidated in \nolinkurl{results/analysis/thesis_accuracy_primary_20261115_v3/}. Figure~\ref{fig:curves-by-dataset} uses \nolinkurl{per_dataset_curves.csv} from that directory. The online timing harness is \nolinkurl{scripts/benchmark_local_single_image.py}; the aliased runner uses the same timing boundary. Canonical coverage and timing reservations are recorded in \nolinkurl{results/analysis/blocker_resolution_20261101/full_panel_online_v1/coverage.json}. The audit of E1 and E2 is in \nolinkurl{results/analysis/top4_fixed_kth_completion_audit_20261115_v1/}. The per-image analysis and the recipe for reconstructing its counts are in \nolinkurl{carlos/analisis_paper/}. That directory contains \nolinkurl{reglas_k.awk} and \nolinkurl{reglas_k.txt}, which reproduce Table~\ref{tab:k-rules} from the archived sweeps. Table~\ref{tab:e1-ranges} comes from \nolinkurl{e1_dataset_observed_ranges.csv} in the archived sensitivity analysis \nolinkurl{results/analysis/ars_revision_existing_analyses_20261115_v1/}. Table~\ref{tab:e1-routes} tallies the \texttt{cheap} field of \nolinkurl{e1_conditions.csv}. The E4 and E5 audits are in \nolinkurl{results/analysis/e4_resmlp_complete_audit_20261116_v1/} and \nolinkurl{results/analysis/e5_top4_plus_ngram_audit_20261116_v1/}. The published figures and protocols are documented in \nolinkurl{docs/fsc_tex/METRICAS_PUBLICADAS_Y_COMPARABILIDAD_2026-11-23.md}.
+The code and archived results are in the \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{frozen repository snapshot}. The \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/main/carlos/revision_paper/DATA_AVAILABILITY.md}{dataset guide} identifies the six manifests and source versions. The static curves and online metrics are consolidated in \nolinkurl{results/analysis/thesis_accuracy_primary_20261115_v3/}. Figure~\ref{fig:curves-by-dataset} uses \nolinkurl{per_dataset_curves.csv} from that directory. The online timing harness is \nolinkurl{scripts/benchmark_local_single_image.py}; the aliased runner uses the same timing boundary. Canonical coverage and timing reservations are recorded in \nolinkurl{results/analysis/blocker_resolution_20261101/full_panel_online_v1/coverage.json}. The audit of E1 and E2 is in \nolinkurl{results/analysis/top4_fixed_kth_completion_audit_20261115_v1/}. The per-image analysis and the recipe for reconstructing its counts are in \nolinkurl{carlos/analisis_paper/}. Table~\ref{tab:e1-dispersion} and Figure~\ref{fig:confusion} come from \nolinkurl{e1_resumen_por_dataset.csv} and \nolinkurl{e1_confusion.csv} in that directory; per-class metrics for the six datasets are in \nolinkurl{e1_por_clase.csv}. The images in Figure~\ref{fig:errores-kth} were selected with \nolinkurl{e1_por_imagen.csv} and \nolinkurl{results/analysis/hytex_kth_external_queue_20261102_v1/canonical_manifest.csv}. That directory contains \nolinkurl{reglas_k.awk} and \nolinkurl{reglas_k.txt}, which reproduce Table~\ref{tab:k-rules} from the archived sweeps. Table~\ref{tab:e1-ranges} comes from \nolinkurl{e1_dataset_observed_ranges.csv} in the archived sensitivity analysis \nolinkurl{results/analysis/ars_revision_existing_analyses_20261115_v1/}. Table~\ref{tab:e1-routes} tallies the \texttt{cheap} field of \nolinkurl{e1_conditions.csv}. The E4 and E5 audits are in \nolinkurl{results/analysis/e4_resmlp_complete_audit_20261116_v1/} and \nolinkurl{results/analysis/e5_top4_plus_ngram_audit_20261116_v1/}. The published figures and protocols are documented in \nolinkurl{docs/fsc_tex/METRICAS_PUBLICADAS_Y_COMPARABILIDAD_2026-11-23.md}.
 
 \section*{CRediT author contributions}
 \textbf{Carlos Ayala:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Writing -- original draft.

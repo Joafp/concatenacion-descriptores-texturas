@@ -47,3 +47,17 @@ y registrar la revisión acordada en GitHub. Overleaf y GitHub se mantienen como
 ### Revisión posterior en GitHub
 
 El apéndice «Sensibilidad al clasificador ResMLP» desglosa E4 por dataset sobre los bloques elegidos para SVM. Las cifras se verificaron contra el resumen auditado de las 27 condiciones. El PDF de esta revisión se compiló desde el repositorio.
+
+## Actualización 28-11 (Carlos): arreglos acordados y apéndice de análisis por clase
+
+Joaquín confirmó los tres arreglos del commit `c321bfa`:
+- la definición de la cascada restringida a ResNet-50;
+- «fuera de fold (OOF)»;
+- la sensibilidad que saca un dataset por vez.
+
+La definición se agregó también a [main_en.tex](main_en.tex). Ambas versiones suman el apéndice «Análisis por clase y dispersión entre condiciones», con tres elementos:
+- media ± DE y kappa de E1;
+- matrices de confusión de FMD y KTH-TIPS2-b;
+- ejemplos de algodón y lino.
+
+[main_topk_margen.pdf](main_topk_margen.pdf) se regeneró con pdfLaTeX (21 páginas) y [main_topk_margen_en.pdf](main_topk_margen_en.pdf) con XeLaTeX (34 páginas). Como todavía no hubo ediciones en Overleaf, el repositorio es la fuente vigente.
