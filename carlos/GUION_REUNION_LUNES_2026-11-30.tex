@@ -132,14 +132,20 @@ La política con ensamble pierde 1,60 pp con SVM y 1,51 con ResMLP. En Soil baja
 (Lo puede notar un lector atento.)
 \begin{itemize}
 \item \textbf{Con SVM} coinciden en cinco datasets. Solo difiere KTH (94,15 frente a 93,60), porque Individual viene de un archivo de KTH que tiene una reserva sobre la agrupación interna.
-\item \textbf{Con ResMLP} difieren en los seis, sobre todo en Outex (94,85 frente a 92,21).
-\item \textbf{Respuesta honesta:} lo está revisando Joaquín; puede deberse a otra corrida o a otro ranking.
+\item \textbf{Con ResMLP} difieren en los seis, sobre todo en Outex (94,85 frente a 92,21). Hay dos causas:
+  \begin{enumerate}
+  \item Individual elige entre 22 bloques, incluido el de color N-gramas, y en Outex elige justamente ese. La curva usa 21 bloques, sin N-gramas.
+  \item ResMLP no da lo mismo en dos corridas: con el mismo bloque y la misma partición, hasta 0,5 pp en DTD y FMD y 1,8 pp en Soil.
+  \end{enumerate}
+\item Ya está explicado en las limitaciones del paper.
 \end{itemize}
 
 \preg{10. «¿Por qué cambia Top-4 entre la tabla estática y el panel online?»}
 \begin{itemize}
-\item \textbf{Soil con SVM:} está explicado (ViT-B/16 cambia al reextraer).
-\item \textbf{Outex y KTH con ResMLP, y Completa-22 en Outex:} todavía falta la frase que lo explique. Candidatas: las matrices históricas de ViT y DeiT en Outex y el reentrenamiento de ResMLP. Lo revisa Joaquín.
+\item \textbf{Soil con SVM:} ViT-B/16 cambia al reextraer.
+\item \textbf{Outex y KTH con ResMLP:} son los mismos cuatro bloques. El panel entrenó sus propias cabezas ResMLP, y sus predicciones online coinciden al 100\,\% con esas cabezas. La diferencia es la variación entre corridas de ResMLP.
+\item \textbf{Completa-22 con SVM en Outex:} con las características guardadas da 96,62\,\%, igual que la tabla estática. Al reextraer en línea baja a 95,74\,\%, por las matrices históricas de ViT y DeiT.
+\item Todo esto quedó en las limitaciones del paper.
 \end{itemize}
 
 \section{4. Números para tener a mano}
@@ -213,7 +219,7 @@ Joaquín aprobó los cambios. Los puntos 1 a 3 quedaron aplicados en español (2
 \textbf{Para decidir el lunes:}
 \begin{enumerate}
 \item ¿Se mide E1 en línea antes de enviar, o se refuerza el encuadre como «método de evaluación pareada»?
-\item Joaquín explica las diferencias de ResMLP (preguntas 9 y 10). ¿Corremos semillas de ResMLP?
+\item Las diferencias de ResMLP ya están explicadas (preguntas 9 y 10). ¿Corremos semillas de ResMLP, o alcanza con declararlo como limitación?
 \item \textbf{Resumen:} ¿agregamos que el margen no se distingue del puntaje máximo ni de la entropía (p de Holm de 1,0 y 0,84), y que con SVM Top-4 no es no inferior a Completa-22 (cota de $-1{,}80$)? Un revisor lo va a señalar si no lo decimos.
 \item ¿Queda el apéndice nuevo? Pesa 2 páginas; el límite es 35.
 \item \textbf{Cosas menores:}
@@ -238,7 +244,7 @@ Joaquín aprobó los cambios. Los puntos 1 a 3 quedaron aplicados en español (2
   \item ¿Mencionamos DeepLumina B?
   \item ¿Aceptamos la latencia de E1 como trabajo futuro?
   \item ¿Cambiamos el resumen (puntos DA2 y DA3 de la revisión)?
-  \item Diferencias de ResMLP: qué explica Joaquín y si hacen falta semillas.
+  \item ResMLP: ¿alcanza con la limitación declarada o corremos semillas?
   \item Declaración de IA.
   \item ¿Enviamos ya o esperamos algo?
   \end{itemize}

@@ -37,14 +37,24 @@ Partí de tu versión (`cb8a2d2`) y apliqué lo que me confirmaste:
 - **Revisión simulada para Pattern Recognition:**
   `revision_paper/RONDA6_REVISION_PATTERN_RECOGNITION.md`. Ya apliqué en las
   dos versiones la cita de Soil, la aclaración del p95, los signos menos y la
-  carta. Para vos hay cuatro preguntas:
-  - **M1.** ¿Por qué Individual no coincide con k = 1? Con SVM solo difiere
-    KTH; con ResMLP difieren los seis datasets, con Outex en 94,85 frente a
-    92,21.
-  - **M2.** ¿Por qué Top-4 y Completa-22 cambian entre la tabla estática y
-    el panel? Pasa con ResMLP en Outex y KTH, y con Completa-22 SVM en Outex.
-  - **M4.** ¿El panel escala con m < τ y E1 con m ≤ τ a propósito?
-  - **D1.** ¿Qué año y qué artículo pide citar Kaggle para Soil?
+  carta.
+  - **M1, M2 y M4:** los resolví con los datos del repo, así que no hace
+    falta que los mires. El detalle está en la sección «Actualización 28-11
+    (tarde)» del informe:
+    - Individual elige entre 22 bloques, incluido N-gramas, que es el que
+      elige con ResMLP en Outex.
+    - En KTH, Individual viene del archivo con la reserva de agrupación.
+    - ResMLP no es determinista entre corridas: con el mismo bloque y la misma
+      partición, hasta 0,53 pp en DTD y 1,75 pp en Soil.
+    - El panel usa los mismos bloques y sus predicciones online coinciden al
+      100 % con sus propias cabezas.
+    - El umbral `<` frente a `<=` es real y ya está bien descrito.
+
+    Agregué en las dos versiones un párrafo de limitaciones que lo explica.
+    Revisalo por si querés matizar algo.
+  - **D1, sigue abierta:** ¿qué año y qué artículo pide citar Kaggle para
+    Soil? Hay que mirarlo en el navegador, porque la página no se puede leer
+    automáticamente.
 
 ## Actualización 23-11: DeepLumina B integrado y versión única del paper
 

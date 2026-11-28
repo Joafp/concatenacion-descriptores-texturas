@@ -149,15 +149,22 @@ resumen y en la discusión como límites.
   93,60), porque Individual viene de un archivo de KTH que tiene una reserva
   sobre la agrupación interna.
 - **Con ResMLP** difieren en los seis, sobre todo en Outex (94,85 frente a
-  92,21).
-- **Respuesta honesta:** lo está revisando Joaquín; puede deberse a otra
-  corrida o a otro ranking.
+  92,21). Hay dos causas:
+  1. Individual elige entre 22 bloques, incluido el de color N-gramas, y en
+     Outex elige justamente ese. La curva usa 21 bloques, sin N-gramas.
+  2. ResMLP no da lo mismo en dos corridas: con el mismo bloque y la misma
+     partición, hasta 0,5 pp en DTD y FMD y 1,8 pp en Soil.
+- Ya está explicado en las limitaciones del paper.
 
 **10. «¿Por qué cambia Top-4 entre la tabla estática y el panel online?»**
-- **Soil con SVM:** está explicado (ViT-B/16 cambia al reextraer).
-- **Outex y KTH con ResMLP, y Completa-22 en Outex:** todavía falta la frase
-  que lo explique. Candidatas: las matrices históricas de ViT y DeiT en Outex
-  y el reentrenamiento de ResMLP. Lo revisa Joaquín.
+- **Soil con SVM:** ViT-B/16 cambia al reextraer.
+- **Outex y KTH con ResMLP:** son los mismos cuatro bloques. El panel entrenó
+  sus propias cabezas ResMLP, y sus predicciones online coinciden al 100 % con
+  esas cabezas. La diferencia es la variación entre corridas de ResMLP.
+- **Completa-22 con SVM en Outex:** con las características guardadas da
+  96,62 %, igual que la tabla estática. Al reextraer en línea baja a 95,74 %,
+  por las matrices históricas de ViT y DeiT.
+- Todo esto quedó en las limitaciones del paper.
 
 ## 4. Números para tener a mano
 
@@ -231,8 +238,8 @@ honestidad estadística y la tabla de cambios de acierto. Lo débil:
 **Para decidir el lunes:**
 1. ¿Se mide E1 en línea antes de enviar, o se refuerza el encuadre como
    «método de evaluación pareada»?
-2. Joaquín explica las diferencias de ResMLP (preguntas 9 y 10). ¿Corremos
-   semillas de ResMLP?
+2. Las diferencias de ResMLP ya están explicadas (preguntas 9 y 10).
+   ¿Corremos semillas de ResMLP, o alcanza con declararlo como limitación?
 3. **Resumen:** ¿agregamos que el margen no se distingue del puntaje máximo
    ni de la entropía (p de Holm de 1,0 y 0,84), y que con SVM Top-4 no es no
    inferior a Completa-22 (cota de −1,80)? Un revisor lo va a señalar si no
@@ -260,7 +267,7 @@ honestidad estadística y la tabla de cambios de acierto. Lo débil:
    - ¿Mencionamos DeepLumina B?
    - ¿Aceptamos la latencia de E1 como trabajo futuro?
    - ¿Cambiamos el resumen (puntos DA2 y DA3 de la revisión)?
-   - Diferencias de ResMLP: qué explica Joaquín y si hacen falta semillas.
+   - ResMLP: ¿alcanza con la limitación declarada o corremos semillas?
    - Declaración de IA.
    - ¿Enviamos ya o esperamos algo?
 5. **Próximos pasos y fechas** (5 min).

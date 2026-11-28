@@ -15,6 +15,48 @@ Fecha: 2026-11-28 · Para: Carlos y Joaquín, antes de la reunión del 30-11.
     estar correlacionados.
   - Es una revisión simulada; no reemplaza la del profesor.
 
+## Actualización 28-11 (tarde): M1, M2 y M4 resueltos con los datos del repo
+
+Lo revisé sin correr nada y sin depender de Joaquín.
+
+- **M4, umbral.** La diferencia es real y está bien descrita en el paper: el
+  panel escala con `margin < threshold` (`src/frozen_ensemble_route.py:27`) y
+  E1 con `<=` (`scripts/run_top4_fixed_e1_e2.py:74` y `:170`). Con umbrales
+  continuos no cambia resultados. **No requiere cambios.**
+- **M1, Individual frente a k = 1.** Hay tres causas:
+  1. Individual elige entre **22** bloques, incluido RGB N-gramas + SVD
+     (`best_individual` en `ngram22_beitv2/nested_fold_results.csv`). El
+     barrido usa 21 bloques. Con ResMLP en Outex, Individual elige justamente
+     `rgb_ngram_svd`, y eso explica 94,85 frente a 92,21.
+  2. En KTH, Individual viene del archivo con la reserva de agrupación
+     interna. Con SVM es el único dataset donde difieren.
+  3. **ResMLP no es determinista entre corridas.** Con el mismo bloque y la
+     misma partición, dos corridas difieren hasta 0,50 pp en FMD, 0,53 pp en
+     DTD y 1,75 pp en Soil (condición 123_2). Además, el ranking interno
+     cambia el primer bloque en 8 de las 15 condiciones de Soil.
+- **M2, estático frente a online.**
+  - **Top-4 con ResMLP en Outex y KTH.** Las dos corridas usan **los mismos
+    cuatro bloques**. Las predicciones online coinciden al 100 % con las
+    cabezas propias del panel (`prediction_agreement_vs_archive = 1.0`). La
+    diferencia con la tabla estática viene de haber entrenado las cabezas
+    ResMLP por separado, que es la misma causa 3 de M1.
+  - **Completa-22 con SVM en Outex.** Con las características guardadas, el
+    panel reproduce 96,62 %. Al reextraer en línea baja a 95,74 %
+    (concordancia del 98,1 %), lo que corresponde a la reserva de las matrices
+    históricas de ViT y DeiT.
+- **Cambios en el paper** (ES y EN):
+  - la definición de Individual (los 22 bloques, en una corrida aparte);
+  - un párrafo de limitaciones con las tres explicaciones y la advertencia de
+    que las diferencias de pocas décimas entre modelos ResMLP entrenados por
+    separado deben leerse con cuidado.
+
+  Con eso **M3 queda declarado como limitación**. Correr semillas de ResMLP
+  sigue siendo opcional.
+- **D1, la cita de Soil.** Sigue pendiente. Kaggle no se puede leer sin
+  navegador, y no tuve permiso para abrir el repositorio de GitHub de Sheth et
+  al. Hay que mirar a mano en la página de Kaggle el año y el artículo que
+  piden citar.
+
 ## 1. Decisión simulada: revisión mayor
 
 **El paper es sólido en trazabilidad, honestidad estadística y claridad.** El
@@ -253,8 +295,9 @@ de BibTeX: 21 páginas en español y 34 en inglés.
 
 1. **E1 en línea (E1 y DA1).** ¿Se mide antes de enviar o queda como trabajo
    futuro, reforzando el encuadre de «evaluación pareada»?
-2. **Diferencias con ResMLP (M1, M2 y M3).** Joaquín explica la causa;
-   después, una frase en el paper y, si hace falta, semillas de ResMLP.
+2. **Diferencias con ResMLP (M1, M2 y M3).** Resuelto el 28-11 y explicado en
+   las limitaciones. Falta decidir si se corren semillas de ResMLP; es
+   opcional.
 3. **Resumen (DA2 y DA3).** ¿Agregamos que el margen no se distingue del
    puntaje máximo ni de la entropía, y que la no inferioridad frente a
    Completa-22 falla con SVM?
