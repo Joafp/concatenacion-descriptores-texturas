@@ -21,6 +21,16 @@ Fecha: 2026-11-28 (tarde) · Para: Carlos y Joaquín, antes de la reunión del 3
   - **Nada está commiteado.** Los cambios quedan en el working tree para que
     los revisen.
 
+## Actualización 29-11: correos y trazabilidad
+
+- **Correos institucionales corregidos** (ES y EN): `ayalabicho018@fpuna.edu.py` (Carlos) y `joad.d@fpuna.edu.py` (Joaquín). Los borradores archivados (`main_actual_*`, `main_previo.tex`, `paper/articulo/`) conservan los viejos.
+- **La trazabilidad sale del paper.** Las rutas internas (`results/analysis/..._v3/`, columnas como `b_top4_acierta_cascada_falla`) se leían como documentación interna y ocupaban casi una página del inglés.
+  - Ahora *Data and code availability* es un párrafo corto: snapshot congelado, guía de datos y script de verificación.
+  - En español se eliminó el apéndice «Trazabilidad» y queda el mismo párrafo.
+  - El mapa tabla → archivo, con la numeración EN y ES, pasó a [DATA_AVAILABILITY.md](DATA_AVAILABILITY.md#source-of-each-table-and-figure). Se verificó que todas las rutas existen en el commit congelado `97e4a8a`.
+  - Se corrigió de paso la ruta de la curva interna, que está separada por dataset: `results/exploratory/k_sweep/<dataset>/k_sweep_inner.csv`.
+- **Páginas:** el inglés baja de 35 a **34**, así que recuperamos una página de margen. El español queda en 22.
+
 ## 1. Decisión simulada: sigue en revisión mayor
 
 El motivo de fondo no cambió desde la ronda 6:

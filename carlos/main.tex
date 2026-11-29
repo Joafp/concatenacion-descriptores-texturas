@@ -114,7 +114,7 @@
 \author[1]{Carlos Ayala}
 \cormark[1]
 \fnmark[1]
-\ead{carlos.ayala@est.fpuna.edu.py}
+\ead{ayalabicho018@fpuna.edu.py}
 \credit{Conceptualización, Metodología, Software, Experimentación, Análisis formal, Redacción -- borrador original}
 
 \affiliation[1]{organization={Universidad Nacional de Asunción, Facultad Politécnica (UNA-FP)},
@@ -125,7 +125,7 @@
 
 \author[1]{Joaquín Delgado}
 \fnmark[1]
-\ead{joaquin.delgado@est.fpuna.edu.py}
+\ead{joad.d@fpuna.edu.py}
 \credit{Conceptualización, Metodología, Software, Experimentación, Análisis formal, Redacción -- revisión y edición}
 
 \cortext[1]{Autor de correspondencia}
@@ -904,15 +904,9 @@ KTH-TIPS2-b & SVM & 95,75 & 367,46 & 95,73 & 345,56 \\
 \end{table}
 \FloatBarrier
 
-\section{Trazabilidad}
-
-Las curvas externas y las métricas de la evaluación estática y del panel online se consolidan en \nolinkurl{results/analysis/thesis_accuracy_primary_20261115_v3/}. La curva interna de SVM se reconstruye a partir de \nolinkurl{k_sweep_inner.csv} en \nolinkurl{results/exploratory/k_sweep/}. Las comparaciones de Top-4 por margen se reconstruyen desde las predicciones y puntuaciones archivadas. Las medias se verifican en \nolinkurl{results/analysis/top4_fixed_kth_completion_audit_20261115_v1/}. Las Tablas~\ref{tab:cascada} y~\ref{tab:e1-macro} se construyen a partir de \nolinkurl{e1_complete_dataset_means.csv}, que también es la fuente de la Figura~\ref{fig:e1-por-dataset}. La Tabla~\ref{tab:e2-compuertas} usa \nolinkurl{e2_conditions.csv} y el ajuste múltiple registrado en \nolinkurl{e2_statistics.csv}. La Tabla~\ref{tab:contrastes-margen} se basa en \nolinkurl{e1_contrastes.txt}, \nolinkurl{e1_no_inferioridad.txt} y \nolinkurl{e4_e5_resumen.txt}, en el directorio de análisis del artículo. La comparación con GFS procede de \nolinkurl{results/analysis/selection_stats/}. El análisis por imagen se documenta en \nolinkurl{carlos/analisis_paper/}. Los valores de la Tabla~\ref{tab:e1-cambios} se obtienen sumando las columnas de \nolinkurl{e1_mcnemar_compuerta.csv} por dataset. Los errores corregibles son la suma de \nolinkurl{rescatados} y \nolinkurl{b_top4_acierta_cascada_falla}, y los aciertos preservados provienen de \nolinkurl{c_cascada_acierta_top4_falla}. La Tabla~\ref{tab:e1-dispersion} y la Figura~\ref{fig:confusion} provienen de \nolinkurl{e1_resumen_por_dataset.csv} y \nolinkurl{e1_confusion.csv}, en la misma carpeta; las métricas por clase de los seis datasets están en \nolinkurl{e1_por_clase.csv}. Las imágenes de la Figura~\ref{fig:errores-kth} se eligieron con \nolinkurl{e1_por_imagen.csv} y el manifiesto \nolinkurl{results/analysis/hytex_kth_external_queue_20261102_v1/canonical_manifest.csv}. La Tabla~\ref{tab:e4-datasets} se reconstruye de \nolinkurl{summary.json} en \nolinkurl{results/analysis/e4_resmlp_complete_audit_20261116_v1/}. La comparación de color se verifica en \nolinkurl{results/analysis/e5_top4_plus_ngram_audit_20261116_v1/}. Las cifras externas proceden de las fuentes identificadas en la Tabla~\ref{tab:publicados}. El cotejo de métricas y protocolos está en \nolinkurl{docs/fsc_tex/METRICAS_PUBLICADAS_Y_COMPARABILIDAD_2026-11-23.md}.
-
-El comando \nolinkurl{scripts/verify_topk_paper_evidence.py} reconstruye los conteos, las métricas y el costo proyectado de E1. Comprueba los hashes de las 94 trazas online y vuelve a calcular accuracy, métricas macro, latencia media y percentiles a partir de las llamadas archivadas. La verificación usa Python y los archivos versionados.
-
 \section*{Disponibilidad de datos y código}
 
-El código y los resultados se conservan en la \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{versión archivada del repositorio}. La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/main/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datasets} identifica los seis manifiestos y las versiones de origen.
+El código, las predicciones archivadas y las trazas de tiempo están en una \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{versión congelada del repositorio} (commit 97e4a8a). La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/main/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica los seis manifiestos y relaciona cada tabla y figura con su archivo de origen. El script \nolinkurl{scripts/verify_topk_paper_evidence.py} usa solo la biblioteca estándar de Python. A partir de los registros archivados, y sin modelos, imágenes ni GPU, vuelve a calcular los conteos de predicciones de E1, las métricas macro y los costos proyectados, comprueba los hashes de las 94 trazas online y recalcula la accuracy, la latencia media y los percentiles informados. Repetir las mediciones requiere los datasets públicos, los checkpoints de los modelos y el entorno de evaluación.
 
 \section*{Declaraciones}
 
