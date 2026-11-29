@@ -13,11 +13,16 @@
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{.7em}{}
 \setlength{\tabcolsep}{3pt}
 \setlength{\emergencystretch}{1em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[english]{babel}
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{makecell}
 \usepackage{placeins}
 \usepackage{float}
@@ -46,15 +51,15 @@
 \doublespacing
 
 \begin{abstract}
-Concatenating texture descriptors gives the classifier complementary information, but extracting every selected block for every image can be costly. We study two decisions on six texture datasets: how many blocks to retain and when to extract them. Four blocks, selected as an exploratory operating point, use about 15\% of the dimensionality of the 22-block concatenation. Relative to all 22 blocks, mean accuracy changes by $-0.31$ percentage points with a linear SVM and $+0.32$ with a residual multilayer perceptron (ResMLP). In 27 paired SVM conditions, a cascade that requests Top-4 when the initial score margin is small escalates 21.1\% of images on average. Its accuracy differs from direct Top-4 by $+0.01$ percentage points (95\% interval: $-0.17$ to $+0.19$), while projected extraction cost falls from 468.3 to 117.1 ms per image. The margin gate outperforms random escalation at the same number of requests in all 27 conditions. In a separate online panel, a margin-gated policy that escalates to an ensemble lowers mean latency in all twelve dataset--classifier combinations, with accuracy losses on KTH-TIPS2-b and higher 95th-percentile latency on Soil.
+Concatenating texture descriptors gives the classifier complementary information, but extracting every selected block for every image can be costly. We study two decisions on six texture datasets: how many blocks to retain and when to extract them. Four blocks, selected as an exploratory operating point, use about 15\% of the dimensionality of the 22-block concatenation. Relative to all 22 blocks, mean accuracy changes by $-0.31$ percentage points with a linear SVM and $+0.32$ with a residual multilayer perceptron (ResMLP). In 27 paired SVM conditions, a cascade that requests Top-4 when the initial score margin is small escalates 21.1\% of images on average. Its accuracy differs from direct Top-4 by $+0.01$ percentage points (95\% interval: $-0.17$ to $+0.19$), while projected extraction cost falls from 468.3 to 117.1 ms per image. The margin gate outperforms random escalation at the same number of requests in all 27 conditions. In a separate online panel, a margin-gated policy that escalates to an ensemble lowers mean latency in all twelve dataset--classifier combinations, with the largest accuracy losses on KTH-TIPS2-b (about 1.5 points) and higher 95th-percentile latency on Soil.
 \end{abstract}
 
-\noindent\textbf{Keywords.} texture classification ; descriptor fusion ; Top-$k$ ; conditional inference ; latency\par\medskip
+\noindent\textbf{Keywords.} texture classification; descriptor fusion; Top-$k$; conditional inference; latency\par\medskip
 
 
 \section{Introduction}
 
-A histogram of local patterns, an oriented filter bank, and a pretrained network capture different aspects of a texture \citep{ojala2002lbp,haralick1979glcm,cimpoi2014dtd,cimpoi2016fisher}. Concatenation lets a single classifier use those signals jointly. The cost starts before classification: every extractor in the representation has to run on the new image. If one descriptor already supports a reliable decision for many inputs, the remaining extraction can be reserved for cases where the initial decision is uncertain.
+A histogram of local patterns, co-occurrence statistics, an oriented filter bank, and a pretrained network capture different aspects of a texture \citep{ojala2002lbp,haralick1979glcm,jain1991gabor,cimpoi2014dtd,cimpoi2016fisher}. Concatenation lets a single classifier use those signals jointly. The cost starts before classification: every extractor in the representation has to run on the new image. If one descriptor already supports a reliable decision for many inputs, the remaining extraction can be reserved for cases where the initial decision is uncertain.
 
 We separate the choice of descriptor set from the decision to compute it. First, we add whole descriptor blocks in order of their individual validation scores and examine the trade-off between accuracy and vector size. We use four blocks as a compact operating point. We then hold the Top-4 classifier fixed and compare two policies on the same test images. The direct policy always constructs the vector; the cascade constructs it only when the two highest scores of an inexpensive first-stage classifier are close. Because both policies use the same Top-4 classifier, we can count which errors the gate sends to be corrected and which correct initial decisions are overwritten.
 
@@ -77,18 +82,18 @@ Our setting combines descriptor fusion and conditional inference. The first-stag
 Let $z_j(x)\in\mathbb{R}^{d_j}$ denote descriptor $j$ for image $x$. We normalize each block separately so that its input scale does not dominate the concatenation. For an ordered set $S$ this gives
 \begin{equation}
  v_S(x)=\mathop{\Vert}_{j\in S}\frac{z_j(x)}{\max(\lVert z_j(x)\rVert_2,10^{-12})},
- \qquad d_S=\sum_{j\in S}d_j.
+ \qquad d_S=\sum_{j\in S}d_j,
 \end{equation}
-The head $h_S$ takes the resulting fixed-length vector and outputs one score per class. Figure~\ref{fig:pipeline} shows the difference between individual and joint inputs. The library has six classical descriptors and sixteen learned representations with frozen weights (Tables~\ref{tab:extractores-clasicos} and \ref{tab:extractores-aprendidos}).
+where $\Vert$ concatenates the normalized blocks in the order of $S$. The head $h_S$ takes the resulting fixed-length vector and outputs one score per class. Figure~\ref{fig:pipeline} shows the difference between individual and joint inputs. The library has six classical descriptors and sixteen learned representations with frozen weights (Tables~\ref{tab:extractores-clasicos} and \ref{tab:extractores-aprendidos}).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/english/descriptor_pipeline.pdf}
-\caption{Extraction and concatenation for one image. Each extractor returns a normalized block. The individual head receives LBP. The joint head receives the concatenated LBP and ResNet blocks. The bar marks the block boundary; coordinates are illustrative. The input is an illustrative vector pattern.}
+\caption{Extraction and concatenation for one image. Each extractor returns a normalized block. The individual head receives LBP. The joint head receives the concatenated LBP and ResNet blocks. The bar marks the block boundary. The texture drawing and the coordinates are illustrative.}
 \label{fig:pipeline}
 \end{figure}
 
-Within each outer training split, we fit and score a head for each descriptor in the inner folds. We sort the descriptors by mean macro-F1, $\pi_1,\dots,\pi_{21}$, and take $S_k=(\pi_1,\ldots,\pi_k)$. RGB N-grams + SVD is reserved for the 22-block concatenation and a color ablation. Each condition has its own ranking. Direct Top-$k$ constructs $v_{S_k}$ for every image and predicts the highest-scoring class. Full-22 concatenates all 22 blocks. Single selects the best block by inner macro-F1 among all 22 blocks, including RGB N-grams + SVD, in a separate run of the static comparison, so it need not coincide with the first point of the 21-block sweep.
+Within each outer training split, we fit and score a head for each descriptor in the inner folds. We sort the descriptors by mean macro-F1, $\pi_1,\dots,\pi_{21}$, and take $S_k=(\pi_1,\ldots,\pi_k)$. RGB N-grams + SVD is reserved for the 22-block concatenation and a color ablation. Each condition and head has its own ranking. Direct Top-$k$ constructs $v_{S_k}$ for every image and predicts the highest-scoring class. Full-22 concatenates all 22 blocks. Single selects the best block by inner macro-F1 among all 22 blocks, including RGB N-grams + SVD, in a separate run of the static comparison, so it need not coincide with the first point of the 21-block sweep.
 
 \subsection{Margin-gated Top-$k$}
 
@@ -149,17 +154,17 @@ For each candidate block and quantile, we substitute the Top-4 prediction on inn
 
 \subsection{Margin-gated ensemble for online measurement}\label{sec:variante-panel}
 
-The online policy chooses a first-stage block on the internal macro-F1 versus cost frontier and searches quantiles $\{0.10,0.25,0.50\}$. When $m(x)<\tau_q$, it aggregates the scores of up to three four-block concatenations from a diversity-based ensemble. The ensemble contains 15 subsets sampled using internal block relevance with a centered kernel alignment similarity penalty ($\lambda=0.25$, $\beta=8$) \citep{kornblith2019similarity}. The policy chooses the first stage, threshold, and escalation subsets to maximize three-fold internal macro-F1 under a projected mean budget of 60 ms. We refer to this policy as the \emph{margin-gated ensemble}; \emph{Top-4 cascade} refers to Equation~\eqref{eq:regla} with $k=4$.
+The online policy chooses a first-stage block on the internal macro-F1 versus cost frontier and searches quantiles $\{0.10,0.25,0.50\}$. When $m(x)<\tau_q$, it aggregates the scores of up to three four-block concatenations from a diversity-based ensemble. The ensemble contains 15 four-block subsets drawn with a similarity penalty based on centered kernel alignment (CKA) \citep{kornblith2019similarity}, as described below. The policy chooses the first stage, threshold, and escalation subsets to maximize three-fold internal macro-F1 under a projected mean budget of 60 ms. We refer to this policy as the \emph{margin-gated ensemble}; \emph{Top-4 cascade} refers to Equation~\eqref{eq:regla} with $k=4$.
 
-The panel also includes two always-on ensembles. Both evaluate 15 heads on four-block subsets drawn from the 21 ranked blocks. The lottery weights the draws by each block's internal rank ($\beta=8$). The diversity ensemble also penalizes similarity between blocks. At inference, each descriptor is extracted at most once per call. The heads' scores are divided by their respective training score standard deviations before averaging and predicting the top class. The scale is fixed for single-image inference.
+The panel also includes two always-on ensembles. Both evaluate 15 heads on four-block subsets drawn without replacement from the 21 ranked blocks, using training data only. A candidate ranked $r$ among $n$ candidates is drawn with probability proportional to $(n-r+1)^{\beta}$, with $\beta=8$. The rank-weighted lottery ranks blocks by inner macro-F1. The diversity ensemble draws one block at a time and ranks the remaining candidates by inner macro-F1, rescaled to $[0,1]$, minus $\lambda=0.25$ times their mean linear CKA with the blocks already drawn. At inference, each descriptor is extracted at most once per call. The heads' scores are divided by their respective training score standard deviations before averaging and predicting the top class. The scale is fixed for single-image inference.
 
 \section{Experimental protocol}
 
-A condition is defined by an outer split and an evaluation configuration. DTD uses its ten official tests, with the training and validation sets combined for inner selection and exact training duplicates of test images removed \citep{cimpoi2014dtd}. FMD and Soil use five stratified group folds for each of seeds 42, 123 and 2026 \citep{sharan2013fmd}. Soil comprises 1,140 original images from version 1 of a public soil collection \citep{ai4alab2025soil,sheth2025soil}, excluding its CycleGAN-generated images and exact duplicates; related file families are grouped. CUReT uses a grayscale subset of 61 classes and 92 common capture conditions. Alternating the condition IDs gives two complementary halves of 46 conditions \citep{varma2003filter}. Outex uses an official TC 00013 split with 680 images on each side \citep{ojala2002outex}. KTH-TIPS2-b uses four splits that each hold out a complete physical sample per class \citep{mallikarjuna2005kth,scabini2023radam}.
+A condition is defined by an outer split and an evaluation configuration. DTD uses its ten official splits, with the training and validation sets combined for inner selection and exact training duplicates of test images removed \citep{cimpoi2014dtd}. FMD \citep{sharan2013fmd} and Soil use five stratified group folds for each of seeds 42, 123 and 2026. Soil comprises 1,140 original images from version 1 of a public soil collection \citep{ai4alab2025soil,sheth2025soil}, excluding its CycleGAN-generated images and exact duplicates; related file families are grouped. CUReT uses a grayscale subset of 61 classes and 92 common capture conditions. Alternating the condition IDs gives two complementary halves of 46 conditions \citep{varma2003filter}. Outex uses an official TC 00013 split with 680 images on each side \citep{ojala2002outex}. KTH-TIPS2-b uses four splits that each hold out a complete physical sample per class \citep{mallikarjuna2005kth,scabini2023radam}.
 
 The linear SVM uses $C=1$, balanced class weights, squared hinge loss, $L_2$ regularization, a tolerance of $10^{-4}$, and at most 10,000 iterations. ResMLP uses a width of 256, three residual blocks, layer normalization, GELU, and dropout of 0.1. AdamW uses a learning rate of $10^{-3}$, weight decay of $10^{-4}$, batch size 256, and at most 100 epochs. Early stopping restores the best training-loss checkpoint after ten epochs without an improvement of at least $10^{-4}$.
 
-We use four stratified group folds within the outer training split for the sweep and the Top-4 cascade (Table~\ref{tab:protocolo}). Macro-F1 determines block rankings and route selection. Accuracy is the primary reported metric. Macro precision, recall and F1 treat classes equally and complement accuracy. E1 compares the policies with SVM using cached descriptors and extraction profiles. E4 refits the heads with ResMLP on the SVM-ranked blocks and reports accuracy. The online panel uses a single-image call on an RTX 4060 with resident extractors and prepared classifier heads.
+We use four stratified group folds within the outer training split for the sweep and the Top-4 cascade. Macro-F1 determines block rankings and route selection. Accuracy is the primary reported metric. Macro precision, recall and F1 treat classes equally and complement accuracy. Table~\ref{tab:protocolo} summarizes the experiments. E1 compares the policies with SVM using cached descriptors and extraction profiles. E2 replaces the margin with the maximum score or the softmax entropy on the same first stages. E4 refits the heads with ResMLP on the SVM-ranked blocks and reports accuracy. E5 appends the RGB N-grams + SVD block to Top-4. The online panel uses a single-image call on an RTX 4060 with resident extractors and prepared classifier heads.
 
 \begin{table}[htbp]
 \centering
@@ -178,7 +183,7 @@ Margin-gated ensemble panel & 94 conditions, five policies & Accuracy and latenc
 \end{tabular}
 \end{table}
 
-We average conditions within each dataset, then weight each dataset equally. Cross-dataset tests use the six datasets as paired units \citep{demsar2006statistical}. Outer splits may reuse images. The choice of $k=4$, the emphasis on accuracy, and the one-percentage-point noninferiority margin were made after observing results. The resulting comparisons are exploratory.
+We average conditions within each dataset, then weight each dataset equally. Cross-dataset tests use the six datasets as paired units \citep{demsar2006statistical}. Paired tests are exact: Wilcoxon signed-rank tests for two policies, Friedman tests for three methods, and McNemar tests within a condition. Holm's procedure adjusts each family of comparisons. Intervals and noninferiority bounds use Student's $t$ with five degrees of freedom over the six dataset-level differences. Outer splits may reuse images. The choice of $k=4$, the emphasis on accuracy, and the one-percentage-point noninferiority margin were made after observing results. The resulting comparisons are exploratory.
 
 \subsection{Online timing boundary and aggregation}
 
@@ -196,15 +201,15 @@ SVM accuracy rises from 92.72\% with one block to 94.42\% with four. From five t
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/english/curva_k.pdf}
-\caption{Adding blocks in validation rank order. (a) Test accuracy with SVM and ResMLP. (b) Inner SVM macro-F1, which peaks at $k=6$. Each point averages within datasets and then across datasets. The vertical line marks $k=4$. The 21-block sweep excludes N-grams + SVD.}
+\caption{Adding blocks in validation rank order. (a) Test accuracy with SVM and ResMLP. (b) Inner SVM macro-F1, which peaks at $k=6$. Each point averages within datasets and then across datasets. The vertical line marks $k=4$. The 21-block sweep excludes RGB N-grams + SVD.}
 \label{fig:curva-k}
 \end{figure}
 
-Top-4 improves on Single in eleven of twelve dataset--classifier comparisons, with mean accuracy 0.31 percentage points below Full-22 for SVM and 0.32 points above it for ResMLP (Table~\ref{tab:top4}). Outex accounts for the largest SVM decline (3.68 points). The exact Friedman tests across the three methods give $p=0.0521$ and $p=0.4297$ for SVM and ResMLP, respectively. No pairwise contrast reaches nominal significance after multiplicity adjustment. For the exploratory noninferiority comparison against Full-22, one-sided 95\% lower bounds are $-1.80$ points with SVM and $-0.64$ with ResMLP. Only the ResMLP bound exceeds the $-1$ point tolerance.
+Top-4 improves on Single in eleven of twelve dataset--classifier comparisons, with mean accuracy 0.31 percentage points (pp) below Full-22 for SVM and 0.32 points above it for ResMLP (Table~\ref{tab:top4}). Outex accounts for the largest SVM decline (3.68 points). The exact Friedman tests across the three methods give $p=0.0521$ and $p=0.4297$ for SVM and ResMLP, respectively. No pairwise contrast reaches nominal significance after multiplicity adjustment. For the exploratory noninferiority comparison against Full-22, one-sided 95\% lower bounds are $-1.80$ points with SVM and $-0.64$ with ResMLP. Only the ResMLP bound exceeds the $-1$ point tolerance.
 
 \begin{table}[htbp]
 \centering
-\caption{Test accuracy of Single, Full-22 and Top-4, averaged over the outer conditions (47 per classifier). Outex has one official split. The last row gives mean representation dimension.}
+\caption{Test accuracy (\%) of Single, Full-22 and Top-4, averaged over the outer conditions (47 per classifier). Outex has one official split. The last row gives mean representation dimension.}
 \label{tab:top4}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -212,24 +217,24 @@ Top-4 improves on Single in eleven of twelve dataset--classifier comparisons, wi
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
 Dataset & Single & Full-22 & Top-4 & Single & Full-22 & Top-4 \\
 \midrule
-DTD & 0.8448 & 0.8654 & \textbf{0.8703} & 0.8382 & \textbf{0.8635} & 0.8624 \\
-FMD & 0.9727 & 0.9647 & \textbf{0.9823} & 0.9690 & 0.9563 & \textbf{0.9800} \\
-CUReT & 0.9948 & \textbf{0.9989} & 0.9986 & 0.9971 & \textbf{0.9991} & 0.9984 \\
-Outex & 0.9103 & \textbf{0.9662} & 0.9294 & \textbf{0.9485} & 0.9456 & 0.9368 \\
-Soil & 0.9044 & \textbf{0.9281} & 0.9272 & 0.9044 & \textbf{0.9184} & 0.9149 \\
-KTH-TIPS2-b & 0.9415 & \textbf{0.9609} & 0.9575 & 0.9099 & 0.9499 & \textbf{0.9596} \\
+DTD & 84.48 & 86.54 & \textbf{87.03} & 83.82 & \textbf{86.35} & 86.24 \\
+FMD & 97.27 & 96.47 & \textbf{98.23} & 96.90 & 95.63 & \textbf{98.00} \\
+CUReT & 99.48 & \textbf{99.89} & 99.86 & 99.71 & \textbf{99.91} & 99.84 \\
+Outex & 91.03 & \textbf{96.62} & 92.94 & \textbf{94.85} & 94.56 & 93.68 \\
+Soil & 90.44 & \textbf{92.81} & 92.72 & 90.44 & \textbf{91.84} & 91.49 \\
+KTH-TIPS2-b & 94.15 & \textbf{96.09} & 95.75 & 90.99 & 94.99 & \textbf{95.96} \\
 \midrule
-Mean & 0.9281 & \textbf{0.9473} & 0.9442 & 0.9279 & 0.9388 & \textbf{0.9420} \\
+Mean & 92.81 & \textbf{94.73} & 94.42 & 92.79 & 93.88 & \textbf{94.20} \\
 Mean dimension & 873 & 20,652 & 3,144 & 656 & 20,652 & 3,170 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Adding the RGB N-grams + SVD block raises mean SVM accuracy from 94.42\% to 94.89\%. Three datasets improve and three decline (Table~\ref{tab:e5-datasets}). Outex improves by 3.24 points, suggesting that a block outside the ranking can still complement the selected representation. SVD was fitted on training data for each condition. In the archived greedy forward selection comparison, Top-4 and forward selection obtain respectively 93.66\% and 92.95\% macro-F1 with SVM, and 93.31\% and 93.36\% with ResMLP.
+Adding the RGB N-grams + SVD block raises mean SVM accuracy from 94.42\% to 94.89\%. Three datasets improve and three decline (Table~\ref{tab:e5-datasets}). Outex improves by 3.24 points, suggesting that a block outside the ranking can still complement the selected representation. SVD was fitted on training data for each condition. In an archived macro-F1 comparison, greedy forward selection, which adds at each step the block that most improves inner macro-F1, obtains 92.95\% with SVM and 93.36\% with ResMLP, against 93.66\% and 93.31\% for Top-4.
 
 \subsection{Which images benefit from escalation?}
 
-Across 27 paired SVM conditions, mean accuracy is 94.44\% for direct Top-4 and 94.46\% for the cascade. The gate escalates 21.1\% of images on average and projected acquisition cost drops by 75.0\% (Table~\ref{tab:cascada}). Changes range from $-0.29$ percentage points on Outex to $+0.18$ on Soil (Figure~\ref{fig:e1-por-dataset}). With ResMLP on the SVM-ranked blocks, the gate escalates 22.5\% of images and obtains 94.24\% accuracy versus 94.28\% for direct use (Table~\ref{tab:e4-datasets}). Appendix~\ref{app:per-class} adds between-condition dispersion, Cohen's kappa, confusion matrices, and misclassified examples.
+Route selection chose a cascade with $q=0.25$ in all 27 paired SVM conditions. Mean accuracy is 94.44\% for direct Top-4 and 94.46\% for the cascade. The gate escalates 21.1\% of images on average and projected acquisition cost drops by 75.0\% (Table~\ref{tab:cascada}). Changes range from $-0.29$ percentage points on Outex to $+0.18$ on Soil (Figure~\ref{fig:e1-por-dataset}). With ResMLP on the SVM-ranked blocks, the gate escalates 22.5\% of images and obtains 94.24\% accuracy versus 94.28\% for direct use (Table~\ref{tab:e4-datasets}). Appendix~\ref{app:per-class} adds between-condition dispersion, Cohen's kappa, confusion matrices, and misclassified examples.
 
 \begin{table}[htbp]
 \centering
@@ -259,11 +264,11 @@ Mean & 27 & 94.44 & 94.46 & $+0.01$ & 21.1 & 468.3 & 117.1 \\
 \label{fig:e1-por-dataset}
 \end{figure}
 
-The first stage alone obtains 92.34\% mean SVM accuracy. Random escalation at the same count per condition gives 92.80\% over 100 draws per condition. Escalation by margin yields 94.46\% and outperforms this control in every condition. In the retrospective matched-count diagnostic (E2), the margin leads maximum score by 0.20 points and entropy by 0.47 points. The Holm-adjusted exact Wilcoxon $p$-values are 1.0000 and 0.8438 (Table~\ref{tab:e2-compuertas}). The adjusted tests leave the ordering of these uncertainty scores unresolved.
+The first stage alone obtains 92.34\% mean SVM accuracy. Random escalation at the same count per condition gives 92.80\% over 100 draws per condition. Escalation by margin yields 94.46\% and outperforms this control in every condition. In the retrospective matched-count diagnostic (E2), the margin leads maximum score by 0.20 points and entropy by 0.47 points. The exact Wilcoxon $p$-values, Holm-adjusted over nine comparisons (three gate pairs at three quantiles), are 1.0000 and 0.8438 (Table~\ref{tab:e2-compuertas}). The adjusted tests leave the ordering of these uncertainty scores unresolved.
 
 Of 31,984 predictions pooled across SVM conditions, 6,963 are escalated (21.8\%). They include 2,538 of the first stage's 3,483 errors. Always running Top-4 would correct 1,327 of those first-stage errors. The cascade captures 1,176 of the possible corrections (88.6\%) and turns 472 initially correct predictions into errors (Table~\ref{tab:e1-cambios}). It gains 135 correct predictions at the cost of one on CUReT. On DTD it gains 865 and loses 411.
 
-Only calls that retain the first-stage prediction can change correctness relative to direct Top-4. On 168 such calls the first stage is correct and Top-4 is wrong; on 151, Top-4 would have corrected a first-stage error. No condition-level exact McNemar test reaches significance. The 95\% interval on the mean dataset-level accuracy difference is $[-0.17,+0.19]$ percentage points. In the exploratory noninferiority analysis, the one-sided $t$ bounds for both heads exceed $-1$ point (Table~\ref{tab:contrastes-margen}). The E1 two-sided Holm family compares the cascade with direct Top-4, a cascade restricted to ResNet-50, and Full-22. The noninferiority analysis was defined after observing E1.
+Only calls that retain the first-stage prediction can change correctness relative to direct Top-4. On 168 such calls the first stage is correct and Top-4 is wrong; on 151, Top-4 would have corrected a first-stage error. No condition-level exact McNemar test reaches significance. The 95\% interval on the mean dataset-level accuracy difference is $[-0.17,+0.19]$ percentage points. In the exploratory noninferiority analysis, the one-sided $t$ bounds for both heads exceed $-1$ point. The E1 two-sided Holm family compares the cascade with direct Top-4, the cascade restricted to ResNet-50, and Full-22; none of the three differences is significant (Table~\ref{tab:contrastes-margen}). The noninferiority analysis was defined after observing E1.
 
 \begin{table}[htbp]
 \centering
@@ -288,20 +293,24 @@ Total & 6,963 & 1,327 & 1,176 & 472 & 168 \\
 \end{table}
 \begin{table}[htbp]
 \centering
-\caption{Exploratory accuracy comparisons. Each test uses six paired dataset means. $\Delta$ is gated accuracy minus the comparator in percentage points. The noninferiority margin is one point.}
+\caption{Exploratory accuracy comparisons. Each test uses six paired dataset means. $\Delta$ is gated accuracy minus the comparator in percentage points. The first three rows form the E1 Holm family. The noninferiority margin is one point.}
 \label{tab:contrastes-margen}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{.26\textwidth}rp{.22\textwidth}p{.31\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.30\textwidth}r>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.30\textwidth}@{}}
 \toprule
 Comparison & $\Delta$ (pp) & Test & Result \\
 \midrule
-Margin vs.\ direct (E1, SVM) & $+0.01$ & Two-sided exact Wilcoxon & $p=0.5625$, $p_{\mathrm{Holm}}=1.0000$ \\
+Margin vs.\ direct Top-4 (E1, SVM) & $+0.01$ & Two-sided exact Wilcoxon & $p=0.5625$, $p_{\mathrm{Holm}}=1.0000$ \\
 \addlinespace
-Margin vs.\ random (E1, SVM) & $+1.66$ & Two-sided exact Wilcoxon & $p=0.0312$ unadjusted \\
+Margin vs.\ cascade restricted to ResNet-50 (E1, SVM) & $+0.20$ & Two-sided exact Wilcoxon & $p=0.1562$, $p_{\mathrm{Holm}}=0.4688$ \\
 \addlinespace
-Margin vs.\ direct (E1, SVM) & $+0.01$ & Noninferiority & Lower bound 95\,\%: $-0.13$ pp \\
+Margin vs.\ Full-22 (E1, SVM) & $-0.37$ & Two-sided exact Wilcoxon & $p=0.8438$, $p_{\mathrm{Holm}}=1.0000$ \\
 \addlinespace
-Margin vs.\ direct (E4, ResMLP) & $-0.03$ & Noninferiority & Lower bound 95\,\%: $-0.21$ pp \\
+Margin vs.\ random (E1, SVM) & $+1.66$ & Two-sided exact Wilcoxon & $p=0.0312$, unadjusted \\
+\addlinespace
+Margin vs.\ direct Top-4 (E1, SVM) & $+0.01$ & Noninferiority & 95\% lower bound: $-0.13$ pp \\
+\addlinespace
+Margin vs.\ direct Top-4 (E4, ResMLP) & $-0.03$ & Noninferiority & 95\% lower bound: $-0.21$ pp \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -321,7 +330,7 @@ The margin-gated ensemble lowers mean latency relative to direct Top-4 in all tw
 
 \begin{table}[htbp]
 \centering
-\caption{Online panel of 94 conditions (\texttt{batch=1}, RTX 4060). Accuracy and latency (ms per image) use the same inference calls. The gate escalates to four-block subsets of a diversity-based ensemble.}
+\caption{Online panel of 94 conditions (\texttt{batch=1}, RTX 4060). Accuracy (\%) and latency (ms per image) use the same inference calls. The gate escalates to four-block subsets of a diversity-based ensemble.}
 \label{tab:panel}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}llrrrrrr@{}}
@@ -330,21 +339,21 @@ The margin-gated ensemble lowers mean latency relative to direct Top-4 in all tw
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 Dataset & Head & Acc. & ms & Acc. & ms & Acc. & ms \\
 \midrule
-DTD$^{\dagger}$ & SVM & \textbf{0.8703} & 333.98 & 0.8686 & 54.35 & 0.8651 & 1,611.57 \\
- & ResMLP & 0.8624 & 267.50 & \textbf{0.8675} & 47.61 & 0.8634 & 1,551.34 \\
-FMD & SVM & \textbf{0.9823} & 268.96 & 0.9777 & 38.63 & 0.9650 & 1,759.50 \\
- & ResMLP & \textbf{0.9800} & 258.56 & 0.9760 & 36.35 & 0.9577 & 1,759.70 \\
-CUReT & SVM & 0.9986 & 270.69 & 0.9984 & 36.83 & \textbf{0.9989} & 1,712.57 \\
- & ResMLP & 0.9984 & 268.42 & 0.9989 & 30.47 & \textbf{0.9991} & 1,618.51 \\
-Outex & SVM & 0.9294 & 265.38 & 0.9294 & 40.33 & \textbf{0.9574} & 1,574.19 \\
- & ResMLP & 0.9294 & 263.77 & \textbf{0.9618} & 21.65 & 0.9485 & 1,563.18 \\
-Soil & SVM & 0.9158 & 70.99 & 0.9222 & 38.49 & \textbf{0.9275} & 1,651.20 \\
- & ResMLP & 0.9152 & 78.21 & 0.9184 & 48.33 & \textbf{0.9219} & 1,823.24 \\
-KTH-TIPS2-b & SVM & 0.9575 & 260.38 & 0.9415 & 30.95 & \textbf{0.9606} & 1,579.08 \\
- & ResMLP & \textbf{0.9558} & 260.11 & 0.9407 & 32.16 & 0.9472 & 1,626.70 \\
+DTD$^{\dagger}$ & SVM & \textbf{87.03} & 333.98 & 86.86 & 54.35 & 86.51 & 1,611.57 \\
+ & ResMLP & 86.24 & 267.50 & \textbf{86.75} & 47.61 & 86.34 & 1,551.34 \\
+FMD & SVM & \textbf{98.23} & 268.96 & 97.77 & 38.63 & 96.50 & 1,759.50 \\
+ & ResMLP & \textbf{98.00} & 258.56 & 97.60 & 36.35 & 95.77 & 1,759.70 \\
+CUReT & SVM & 99.86 & 270.69 & 99.84 & 36.83 & \textbf{99.89} & 1,712.57 \\
+ & ResMLP & 99.84 & 268.42 & 99.89 & 30.47 & \textbf{99.91} & 1,618.51 \\
+Outex & SVM & 92.94 & 265.38 & 92.94 & 40.33 & \textbf{95.74} & 1,574.19 \\
+ & ResMLP & 92.94 & 263.77 & \textbf{96.18} & 21.65 & 94.85 & 1,563.18 \\
+Soil & SVM & 91.58 & 70.99 & 92.22 & 38.49 & \textbf{92.75} & 1,651.20 \\
+ & ResMLP & 91.52 & 78.21 & 91.84 & 48.33 & \textbf{92.19} & 1,823.24 \\
+KTH-TIPS2-b & SVM & 95.75 & 260.38 & 94.15 & 30.95 & \textbf{96.06} & 1,579.08 \\
+ & ResMLP & \textbf{95.58} & 260.11 & 94.07 & 32.16 & 94.72 & 1,626.70 \\
 \midrule
-Mean & SVM & 0.9423 & 245.06 & 0.9396 & 39.93 & \textbf{0.9457} & 1,648.02 \\
- & ResMLP & 0.9402 & 232.76 & \textbf{0.9439} & 36.10 & 0.9396 & 1,657.11 \\
+Mean & SVM & 94.23 & 245.06 & 93.96 & 39.93 & \textbf{94.57} & 1,648.02 \\
+ & ResMLP & 94.02 & 232.76 & \textbf{94.39} & 36.10 & 93.96 & 1,657.11 \\
 \bottomrule
 \end{tabular}
 
@@ -365,7 +374,7 @@ Table~\ref{tab:publicados} reports the original papers' accuracy values alongsid
 \caption{Accuracy reported by the original studies, with dataset and protocol. Neshov et al. report standard deviations in the three rows marked $\pm$.}
 \label{tab:publicados}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{.15\textwidth}p{.24\textwidth}r p{.39\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.15\textwidth}>{\raggedright\arraybackslash}p{.26\textwidth}r >{\raggedright\arraybackslash}p{.37\textwidth}@{}}
 \toprule
 Dataset & Method & Acc. (\%) & Original protocol \\
 \midrule
@@ -391,7 +400,6 @@ Soil (augmented) & Neshov, BEiTv2 \citep{neshov2025aggregation} & 94.5 & 70/15/1
 Sources: Neshov, Table 4. HyTexNet, Table 1 for KTH-TIPS2-b and Figure 9 and Section 4.5 for DTD. Chang, Table 4. DeepLumina, Tables 4--5, ResNet-101 + SVM with RGB and the YIQ luminance channel. Paiva et al., Table 5, implementation 1, taking the best result among KNN, RF, and SVM for each dataset.
 \end{minipage}
 \end{table}
-\FloatBarrier
 
 \section{Discussion and limitations}
 
@@ -399,9 +407,9 @@ Selecting fewer blocks and invoking them conditionally reduce different parts of
 
 The SVM sweep flattens after four blocks, but the operating point depends on the head and descriptor library. We chose four after inspecting the outer curves; some splits also appeared in earlier pilots. The Top-4 ranking was fixed when estimating the out-of-fold routing rule, which may favor internal estimates. The retrospective noninferiority comparison has six dataset-level units. The ResMLP rerun tests a change of head on the same blocks. In E1, leaving one dataset out shifts the mean difference from $-0.019$ points without Soil to $+0.075$ without Outex. On DTD mean accuracy rises, while individual condition changes range from $-0.319$ to $+0.479$ points. Table~\ref{tab:e1-ranges} reports the observed ranges and signs by dataset. In the static comparison, excluding KTH-TIPS2-b gives exact Friedman $p$-values of 0.1242 with SVM and 0.5216 with ResMLP. These checks describe the influence of the included benchmarks; the primary estimates retain all six.
 
-The 117.1 ms estimate for the Top-4 cascade sums component costs. Some KTH-TIPS2-b profiles combine sessions. An earlier KTH-TIPS2-b timing pilot used one or two rescue blocks and a ResNet-50 first stage. The cascade was slower than direct extraction in two of its four 30-image subsets, illustrating the cost of an extra first stage when the direct route is inexpensive. The present online panel measures ensemble escalation. End-to-end savings for the fixed Top-4 cascade require a paired run of the exact E1 policies. Its input audit verified model and image binding in 24 of 27 conditions. Three ViT-B/16 conditions in CUReT and Soil remain under review for fidelity to the archived features. Batch processing could change the cost of escalation.
+The 117.1 ms estimate for the Top-4 cascade sums component costs. Some KTH-TIPS2-b component profiles come from different measurement sessions. An earlier KTH-TIPS2-b timing pilot used one or two rescue blocks and a ResNet-50 first stage. The cascade was slower than direct extraction in two of its four 30-image subsets, illustrating the cost of an extra first stage when the direct route is inexpensive. The present online panel measures ensemble escalation. End-to-end savings for the fixed Top-4 cascade require a paired run of the exact E1 policies. The input audit prepared for that run verified model and image binding in 24 of 27 conditions. Three ViT-B/16 conditions in CUReT and Soil remain under review for fidelity to the archived features. Batch processing could change the cost of escalation.
 
-Some archived static KTH-TIPS2-b controls have a reservation concerning their inner grouping; with SVM, KTH-TIPS2-b is the only dataset where Single differs from the first sweep point (94.15\% versus 93.60\%). The Outex ViT-B/16 and DeiT-S matrices are historical. With cached features, the panel reproduces the static SVM Full-22 accuracy on Outex (96.62\%); online re-extraction lowers it to 95.74\%. ResMLP training is not deterministic across runs. With the same block and split, separately trained heads differed by up to 0.53 points on DTD and FMD and by 1.8 points in one Soil condition. The static table, the sweep, and the online panel train their ResMLP heads separately. This explains why Top-4 with ResMLP differs between Tables~\ref{tab:top4} and~\ref{tab:panel} on Outex and KTH-TIPS2-b, although the four blocks are the same and the online Top-4 predictions match the panel's own cached heads. Together with the RGB N-grams + SVD candidate, which Single selects with ResMLP on Outex, it also explains why Single and the first sweep point differ with ResMLP. Differences of a few tenths of a point between separately trained ResMLP models should be read with this variation in mind. In Soil, online re-extraction changes SVM Top-4 results in the eight conditions containing ViT-B/16 and agrees in the other seven. We retain the overnight timing interruption in the DTD SVM data. Possible overlap between pretraining corpora and the benchmarks was not audited. External accuracies depend on each study's split, data version, and recipe.
+Some archived static KTH-TIPS2-b controls carry a caveat on their inner grouping; with SVM, KTH-TIPS2-b is the only dataset where Single differs from the first sweep point (94.15\% versus 93.60\%). The Outex ViT-B/16 and DeiT-S feature matrices come from an earlier extraction run. With cached features, the panel reproduces the static SVM Full-22 accuracy on Outex (96.62\%); online re-extraction lowers it to 95.74\%. ResMLP training is not deterministic across runs. With the same block and split, separately trained heads differed by up to 0.53 points on DTD and FMD and by 1.8 points in one Soil condition. The static table, the sweep, and the online panel train their ResMLP heads separately. This explains why Top-4 with ResMLP differs between Tables~\ref{tab:top4} and~\ref{tab:panel} on Outex and KTH-TIPS2-b, although the four blocks are the same and the online Top-4 predictions match the panel's own cached heads. Together with the RGB N-grams + SVD candidate, which Single selects with ResMLP on Outex, it also explains why Single and the first sweep point differ with ResMLP. Differences of a few tenths of a point between separately trained ResMLP models should be read with this variation in mind. In Soil, online re-extraction changes SVM Top-4 results in the eight conditions containing ViT-B/16 and agrees in the other seven. We retain the overnight timing interruption in the DTD SVM data. Possible overlap between pretraining corpora and the benchmarks was not audited. External accuracies depend on each study's split, data version, and recipe.
 
 \section{Conclusion}
 
@@ -417,14 +425,15 @@ The measured ensemble results show what that deployment test should report. A po
 \counterwithin{equation}{section}
 \section{Descriptor library and color ablation}
 
-The classical library includes Gabor filter responses \citep{jain1991gabor} and histograms of oriented gradients \citep{dalal2005hog}. The frozen learned blocks span residual networks \citep{he2016resnet}, densely connected networks \citep{huang2017densenet}, and ConvNeXt V2 \citep{woo2023convnextv2}. The transformer group includes the patch-based ViT \citep{dosovitskiy2021vit}, its data-efficient DeiT variant \citep{touvron2021deit}, and shifted-window Swin \citep{liu2021swin}. The library also tests representations obtained by self-supervised DINOv2 \citep{oquab2024dinov2} and image--text SigLIP \citep{zhai2023siglip}. We use these checkpoints to extract whole descriptor blocks.
+The classical library includes Gabor filter responses \citep{jain1991gabor} and histograms of oriented gradients \citep{dalal2005hog}. The frozen learned blocks span VGG \citep{simonyan2015vgg}, residual networks \citep{he2016resnet}, densely connected networks \citep{huang2017densenet}, EfficientNet \citep{tan2019efficientnet}, and ConvNeXt V2 \citep{woo2023convnextv2}. The transformer group includes the patch-based ViT \citep{dosovitskiy2021vit}, its data-efficient DeiT variant \citep{touvron2021deit}, shifted-window Swin \citep{liu2021swin}, and EVA-02 \citep{fang2024eva02}. The library also tests representations obtained by self-supervised DINOv2 \citep{oquab2024dinov2}, masked autoencoders \citep{he2022mae}, BEiTv2 masked image modeling \citep{peng2022beitv2}, and image--text SigLIP \citep{zhai2023siglip}. We use these checkpoints to extract whole descriptor blocks.
 
 
 \begin{table}[htbp]
 \centering
 \caption{Six classical descriptors in the library. Each row defines one block.}
 \label{tab:extractores-clasicos}
-\begin{tabular}{@{}lp{5.1cm}p{2.3cm}r@{}}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.7cm}>{\raggedright\arraybackslash}p{2.5cm}r@{}}
 \toprule
 Descriptor & Parameters & Output & Dim. \\
 \midrule
@@ -433,7 +442,7 @@ LBP-rot & $P=8$, $R=1$; eight rotations; codes restricted to $[0,10]$ & histogra
 Gabor & four frequencies 0.1--0.8; six orientations & real response mean and SD & 48 \\
 GLCM & 256 levels; distances 1--3; four angles; six properties & means across angles & 18 \\
 HOG & nine orientations; cell $16^2$; block $2^2$; L2-Hys norm & HOG vector & 1,764 \\
-N-grams & vertical window $2\times1$; RGB quantization by 12; 8,192 bins; SVD & normalized vector & 256 \\
+N-grams & vertical window $2\times1$; RGB values divided by 12; codes hashed to 8,192 bins; SVD fitted on training data & normalized vector & 256 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -469,22 +478,21 @@ Self-sup. / multimodal & DINOv2-S & \nolinkurl{vit_small_patch14_dinov2.lvd142m}
 \end{table}
 \begin{table}[htbp]
 \centering
-\caption{Top-4 versus Top-4 + RGB N-grams + SVD (E5). $\Delta$ is the mean paired accuracy difference in percentage points. SVD uses training data only. This exploratory comparison uses cached descriptors.}
+\caption{SVM accuracy (\%) of Top-4 versus Top-4 + RGB N-grams + SVD (E5). $\Delta$ is the mean paired accuracy difference in percentage points. SVD uses training data only. This exploratory comparison uses cached descriptors.}
 \label{tab:e5-datasets}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Dataset & Cond. & Top-4 & Top-4 + N-grams & $\Delta$ (pp) \\
 \midrule
-DTD & 10 & 0.8703 & 0.8636 & $-0.67$ \\
-FMD & 15 & 0.9823 & 0.9807 & $-0.17$ \\
-CUReT & 2 & 0.9986 & 0.9988 & $+0.02$ \\
-Outex & 1 & 0.9294 & 0.9618 & $+3.24$ \\
-Soil & 15 & 0.9272 & 0.9257 & $-0.15$ \\
-KTH-TIPS2-b & 4 & 0.9575 & 0.9628 & $+0.53$ \\
+DTD & 10 & 87.03 & 86.36 & $-0.67$ \\
+FMD & 15 & 98.23 & 98.07 & $-0.17$ \\
+CUReT & 2 & 99.86 & 99.88 & $+0.02$ \\
+Outex & 1 & 92.94 & 96.18 & $+3.24$ \\
+Soil & 15 & 92.72 & 92.57 & $-0.15$ \\
+KTH-TIPS2-b & 4 & 95.75 & 96.28 & $+0.53$ \\
 \bottomrule
 \end{tabular}
 \end{table}
-\FloatBarrier
 
 \section{Complementary metrics and sensitivity to the classifier}
 
@@ -521,12 +529,12 @@ Mean & 94.37 & 93.59 & 93.67 & 94.37 & 93.62 & 93.68 \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-7}
 Dataset & Cond. & Direct & Margin & $\Delta$ & Direct & Margin & Escalated \\
 \midrule
-DTD & 10 & 86.64 & 86.71 & +0.07 & 86.52 & 86.59 & 23.1 \\
-FMD & 5 & 97.30 & 97.30 & 0.00 & 97.29 & 97.29 & 21.0 \\
-CUReT & 2 & 99.86 & 99.86 & 0.00 & 99.86 & 99.86 & 33.3 \\
+DTD & 10 & 86.64 & 86.71 & $+0.07$ & 86.52 & 86.59 & 23.1 \\
+FMD & 5 & 97.30 & 97.30 & $0.00$ & 97.29 & 97.29 & 21.0 \\
+CUReT & 2 & 99.86 & 99.86 & $0.00$ & 99.86 & 99.86 & 33.3 \\
 Outex & 1 & 94.12 & 93.68 & $-0.44$ & 93.89 & 93.56 & 16.3 \\
-Soil & 5 & 91.84 & 91.84 & 0.00 & 87.02 & 86.73 & 22.8 \\
-KTH-TIPS2-b & 4 & 95.92 & 96.09 & +0.17 & 95.65 & 95.82 & 18.4 \\
+Soil & 5 & 91.84 & 91.84 & $0.00$ & 87.02 & 86.73 & 22.8 \\
+KTH-TIPS2-b & 4 & 95.92 & 96.09 & $+0.17$ & 95.65 & 95.82 & 18.4 \\
 \midrule
 Mean & 27 & 94.28 & 94.24 & $-0.03$ & 93.37 & 93.31 & 22.5 \\
 \bottomrule
@@ -561,7 +569,7 @@ Mean & 27 & 94.44 & 94.46 & 0.9401 & 0.9404 \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:confusion} shows the cascade's confusion matrices on FMD and KTH-TIPS2-b. Both datasets have few classes (10 and 11), and in E1 each image appears once in the test sets: 1,000 images across the five FMD folds and 4,752 across the four KTH-TIPS2-b splits. The direct Top-4 matrices differ in 2 cells on FMD and 8 on KTH-TIPS2-b, none by more than four images. On FMD, every class has recall of at least 0.96. On KTH-TIPS2-b, errors concentrate on cotton: 23\% of its images are assigned to linen and 6\% to corduroy, for a recall of 0.655 under both routes. The other ten classes have recall of at least 0.94. HyTexNet reports the same linen--cotton confusion \citep{gupta2026hytexnet}. In our splits, the error depends on the physical sample: of the 100 cotton images that the cascade assigns to linen, 81 belong to sample b, which forms the test set of a single split. Figure~\ref{fig:errores-kth} suggests an explanation: that sample has an open weave with visible threads, like linen, whereas samples a, c, and d have a tighter weave and a different color. Because the test sample is excluded from training, this error reflects the between-sample shift that the protocol evaluates.
+Figure~\ref{fig:confusion} shows the cascade's confusion matrices on FMD and KTH-TIPS2-b. Both datasets have few classes (10 and 11), and in E1 each image appears once in the test sets: 1,000 images across the five FMD folds and 4,752 across the four KTH-TIPS2-b splits. On FMD, every class has recall of at least 0.96. On KTH-TIPS2-b, errors concentrate on cotton: 23\% of its images are assigned to linen and 6\% to corduroy, for a recall of 0.655 under both routes. The other ten classes have recall of at least 0.94. HyTexNet reports the same linen--cotton confusion \citep{gupta2026hytexnet}. In our splits, the error depends on the physical sample: of the 100 cotton images that the cascade assigns to linen, 81 belong to sample b, which forms the test set of a single split. Figure~\ref{fig:errores-kth} suggests an explanation: that sample has an open weave with visible threads, like linen, whereas samples a, c, and d have a tighter weave and a different color. Because the test sample is excluded from training, this error reflects the between-sample shift that the protocol evaluates.
 
 \begin{figure}[htbp]
 \centering
@@ -644,7 +652,6 @@ x y v\\
 \caption{KTH-TIPS2-b examples \citep{mallikarjuna2005kth}. Top row: cotton images from physical sample b that both direct Top-4 and the cascade classify as linen, at four scales. Bottom row: cotton from the other three samples and linen from sample b, correctly classified by both routes. For each scale or sample we took the first manifest image meeting the condition.}
 \label{fig:errores-kth}
 \end{figure}
-\FloatBarrier
 
 \section{Gates at a matched escalation count}
 
@@ -757,7 +764,7 @@ KTH-TIPS2-b & 4 & 4 & 0 & 0 & 4 & 0 \\
 
 \begin{table}[htbp]
 \centering
-\caption{Accuracy and mean latency for the two always-on ensembles in the 94-condition panel. Both ensembles use the same test images as the policies in Table~\ref{tab:panel}. Predictions and elapsed times are recorded in the same calls for each ensemble. The DTD SVM timing reservation also applies here.}
+\caption{Accuracy and mean latency for the two always-on ensembles in the 94-condition panel. Both ensembles use the same test images as the policies in Table~\ref{tab:panel}. Predictions and elapsed times are recorded in the same calls for each ensemble. The DTD SVM timing caveat also applies here.}
 \label{tab:panel-ensembles}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
@@ -787,7 +794,7 @@ KTH-TIPS2-b & SVM & 95.75 & 367.46 & 95.73 & 345.56 \\
 From a repository checkout, \nolinkurl{scripts/verify_topk_paper_evidence.py} reconstructs the paired E1 prediction counts, macro metrics, and extraction cost projections. It also checks the hashes of the 94 online timing traces and recomputes accuracy, macro metrics, mean latency, and the reported percentiles from the recorded calls. The audit uses Python's standard library and runs without models, image data, or a GPU. Repeating the measurements requires the original datasets, model checkpoints, and evaluation setup.
 
 
-The code and archived results are in the \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{frozen repository snapshot}. The \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/main/carlos/revision_paper/DATA_AVAILABILITY.md}{dataset guide} identifies the six manifests and source versions. The static curves and online metrics are consolidated in \nolinkurl{results/analysis/thesis_accuracy_primary_20261115_v3/}. Figure~\ref{fig:curves-by-dataset} uses \nolinkurl{per_dataset_curves.csv} from that directory. The online timing harness is \nolinkurl{scripts/benchmark_local_single_image.py}; the aliased runner uses the same timing boundary. Canonical coverage and timing reservations are recorded in \nolinkurl{results/analysis/blocker_resolution_20261101/full_panel_online_v1/coverage.json}. The audit of E1 and E2 is in \nolinkurl{results/analysis/top4_fixed_kth_completion_audit_20261115_v1/}. The per-image analysis and the recipe for reconstructing its counts are in \nolinkurl{carlos/analisis_paper/}. Table~\ref{tab:e1-dispersion}, Figures~\ref{fig:confusion} and~\ref{fig:errores-kth}, and the per-class metrics come from the \nolinkurl{e1_*.csv} files in that directory. That directory contains \nolinkurl{reglas_k.awk} and \nolinkurl{reglas_k.txt}, which reproduce Table~\ref{tab:k-rules} from the archived sweeps. Table~\ref{tab:e1-ranges} comes from \nolinkurl{e1_dataset_observed_ranges.csv} in the archived sensitivity analysis \nolinkurl{results/analysis/ars_revision_existing_analyses_20261115_v1/}. Table~\ref{tab:e1-routes} tallies the \texttt{cheap} field of \nolinkurl{e1_conditions.csv}. The E4 and E5 audits are in \nolinkurl{results/analysis/e4_resmlp_complete_audit_20261116_v1/} and \nolinkurl{results/analysis/e5_top4_plus_ngram_audit_20261116_v1/}. The published figures and protocols are documented in \nolinkurl{docs/fsc_tex/METRICAS_PUBLICADAS_Y_COMPARABILIDAD_2026-11-23.md}.
+The code and archived results are in the \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{frozen repository snapshot}. The \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/main/carlos/revision_paper/DATA_AVAILABILITY.md}{dataset guide} identifies the six manifests and source versions. The static curves and online metrics are consolidated in \nolinkurl{results/analysis/thesis_accuracy_primary_20261115_v3/}. Figure~\ref{fig:curves-by-dataset} uses \nolinkurl{per_dataset_curves.csv} from that directory. The online timing harness is \nolinkurl{scripts/benchmark_local_single_image.py}; the aliased runner uses the same timing boundary. Canonical coverage and timing caveats are recorded in \nolinkurl{results/analysis/blocker_resolution_20261101/full_panel_online_v1/coverage.json}. The audit of E1 and E2 is in \nolinkurl{results/analysis/top4_fixed_kth_completion_audit_20261115_v1/}. The per-image analysis and the recipe for reconstructing its counts are in \nolinkurl{carlos/analisis_paper/}, which also holds the E1 contrasts of Table~\ref{tab:contrastes-margen} (\nolinkurl{e1_contrastes.txt}, \nolinkurl{e1_no_inferioridad.txt}). Table~\ref{tab:e1-dispersion}, Figures~\ref{fig:confusion} and~\ref{fig:errores-kth}, and the per-class metrics come from the \nolinkurl{e1_*.csv} files in that directory. That directory contains \nolinkurl{reglas_k.awk} and \nolinkurl{reglas_k.txt}, which reproduce Table~\ref{tab:k-rules} from the archived sweeps. Table~\ref{tab:e1-ranges} comes from \nolinkurl{e1_dataset_observed_ranges.csv} in the archived sensitivity analysis \nolinkurl{results/analysis/ars_revision_existing_analyses_20261115_v1/}. Table~\ref{tab:e1-routes} tallies the \texttt{cheap} field of \nolinkurl{e1_conditions.csv}. The E4 and E5 audits are in \nolinkurl{results/analysis/e4_resmlp_complete_audit_20261116_v1/} and \nolinkurl{results/analysis/e5_top4_plus_ngram_audit_20261116_v1/}. The published figures and protocols are documented in \nolinkurl{docs/fsc_tex/METRICAS_PUBLICADAS_Y_COMPARABILIDAD_2026-11-23.md}.
 
 \section*{CRediT author contributions}
 \textbf{Carlos Ayala:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Writing -- original draft.
