@@ -1,7 +1,9 @@
-\documentclass[conference,a4paper]{IEEEtran}
+% Plantilla Springer LNCS (llncs.cls, versión 2.21) y estilo de referencias splncs04.
+\documentclass[runningheads]{llncs}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -9,30 +11,39 @@
 \usepackage{multirow}
 \usepackage[table]{xcolor}
 \usepackage{cite}
-\usepackage{url}
+\usepackage{xurl} % permite cortar las URL largas de la bibliografía en cualquier carácter
 
 \definecolor{celda}{RGB}{40,110,170}
 \renewcommand{\arraystretch}{1.05}
-\renewcommand{\IEEEkeywordsname}{Palabras clave}
+% Nombres de la clase LNCS en español (babel los fija al empezar el documento).
+\addto\captionsspanish{%
+  \def\abstractname{Resumen.}%
+  \def\tablename{Tabla}%
+  \def\figurename{Fig.}%
+  \def\refname{Referencias}}
+\def\keywordname{{\bfseries Palabras clave:}}
+\def\andname{y}
+\def\ackname{Agradecimientos.}
+\def\discintname{Conflicto de intereses.}
 
 \begin{document}
 
 \title{Concatenar descriptores clásicos y preentrenados en la clasificación de texturas: ¿mejora al mejor descriptor individual?}
+\titlerunning{Concatenar descriptores de textura frente al mejor individual}
 
-\author{\IEEEauthorblockN{Carlos Ayala y Joaquín Delgado}
-\IEEEauthorblockA{Facultad Politécnica, Universidad Nacional de Asunción (FP-UNA)\\
+\author{Carlos Ayala \and Joaquín Delgado}
+\authorrunning{C. Ayala y J. Delgado}
+\institute{Facultad Politécnica, Universidad Nacional de Asunción (FP-UNA),\\
 San Lorenzo, Paraguay\\
-ayalabicho018@fpuna.edu.py, joad.d@fpuna.edu.py}}
+\email{ayalabicho018@fpuna.edu.py}, \email{joad.d@fpuna.edu.py}}
 
 \maketitle
 
 \begin{abstract}
 Los descriptores clásicos y las redes preentrenadas captan propiedades distintas de una textura. Concatenarlos todos es la forma más directa de combinarlos, pero multiplica la dimensión y obliga a calcular cada extractor para cada imagen. Este trabajo de avance compara, en seis datasets de texturas y con dos clasificadores (SVM lineal y una red residual sobre vectores, ResMLP), el mejor descriptor individual con la concatenación de una biblioteca de 22 descriptores normalizados por bloque. El descriptor individual se elige con validación interna dentro del entrenamiento. Primero se informa el macro-F1 de validación interna de 21 descriptores por separado: las representaciones con preentrenamiento autosupervisado o multimodal ocupan los primeros puestos y ningún descriptor es el mejor en todos los datasets. La concatenación completa, de 20.652 dimensiones, eleva la exactitud media de 92,81\,\% a 94,73\,\% con SVM y de 92,79\,\% a 93,88\,\% con ResMLP. Mejora en cinco y cuatro de los seis datasets, respectivamente, y pierde en FMD con ambos clasificadores. Con seis datasets, la prueba exacta de Wilcoxon sobre la exactitud no detecta una diferencia significativa ($p=0{,}094$ y $p=0{,}31$), lo que tampoco demuestra que ambas opciones sean equivalentes. La ganancia media, de uno a dos puntos, exige entre 20 y 81 veces más dimensiones que el descriptor elegido y ejecutar los 22 extractores en cada imagen.
-\end{abstract}
 
-\begin{IEEEkeywords}
-clasificación de texturas, concatenación de descriptores, fusión temprana, representaciones preentrenadas, normalización
-\end{IEEEkeywords}
+\keywords{Clasificación de texturas \and Concatenación de descriptores \and Fusión temprana \and Representaciones preentrenadas \and Normalización.}
+\end{abstract}
 
 \section{Introducción}
 
@@ -85,15 +96,6 @@ Total & 22 descriptores & 20.652 \\
 \end{tabular}
 \end{table}
 
-\begin{table*}[t]
-\centering
-\caption{Macro-F1 de validación interna (\%) de cada descriptor por separado, promediado sobre las condiciones de cada dataset (47 por clasificador). El color crece con el valor; en negrita, el mejor descriptor de cada columna. Son valores calculados solo con el entrenamiento, no resultados de test. KTH: KTH-TIPS2-b; Outex: TC~00013.}
-\label{tab:validacion}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\input{tabla_validacion_interna.tex}
-\end{table*}
-
 \subsection{Normalización y concatenación}
 
 La normalización ocurre en dos niveles. El primero es propio de cada descriptor. LBP y LBP-rot producen histogramas normalizados. Gabor resume cada filtro con la media y la desviación de su respuesta. GLCM promedia sobre cuatro ángulos seis propiedades de coocurrencia (por ejemplo, contraste y energía) en tres distancias. HOG aplica la norma L2-Hys por bloque, y los N-gramas producen un vector normalizado después de la SVD, ajustada solo con entrenamiento. Las redes entregan sus activaciones sin una normalización adicional.
@@ -137,12 +139,41 @@ KTH-TIPS2-b & 4.752 & 11 & 4, una muestra física & 4 \\
 \end{tabular}
 \end{table}
 
-\begin{table*}[t]
+\subsection{Métricas y pruebas}
+
+Se informa la exactitud, es decir, la proporción de imágenes bien clasificadas, y el macro-F1, que promedia el F1 de cada clase con el mismo peso. Las medias se calculan primero por dataset y luego se da el mismo peso a los seis datasets. Para comparar Completa-22 con Individual se usa la prueba exacta de rangos con signo de Wilcoxon, bilateral, con cada dataset como bloque \cite{demsar2006statistical}. Con seis datasets, el menor valor $p$ posible es 0,031, de modo que un valor $p$ alto indica falta de evidencia y no equivalencia. Se informan cuatro pruebas (dos clasificadores y dos métricas) sin corrección por multiplicidad, porque ninguna alcanza 0,05 sin corregir. El recuento de condiciones en las que gana cada opción se informa solo como descripción, porque las particiones repetidas comparten imágenes.
+
+\section{Resultados}
+
+\subsection{Cada descriptor por separado}
+
+La Tabla~\ref{tab:validacion} muestra el macro-F1 de validación interna de 21 descriptores, promediado sobre las condiciones de cada dataset. El bloque RGB N-gramas no tiene un registro de validación por bloque archivado en esta campaña, por lo que no aparece en la tabla, aunque sí participa en la elección del Individual y en Completa-22.
+
+\begin{table}[t]
+\centering
+\caption{Macro-F1 de validación interna (\%) de cada descriptor por separado, promediado sobre las condiciones de cada dataset (47 por clasificador). El color crece con el valor; en negrita, el mejor descriptor de cada columna. Son valores calculados solo con el entrenamiento, no resultados de test. KTH: KTH-TIPS2-b; Outex: TC~00013.}
+\label{tab:validacion}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{tabla_validacion_interna.tex}
+\end{table}
+
+Tres patrones se repiten. Primero, las representaciones con preentrenamiento autosupervisado o multimodal ocupan los primeros puestos, junto con EVA-02 B, que también se preentrenó con imagen enmascarada. Con SVM, las medias sobre los seis datasets son 89,2\,\% para DINOv2-L, 88,8\,\% para BEiTv2-B, 88,2\,\% para SigLIP-B y DINOv2-B, y 88,0\,\% para EVA-02 B. Con ResMLP, SigLIP-B lidera con 89,6\,\%. Las redes convolucionales quedan entre 79\,\% y 86\,\% con ambos clasificadores. La excepción dentro de la familia autosupervisada es MAE-B, la representación aprendida más baja (73,0\,\% con SVM y 78,4\,\% con ResMLP).
+
+Segundo, ningún descriptor es el mejor en todos los datasets. En Soil, SigLIP-B y EVA-02 B superan el 85\,\% con SVM, mientras DINOv2-L queda en 78,3\,\%. En KTH-TIPS2-b, el mejor con SVM es BEiTv2-B (92,2\,\%). Esta variación es la que motiva concatenar: si cada dataset favorece a un descriptor distinto, unirlos podría captar lo mejor de cada uno.
+
+Tercero, los descriptores clásicos quedan muy por debajo, y su resultado depende mucho del clasificador. Con SVM, el macro-F1 medio va de 10,4\,\% para GLCM a 35,8\,\% para LBP. En DTD, GLCM se queda en 3,4\,\%, cerca del azar para 47 clases (2,1\,\%). Con ResMLP, los mismos bloques suben de forma marcada: la media de LBP pasa de 35,8\,\% a 54,7\,\%, y en CUReT, de 47,0\,\% a 89,4\,\%. La Sección~\ref{sec:discusion} vuelve sobre este efecto y su relación con la normalización.
+
+\subsection{Individual frente a Completa-22}
+
+La Tabla~\ref{tab:individual} compara las dos opciones en test. Con SVM, Completa-22 eleva la exactitud media de 92,81\,\% a 94,73\,\% (+1,93 puntos) y el macro-F1 de 91,90\,\% a 93,91\,\%. Gana en cinco de los seis datasets y en 33 de las 47 condiciones, con 2 empates. Las mayores ganancias aparecen en Outex (+5,59), Soil (+2,37) y DTD (+2,06). La de Outex proviene de una sola partición. En KTH-TIPS2-b la media sube 1,94 puntos, pero Completa-22 gana solo en dos de las cuatro particiones. En FMD pierde 0,80 puntos. La prueba exacta de Wilcoxon da $p=0{,}094$ tanto en exactitud como en macro-F1.
+
+\begin{table}[t]
 \centering
 \caption{Exactitud y macro-F1 en test (\%) del descriptor Individual (Ind.) y de la concatenación de los 22 descriptores (Comp.). $\Delta$: diferencia de exactitud en puntos porcentuales (Comp. $-$ Ind.), calculada antes de redondear. Medias sobre las condiciones de cada dataset; la fila Media da el mismo peso a los seis datasets. $p$: Wilcoxon exacto bilateral sobre los seis datasets.}
 \label{tab:individual}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}l rrr rr c rrr rr@{}}
 \toprule
  & \multicolumn{5}{c}{SVM} & & \multicolumn{5}{c}{ResMLP} \\
@@ -162,27 +193,7 @@ Media & 92,81 & \textbf{94,73} & $+1{,}93$ & 91,90 & \textbf{93,91} & & 92,79 & 
 $p$ (Wilcoxon) & \multicolumn{3}{c}{0,094} & \multicolumn{2}{c}{0,094} & & \multicolumn{3}{c}{0,31} & \multicolumn{2}{c}{0,44} \\
 \bottomrule
 \end{tabular}
-\end{table*}
-
-\subsection{Métricas y pruebas}
-
-Se informa la exactitud, es decir, la proporción de imágenes bien clasificadas, y el macro-F1, que promedia el F1 de cada clase con el mismo peso. Las medias se calculan primero por dataset y luego se da el mismo peso a los seis datasets. Para comparar Completa-22 con Individual se usa la prueba exacta de rangos con signo de Wilcoxon, bilateral, con cada dataset como bloque \cite{demsar2006statistical}. Con seis datasets, el menor valor $p$ posible es 0,031, de modo que un valor $p$ alto indica falta de evidencia y no equivalencia. Se informan cuatro pruebas (dos clasificadores y dos métricas) sin corrección por multiplicidad, porque ninguna alcanza 0,05 sin corregir. El recuento de condiciones en las que gana cada opción se informa solo como descripción, porque las particiones repetidas comparten imágenes.
-
-\section{Resultados}
-
-\subsection{Cada descriptor por separado}
-
-La Tabla~\ref{tab:validacion} muestra el macro-F1 de validación interna de 21 descriptores, promediado sobre las condiciones de cada dataset. El bloque RGB N-gramas no tiene un registro de validación por bloque archivado en esta campaña, por lo que no aparece en la tabla, aunque sí participa en la elección del Individual y en Completa-22.
-
-Tres patrones se repiten. Primero, las representaciones con preentrenamiento autosupervisado o multimodal ocupan los primeros puestos, junto con EVA-02 B, que también se preentrenó con imagen enmascarada. Con SVM, las medias sobre los seis datasets son 89,2\,\% para DINOv2-L, 88,8\,\% para BEiTv2-B, 88,2\,\% para SigLIP-B y DINOv2-B, y 88,0\,\% para EVA-02 B. Con ResMLP, SigLIP-B lidera con 89,6\,\%. Las redes convolucionales quedan entre 79\,\% y 86\,\% con ambos clasificadores. La excepción dentro de la familia autosupervisada es MAE-B, la representación aprendida más baja (73,0\,\% con SVM y 78,4\,\% con ResMLP).
-
-Segundo, ningún descriptor es el mejor en todos los datasets. En Soil, SigLIP-B y EVA-02 B superan el 85\,\% con SVM, mientras DINOv2-L queda en 78,3\,\%. En KTH-TIPS2-b, el mejor con SVM es BEiTv2-B (92,2\,\%). Esta variación es la que motiva concatenar: si cada dataset favorece a un descriptor distinto, unirlos podría captar lo mejor de cada uno.
-
-Tercero, los descriptores clásicos quedan muy por debajo, y su resultado depende mucho del clasificador. Con SVM, el macro-F1 medio va de 10,4\,\% para GLCM a 35,8\,\% para LBP. En DTD, GLCM se queda en 3,4\,\%, cerca del azar para 47 clases (2,1\,\%). Con ResMLP, los mismos bloques suben de forma marcada: la media de LBP pasa de 35,8\,\% a 54,7\,\%, y en CUReT, de 47,0\,\% a 89,4\,\%. La Sección~\ref{sec:discusion} vuelve sobre este efecto y su relación con la normalización.
-
-\subsection{Individual frente a Completa-22}
-
-La Tabla~\ref{tab:individual} compara las dos opciones en test. Con SVM, Completa-22 eleva la exactitud media de 92,81\,\% a 94,73\,\% (+1,93 puntos) y el macro-F1 de 91,90\,\% a 93,91\,\%. Gana en cinco de los seis datasets y en 33 de las 47 condiciones, con 2 empates. Las mayores ganancias aparecen en Outex (+5,59), Soil (+2,37) y DTD (+2,06). La de Outex proviene de una sola partición. En KTH-TIPS2-b la media sube 1,94 puntos, pero Completa-22 gana solo en dos de las cuatro particiones. En FMD pierde 0,80 puntos. La prueba exacta de Wilcoxon da $p=0{,}094$ tanto en exactitud como en macro-F1.
+\end{table}
 
 Con ResMLP, la ganancia es menor: la exactitud media pasa de 92,79\,\% a 93,88\,\% (+1,09) y el macro-F1, de 91,84\,\% a 92,88\,\%. Completa-22 gana en cuatro datasets y en 29 de las 47 condiciones, con 1 empate. La ganancia más alta se da en KTH-TIPS2-b (+4,00), y Completa-22 pierde en FMD ($-1{,}27$) y en Outex ($-0{,}29$). La prueba de Wilcoxon da $p=0{,}31$ en exactitud y $p=0{,}44$ en macro-F1.
 
@@ -225,19 +236,17 @@ Un descriptor bien elegido ya captura buena parte de la información útil. En F
 
 En seis datasets de texturas y con dos clasificadores, la concatenación de 22 descriptores normalizados por bloque mejoró en promedio la exactitud del mejor descriptor individual: 1,93 puntos con SVM y 1,09 con ResMLP. La mejora no fue uniforme, no alcanzó significación con seis datasets y exigió entre 20 y 81 veces más dimensiones, además de ejecutar todos los extractores. SigLIP-B fue el descriptor elegido con más frecuencia como Individual (61 de 94 condiciones), seguido de EVA-02 B y DINOv2-L, aunque ninguno lideró en todos los datasets. Si solo importa la exactitud, concatenar mejoró la media en estos seis datasets, aunque sin evidencia estadística concluyente. Si también importa el costo, la ganancia no compensa de forma evidente la necesidad de calcular y unir todos los bloques. Como trabajo futuro, se estudiará cómo elegir un subconjunto pequeño de bloques que conserve la ganancia de la concatenación con una fracción de su costo.
 
-\section*{Disponibilidad de datos y código}
+\begin{credits}
+\subsubsection{\ackname} Los autores agradecen al Prof. José Vázquez por la tutoría de este trabajo. Este estudio no recibió financiamiento específico.
 
-El código, las predicciones archivadas y las tablas que respaldan cada cifra están en el repositorio del proyecto (\url{https://github.com/Joafp/concatenacion-descriptores-texturas}). Los valores de este trabajo se obtuvieron sin nuevos entrenamientos a partir de los archivos versionados. La carpeta \texttt{paper/conferencia} del repositorio contiene este manuscrito y los CSV derivados que alimentan cada tabla.
+\subsubsection{Disponibilidad de datos y código.} El código, las predicciones archivadas y las tablas que respaldan cada cifra están en el repositorio del proyecto (\url{https://github.com/Joafp/concatenacion-descriptores-texturas}). Los valores de este trabajo se obtuvieron sin nuevos entrenamientos a partir de los archivos versionados. La carpeta \texttt{paper/conferencia} del repositorio contiene este manuscrito y los CSV derivados que alimentan cada tabla.
 
-\section*{Declaración sobre el uso de herramientas de IA}
+\subsubsection{Uso de herramientas de IA.} Los autores usaron un asistente de inteligencia artificial para revisar la redacción y para organizar las tablas a partir de los archivos de resultados. Los autores verificaron cada cifra contra los datos originales y asumen la responsabilidad por el contenido.
 
-Los autores usaron un asistente de inteligencia artificial para revisar la redacción y para organizar las tablas a partir de los archivos de resultados. Los autores verificaron cada cifra contra los datos originales y asumen la responsabilidad por el contenido.
+\subsubsection{\discintname} Los autores declaran no tener conflictos de intereses.
+\end{credits}
 
-\section*{Agradecimientos}
-
-Los autores agradecen al Prof. José Vázquez por la tutoría de este trabajo. Este estudio no recibió financiamiento específico, y los autores declaran no tener conflictos de intereses.
-
-\bibliographystyle{IEEEtran}
+\bibliographystyle{splncs04}
 \bibliography{references}
 
 \end{document}

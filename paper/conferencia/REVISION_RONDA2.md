@@ -75,6 +75,30 @@ No hay cajas desbordadas en el log.
 
 **Sin cambios:** el sombreado azul de la Tabla II. IEEE acepta color en la versión electrónica, y en gris sigue siendo legible porque los valores están escritos.
 
+## Cambio a la plantilla Springer LNCS (04-12-2026)
+
+Carlos pidió usar la plantilla «LaTeX2e Proceedings Templates» de Springer (`llncs.cls` v2.21 y `splncs04.bst`). Esto reemplaza el formato IEEE de las secciones anteriores; la versión IEEE queda en el historial de git (commit 8091097).
+
+**Clase y textos:**
+- `\documentclass[runningheads]{llncs}`, con autores en `\author`/`\institute`/`\email`, `\titlerunning` y `\authorrunning`.
+- Nombres de la clase en español: Resumen, Palabras clave, Tabla, Referencias, Agradecimientos y Conflicto de intereses.
+
+**Bloques finales:** Agradecimientos, Disponibilidad de datos, Uso de IA y Conflicto de intereses van ahora dentro del entorno `credits`, como en la muestra de Springer.
+
+**Tablas (una sola columna, ancho de texto 12,2 cm = 346 pt):**
+- Todas pasaron de `table*` a `table`.
+- La de validación interna (Tabla 3) y la de Individual frente a Completa-22 (Tabla 4) se pusieron en `\scriptsize` para caber en el ancho, sin desbordes en el log.
+- Se movieron a sus secciones de Resultados para que la numeración siga el orden de las citas: 1 biblioteca, 2 datasets, 3 validación, 4 Individual frente a Completa-22, 5 dimensión.
+
+**Fuentes:** se agregó `lmodern`. Antes el PDF tenía fuentes Type 3 (mapa de bits); ahora las 23 son Type 1 vectoriales, como pide Springer.
+
+**Bibliografía:**
+- Estilo `splncs04`, que ordena alfabéticamente.
+- `xurl` permite cortar la URL larga de Kaggle sin estirar los espacios.
+- Se quitó la URL duplicada de DenseNet, que ya tiene DOI.
+
+**Resultado:** 12 páginas con referencias y resumen de 215 palabras (Springer pide de 150 a 250).
+
 ## Sin cambios: decisiones de los autores
 
 - **Taxonomía de la Tabla I.** EVA-02 B (preentrenamiento con imagen enmascarada, sin ajuste supervisado) figura entre los transformers supervisados. BEiTv2-B (con ajuste fino supervisado) figura entre los autosupervisados. El texto lo aclara. Reagruparlos es opcional.
