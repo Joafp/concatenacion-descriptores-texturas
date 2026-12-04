@@ -50,6 +50,31 @@ El paper ya no menciona tiempos de ejecución ni latencias; queda solo con las m
 - **Limitaciones:** se quitaron las dos frases sobre los tiempos y la latencia del Individual.
 - La comparación de dimensión (20 a 81 veces) y la necesidad de ejecutar los 22 extractores se mantienen.
 
+## Revisión de las tablas contra el formato IEEE (03-12-2026)
+
+**Ancho.** Medido con el ancho real de cada caja:
+
+| Tabla | Ancho | Disponible |
+|---|---|---|
+| I | 234 pt | 252 pt (una columna) |
+| II | 314 pt | 516 pt (dos columnas) |
+| III | 223 pt | 252 pt (una columna) |
+| IV | 336 pt | 516 pt (dos columnas) |
+| V | 117 pt | 252 pt (una columna) |
+
+No hay cajas desbordadas en el log.
+
+**Formato IEEE:**
+- Título arriba de la tabla, numeración romana y versalitas, que IEEEtran aplica solo.
+- Sin líneas verticales (booktabs).
+- Coma decimal coherente con el texto en español.
+
+**Correcciones:**
+- Los títulos decían «Cuadro» (el valor por defecto de babel en español) y el texto decía «Tabla». Se agregó la opción `es-tabla` a babel.
+- La Tabla II estaba en `\scriptsize` (7 pt). Pasó a `\footnotesize` (8 pt), el tamaño mínimo recomendado para tablas IEEE, y sigue cabiendo con margen.
+
+**Sin cambios:** el sombreado azul de la Tabla II. IEEE acepta color en la versión electrónica, y en gris sigue siendo legible porque los valores están escritos.
+
 ## Sin cambios: decisiones de los autores
 
 - **Taxonomía de la Tabla I.** EVA-02 B (preentrenamiento con imagen enmascarada, sin ajuste supervisado) figura entre los transformers supervisados. BEiTv2-B (con ajuste fino supervisado) figura entre los autosupervisados. El texto lo aclara. Reagruparlos es opcional.
