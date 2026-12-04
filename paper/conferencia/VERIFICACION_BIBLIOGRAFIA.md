@@ -34,6 +34,28 @@ Cada cita respalda su frase:
 - Demšar recomienda Wilcoxon por dataset para comparar dos clasificadores.
 - ResMLP se cita solo para aclarar que la cabeza del paper no es ese modelo.
 
+## Segunda verificación (03-12-2026)
+
+**Comparación automática con Crossref (31 referencias con DOI).** Para cada referencia se compararon el título, la lista completa de apellidos, el volumen, el número y las páginas. Todo coincide, salvo dos casos:
+- **Zhang et al. 2007:** el apellido «Marszałek» estaba escrito sin la «ł». Corregido en los dos `.bib`.
+- **DeepLumina:** Crossref da las páginas 1–16 y el `.bib` usa el número de artículo 9510987. Las dos formas son válidas en Hindawi.
+
+**Referencias sin DOI, confirmadas en fuentes oficiales:**
+- VGG: arXiv 1409.1556, ICLR 2015.
+- EfficientNet: PMLR 97:6105–6114.
+- ViT: ICLR 2021, OpenReview YicbFdNTTy.
+- DeiT: PMLR 139:10347–10357.
+- DINOv2: TMLR 2024.
+- BEiT v2: arXiv 2208.06366.
+- Demšar: JMLR 7:1–30.
+- KTH-TIPS2: guía de usuario de KTH, 2006.
+- Kaggle AI4A Lab: siete clases de suelo, CC BY-NC-SA 4.0.
+
+**Uso de las citas en el texto:**
+- **SigLIP** se citaba como respaldo de que las representaciones recientes rinden bien en texturas, pero su paper no evalúa texturas. Se quitó de esa frase; sigue citado en la descripción de la biblioteca. DINOv2 sí reporta resultados en DTD y Scabini et al. evalúan transformers en texturas, así que esas dos citas respaldan la frase. En el paper de la revista, SigLIP solo se cita en la biblioteca, que es un uso correcto.
+- **RADAM** describe KTH-TIPS2-b con cuatro particiones fijas usadas como validación cruzada de cuatro folds (Sección 4.1 de arXiv 2303.04554). En cada fold queda una muestra física para test, igual que en este trabajo.
+- **LBP-rot:** el código (`_drlbp` en `src/01_extract_features.py`) concatena histogramas LBP «ror» de la imagen rotada. No es el DRLBP publicado por Mehta y Egiazarian, así que no corresponde citarlo. El texto ahora dice que es una variante propia.
+
 ## Título
 
 Se cambió por «Concatenar descriptores clásicos y preentrenados en la clasificación de texturas: ¿mejora al mejor descriptor individual?». El anterior tenía 24 palabras, repetía «descriptores» tres veces y su subtítulo repetía la pregunta.
