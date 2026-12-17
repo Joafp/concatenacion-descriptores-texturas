@@ -14,6 +14,8 @@ Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
 
 Para colaborar, crear una rama desde la última versión de `main`. Compilar desde el directorio de cada fuente con pdfLaTeX para la tesis y el artículo en español, y XeLaTeX para el artículo en inglés. Ejecutar BibTeX tras la primera pasada y repetir dos veces el motor elegido.
 
+La [revisión científica y guía de defensa](docs/revision_20261217/README.md) analiza los errores pareados y la latencia de las consultas más lentas. Al retirar un conjunto por vez, el ahorro medio varió entre 72,79 % y 74,20 %. La diferencia de exactitud cambió de signo.
+
 La [campaña RGB independiente](docs/revision_20261216/campana27/contraste.csv) cubrió 27 condiciones y 31.984 pares. Con igual peso por conjunto, la media bajó de 244,95 a 65,43 ms (73,29 %). La exactitud pasó de 0,944449 a 0,944426. La [auditoría de reanudación](docs/revision_20261216/campana27/auditoria_reanudacion.json) separa Soil reconstruido y CUReT histórico.
 
 La [reproducción de E1 desde RGB por lotes](revision_20261216/replica_rgb/README.md) verificó las 6.607.576 puntuaciones de las 127 cabezas SVM en las 27 condiciones. Coincidieron todas las clases y decisiones de activación. En Soil, la semilla efectiva 4010049491 reprodujo los 1.140 vectores de ViT-B/16. Se conservaron las SVM originales. Esta auditoría amplía la [comprobación desde matrices](revision_20261216/origen_e1/README.md). La latencia física corresponde a la campaña independiente.
