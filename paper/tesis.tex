@@ -33,7 +33,7 @@
 \newcommand{\titulotesis}{Concatenación Top-k de descriptores para clasificar texturas: comparación del uso directo y la activación por margen}
 \title{\textbf{\titulotesis}}
 \author{Carlos Ayala \and Joaquín Delgado}
-\date{Noviembre 2026}
+\date{Diciembre de 2026 (revisión)}
 \hypersetup{
 pdftitle={Concatenación Top-k de descriptores para clasificar texturas: comparación del uso directo y la activación por margen},
 pdfauthor={Carlos Ayala y Joaquín Delgado},
@@ -55,7 +55,7 @@ pdfsubject={Concatenación de descriptores, Top-k y clasificación por margen}
 \vspace{1.1cm}
 {\large Tutor: José Vázquez\par}
 \vfill
-{\large Noviembre de 2026\par}
+{\large Diciembre de 2026 (revisión)\par}
 \end{center}
 \end{titlepage}
 \clearpage
@@ -67,25 +67,25 @@ A nuestro tutor, José Vázquez, por acompañar la formulación del problema y l
 
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
-La concatenación de descriptores permite combinar información para clasificar texturas, pero aumenta la representación y el trabajo de extracción. Esta tesis evalúa dos decisiones: qué bloques concatenar mediante un ranking Top-\(k\), y cuándo ejecutar esa concatenación mediante el margen de un clasificador base. Se estudian seis datasets, SVM lineal y una MLP residual sobre características, distinguiendo bibliotecas de 21 bloques sin N-gramas y la biblioteca consolidada de 22.
+Esta tesis estudia dos preguntas sobre la clasificación de texturas: cuántos bloques conviene concatenar y cuándo conviene activar esa concatenación mediante el margen de un clasificador base. Se consideran seis conjuntos de datos, una SVM lineal y una MLP residual sobre características.
 
-Accuracy (exactitud) es la métrica principal de esta versión; macro-F1, precisión macro y recall macro son complementarias. El barrido exploratorio de uno a 21 bloques contiene 47 condiciones por tamaño y clasificador. Con SVM, Top-4 registra accuracy media equiponderada por dataset de 0,944214, frente al máximo descriptivo de 0,945090 en \(k=10\), utilizando aproximadamente 15,42 \% de las dimensiones del barrido. Con ResMLP, el máximo aparece en \(k=5\). El resultado identifica una alternativa compacta, no un tamaño óptimo universal. Los controles con N-gramas y otras selecciones muestran que relevancia individual y complementariedad no son equivalentes.
+El barrido exploratorio usa 21 candidatos sin N-gramas y comprende 47 condiciones por tamaño y clasificador. Con SVM, Top-4 alcanza una exactitud media por conjunto de 0,944214, frente al máximo descriptivo de 0,945090 en $k=10$, usando el 15,42\% de las dimensiones del barrido. Con la MLP residual, el máximo aparece en $k=5$. La elección posterior de cuatro bloques se interpreta como un compromiso exploratorio.
 
-La comparación histórica directa/por margen reconstruye 27 condiciones SVM. La ampliación E1 con Top-4 fijo completa las 27 condiciones en seis datasets, tras validar una corrección de preprocesamiento en KTH y conservar los resultados anteriores. Accuracy media es 0,944449 directa y 0,944581 condicional, con adquisición por componentes proyectada 75,00 \% menor. La diferencia de accuracy no es significativa en el contraste pareado exacto (\(p=0,5625\)) ni demuestra equivalencia. E2 reutiliza los puntajes para comparar margen, máximo y entropía; conserva ventajas descriptivas del margen en algunos puntos, sin diferencias significativas tras Holm. Estos costos no son nuevas latencias online. Las comparaciones externas utilizan adaptaciones identificadas y mantienen DeepLumina bajo revisión por no convergencia y cobertura incompleta.
+La comparación histórica directa y por margen comprende 27 condiciones SVM. La ampliación E1 con Top-4 fijo usa 22 candidatos y cubre las 27 condiciones en seis conjuntos tras validar una corrección de preprocesamiento en KTH. La exactitud media pasa de 0,944449 a 0,944581 (contraste pareado exacto, $p=0,5625$). El costo medio de adquisición proyectado pasa de 468,31 a 117,07 ms, una reducción cercana al 75\%. Una campaña RGB independiente completó 27 condiciones y registró 244,95 y 65,43 ms medios para las rutas directa y por margen, una reducción del 73,29\%. Sus exactitudes fueron 0,944449 y 0,944426. Dos cabezas de Soil se ajustaron nuevamente con la representación ViT reconstruida. El contraste histórico no demuestra equivalencia.
 
-La evidencia es exploratoria y conserva exposición previa a benchmarks, dependencia entre particiones y diferencias entre archivos. El cambio de métrica principal se fijó el 15-11-2026, después de observar los resultados históricos; sus rankings y selección de rutas basados en macro-F1 permanecen identificados. Se concluye que una concatenación pequeña puede ofrecer un compromiso útil y que su activación por margen debe evaluarse frente al mismo uso directo, contabilizando la base y separando dimensión, adquisición proyectada y latencia física.
+El cambio de métrica principal se fijó después de observar los resultados. Los rankings y las rutas históricos conservan su selección por macro-F1. La exposición previa a los conjuntos y la dependencia entre particiones limitan la generalización. Los resultados apoyan estudiar la selección compacta y la activación condicional bajo protocolos comparables.
 
 \textbf{Palabras clave:} clasificación de texturas, concatenación de descriptores, Top-k, margen, N-gramas, adquisición condicional.
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-Descriptor concatenation combines information for texture classification but increases representation size and extraction work. This thesis examines which blocks to concatenate using a Top-\(k\) ranking and when to execute that concatenation using the margin of a base classifier. Six datasets, a linear SVM and a residual feature MLP are studied, distinguishing a 21-block library without N-grams from the consolidated 22-block library.
+This thesis examines two questions in texture classification: how many descriptor blocks to concatenate and when to activate that concatenation using the margin of a base classifier. The study covers six datasets, a linear SVM and a residual MLP trained on features.
 
-Accuracy is the primary reporting metric in this version; macro-F1, macro precision and macro recall are complementary. An exploratory sweep from one to 21 blocks includes 47 conditions per size and classifier. For SVM, Top-4 achieves dataset-balanced mean accuracy 0.944214, compared with the descriptive maximum 0.945090 at \(k=10\), using approximately 15.42 \% of the sweep's feature dimensions. The ResMLP maximum occurs at \(k=5\). This identifies a compact alternative rather than a universally optimal size. Controls with N-grams and other selection methods show that individual relevance and complementarity are different properties.
+The exploratory sweep uses 21 candidates without N-grams and includes 47 conditions per size and classifier. With SVM, Top-4 achieves dataset-balanced mean accuracy of 0.944214, compared with the descriptive maximum of 0.945090 at $k=10$, using 15.42\% of the sweep's dimensions. The residual MLP reaches its maximum at $k=5$. The subsequent choice of four blocks is interpreted as an exploratory trade-off.
 
-The historical direct-versus-margin comparison reconstructs 27 SVM conditions. The fixed-four E1 extension completes all 27 conditions across six datasets after validating a KTH preprocessing correction while preserving previous results. Mean accuracy is 0.944449 for direct use and 0.944581 for the conditional policy, with projected component acquisition 75.00 \% lower. The accuracy difference is not significant in the exact paired test (\(p=0.5625\)) and does not establish equivalence. E2 reuses the scores to compare margin, maximum score and entropy, with descriptive margin advantages at some operating points but no significant differences after Holm adjustment. These costs are not newly measured online latencies. External comparisons use identified adaptations, retaining DeepLumina's nonconvergence and incomplete coverage.
+The historical direct-versus-margin comparison covers 27 SVM conditions. The fixed Top-4 E1 extension uses 22 candidates and covers all 27 conditions across six datasets after validation of a KTH preprocessing correction. Mean accuracy changes from 0.944449 to 0.944581 (exact paired test, $p=0.5625$). Mean projected acquisition cost falls from 468.31 to 117.07 ms, approximately 75\%. An independent RGB campaign completed 27 conditions, recording mean latencies of 244.95 and 65.43 ms for direct and margin routes, a 73.29\% reduction. Their accuracies were 0.944449 and 0.944426. Two Soil heads were refitted using reconstructed ViT features. The historical test does not establish equivalence.
 
-The evidence remains exploratory, with prior benchmark exposure, dependent partitions and differences between archives. The primary-metric change was adopted on November 15, 2026, after the historical results had been observed; macro-F1-based historical rankings and route selection remain documented. A small concatenation can provide a useful trade-off, while margin-based activation must be compared with the same direct predictor, accounting for the base and separating feature dimensions, projected acquisition and physical latency.
+The primary reporting metric was changed after the results were observed. Historical rankings and routes retain their macro-F1-based selection. Prior dataset exposure and dependence between partitions limit generalization. These findings support further study of compact selection and conditional activation under comparable protocols.
 
 \textbf{Keywords:} texture classification, descriptor concatenation, Top-k, margin, N-grams, conditional acquisition.
 

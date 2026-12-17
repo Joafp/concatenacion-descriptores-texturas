@@ -132,7 +132,9 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-Concatenar descriptores de textura aporta señales complementarias, pero exige calcular todos los bloques elegidos para cada imagen. En seis datasets estudiamos cuánto aporta ampliar una concatenación ordenada por macro-F1 individual y cuándo conviene calcularla. Elegimos cuatro bloques de forma exploratoria. Top-4 usa cerca del 15\,\% de las dimensiones de la concatenación completa de 22 descriptores; la diferencia de accuracy media es $-0{,}31$ puntos porcentuales con SVM y $+0{,}32$ con ResMLP. En 27 condiciones pareadas con SVM, una cascada que activa Top-4 según el margen de la primera predicción escala en promedio el 21,1\,\% de las imágenes. Frente al uso directo, la diferencia de accuracy es $+0{,}01$ puntos (IC del 95\,\%: $-0{,}17$ a $+0{,}19$). El costo de extracción proyectado baja de 468,3 a 117,1 ms por imagen. Con igual número de activaciones, el margen supera al sorteo en las 27 condiciones. En un panel online aparte, una variante que escala a un ensamble reduce la latencia media frente a Top-4 directo en las doce combinaciones de dataset y clasificador, con las mayores pérdidas de accuracy en KTH-TIPS2-b (cerca de 1,5 puntos) y aumentos del percentil 95 de latencia en Soil.
+Concatenar descriptores permite combinar indicios de textura, pero obliga a calcular cada bloque seleccionado cuando llega una imagen. Estudiamos dos decisiones: qué bloques reunir y en qué imágenes ejecutar la concatenación. En seis conjuntos de datos comparamos dos formas de seleccionar entre 22 descriptores. La primera ordena los bloques por su macro-F1 individual en validación interna. La segunda los incorpora según su aporte al conjunto ya elegido. A igual número de bloques, la media de los seis conjuntos da 0,45 puntos porcentuales de exactitud al ranking con SVM lineal. Esa media es descriptiva: en Outex, con ocho bloques, la búsqueda secuencial llega más alto. Con ResMLP, ambas quedaron entre el 94,2 y el 94,3\,\%. Para la activación por imagen usamos los cuatro primeros de ese ranking. Ese tamaño se leyó de una curva externa de 21 bloques, sin los n-gramas, y es exploratorio. Las reglas que eligen el tamaño solo con el entrenamiento quedan por debajo de esa constante, y en Outex el barrido sigue subiendo hasta dieciocho bloques. Un clasificador inicial consultó ese cuarteto cuando la diferencia entre sus dos mejores puntuaciones fue pequeña. En 27 condiciones con SVM, la regla activó la segunda etapa en el 21,1\,\% de las imágenes, en promedio por conjunto, y superó en 1,66 puntos de exactitud a la selección aleatoria de igual cantidad de imágenes. Ese contraste no entra en el ajuste de Holm. Frente a consultar el cuarteto en todas las imágenes, la diferencia media fue de $+0{,}01$ puntos, el intervalo del 95\,\% incluye al cero y la prueba no detecta una diferencia. En 24 de 27 condiciones, el reloj de pared del cuarteto fijo va de 85,7 a 278,9 ms por imagen en uso directo y de 35,5 a 77,3 ms con el margen. Esas llamadas quedan en revisión: cuatro imágenes no siguieron la máscara archivada y el criterio de diferencia de score en cero no se cumple. No hay una media de los seis conjuntos. La suma de perfiles de extracción, de 468,3 a 117,1 ms, omite apertura, armado y clasificación. Tres condiciones con ViT-B/16 quedan fuera. La latencia del rescate por ensamble es otra política, y su media baja en los seis conjuntos.
+
+Una campaña RGB independiente completó 27 condiciones SVM. La exactitud media fue 0,944449 directa y 0,944426 por margen; la latencia media fue 244,95 y 65,43 ms por imagen. Dos condiciones Soil usaron cabezas Top-4 reconstruidas. Persisten discrepancias de scores respecto del archivo histórico.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -145,25 +147,31 @@ clasificación de texturas \sep fusión de descriptores \sep Top-$k$ \sep infere
 
 \section{Introducción}
 
-Un histograma de patrones locales, las estadísticas de coocurrencia, un banco de filtros orientados y una red preentrenada representan propiedades distintas de una textura \citep{ojala2002lbp,haralick1979glcm,jain1991gabor,cimpoi2014dtd,cimpoi2016fisher}. Concatenar sus vectores permite que un mismo clasificador combine esas señales. El costo aparece antes de la clasificación: para construir el vector de una imagen nueva hay que ejecutar cada extractor seleccionado. Si un solo bloque ya permite clasificar bien muchas imágenes, parte de ese trabajo podría reservarse para los casos en que la primera predicción es dudosa.
+La disposición de los hilos en un tejido, la orientación de sus fibras y las variaciones de color ofrecen indicios para reconocer un material a partir de una imagen. Cada descriptor de textura conserva una parte de esa información. Los patrones binarios locales resumen las diferencias de intensidad en una vecindad, mientras que los filtros de Gabor caracterizan la respuesta de la imagen a distintas escalas y orientaciones \citep{ojala2002lbp,jain1991gabor}. Las activaciones de redes preentrenadas proporcionan otra representación de la apariencia local y también se han empleado para reconocer texturas \citep{cimpoi2016fisher}. Al concatenar estos vectores, un clasificador puede aprovechar indicios que por separado resultan insuficientes para distinguir dos clases.
 
-Estudiamos dos decisiones en inferencia imagen por imagen. La primera es cuántos bloques conservar. Seguimos la accuracy al incorporar descriptores según su desempeño individual en validación interna y usamos cuatro bloques como punto de partida compacto para el resto del estudio. La segunda es cuándo extraerlos. Para responderla comparamos el uso directo de Top-4 con una cascada que comienza con un bloque de bajo costo y pide la concatenación cuando las dos clases mejor puntuadas quedan cerca. Las dos rutas comparten el mismo clasificador Top-4. Esto permite contar, para cada imagen, si escalar corrige un error, sustituye un acierto por un error o deja igual el acierto de la predicción.
+La selección y la compresión de descriptores permiten controlar la dimensión de esa representación conjunta \citep{puig2010selection,khan2015compact}. La dimensión final solo describe la entrada al clasificador. El costo de obtenerla depende de los extractores que se ejecutan. Comprimir una concatenación después de construirla exige haber calculado cada uno de sus bloques. Seleccionar de antemano un subconjunto permite omitir extractores, aunque su uso directo exige ejecutar todo el subconjunto en cada imagen. Esta distinción entre dimensión y costo de extracción motiva estudiar dos decisiones a escalas distintas. Durante el diseño se elige qué bloques conservar. Durante la inferencia se puede decidir, para cada imagen, si la evidencia de un primer descriptor justifica consultar los demás.
 
-La evaluación abarca seis datasets y dos tipos de clasificador. Un control aleatorio, con el mismo número de escaladas por condición, permite examinar si el margen ayuda a escoger qué imágenes enviar a Top-4. Esa comparación combina predicciones pareadas con un costo de extracción proyectado. Un panel complementario mide la latencia física de otra política por margen que recurre a un ensamble cuando escala.
+Estudiamos si los descriptores que mejor clasifican las texturas individualmente también forman una buena representación conjunta. Ordenamos 22 candidatos por el macro-F1 de validación interna y comparamos sus primeros $k$ bloques con los que incorpora una búsqueda secuencial del mismo tamaño. Evaluamos ambos criterios en seis conjuntos de datos con SVM lineal y ResMLP. Para la cascada fijamos cuatro bloques después de ver cómo cambiaba la exactitud al agregarlos. Esa elección es exploratoria.
+
+La segunda pregunta surge una vez elegidos esos bloques. Si un solo descriptor ya permite distinguir una clase de sus competidoras, ¿qué aporta ejecutar la concatenación para esa imagen? Siguiendo el principio de asignar cómputo según la confianza de una primera decisión \citep{wang2018idk}, empleamos el margen entre las dos clases mejor puntuadas. Cuando el margen es pequeño, la cascada completa la representación y consulta el mismo clasificador Top-4 que el método directo.
+
+Comparamos la cascada con dos referencias. Calcular Top-4 para todas las imágenes permite contar los errores que se introducen o se evitan al aceptar una predicción temprana. Enviar a Top-4 el mismo número de imágenes elegidas al azar permite determinar cuánto aporta el margen al elegir cuáles necesitan una segunda evaluación. El costo de extracción de la cascada fija se estima con perfiles individuales. El reloj de pared de esas dos rutas se mide en las condiciones que terminaron y queda en revisión. La latencia de extremo a extremo de la variante que rescata con un ensamble es otra medición.
 
 \section{Trabajos relacionados}
 
 La integración de descriptores tiene antecedentes directos en texturas. Puig et al. seleccionan métodos de textura con la intención de reutilizar un subconjunto en distintas aplicaciones \citep{puig2010selection}. Khan et al. combinan descriptores de color y textura y comprimen la representación resultante \citep{khan2015compact}. Los enfoques difieren en la unidad que conservan: un método de extracción, componentes de una representación fusionada o, en nuestro caso, un bloque completo por descriptor. La búsqueda secuencial hacia adelante evalúa el aporte de cada candidato al subconjunto que ya se eligió. El ranking individual requiere puntuar cada bloque una vez por fold para ordenar la biblioteca y puede omitir complementariedades \citep{kohavi1997wrappers,guyon2003feature}.
 
-Los comparadores recientes ilustran distintas fuentes de información complementaria. Neshov et al. reúnen activaciones de varias capas de un mismo backbone, entre ellos BEiTv2 \citep{neshov2025aggregation}. HyTexNet combina una codificación local basada en percentiles con características de DenseNet-121 \citep{gupta2026hytexnet}. Chang et al. concatenan LBP multiescala con contornos producidos por redes neuronales celulares profundas \citep{chang2024cellnn}. DeepLumina combina características profundas de color con información de luminancia \citep{simon2022deeplumina}. Sus resultados publicados sirven de referencia para situar distintas formas de combinar representaciones en la clasificación de texturas.
+Los métodos recientes difieren en qué señales reúnen y en el trabajo necesario para obtenerlas. Neshov et al. concatenan activaciones de varias capas de una misma red, entre ellas las de BEiTv2 \citep{neshov2025aggregation}. HyTexNet combina la codificación local por percentiles con características de DenseNet-121 \citep{gupta2026hytexnet}. DeepLumina incorpora información de luminancia a las características profundas de color \citep{simon2022deeplumina}. AsTexNet pondera la contribución de cada escala de un descriptor manual y reduce mediante PCA la representación profunda que interviene en la fusión \citep{gupta2026astexnet}. Compartir capas, añadir un extractor o comprimir una salida son operaciones con costos de adquisición diferentes.
 
 Las cascadas y las salidas tempranas asignan cómputo según la entrada \citep{viola2001rapid,teerapittayanon2016branchynet,han2021dynamic}. En las cascadas IDK, la confianza o la entropía del primer modelo permiten decidir si se consulta un modelo más costoso \citep{wang2018idk}. Los trabajos sobre adquisición de características asignan un costo a obtener cada entrada \citep{xu2012greedy,ma2019eddi}. Por ejemplo, \citet{nan2017adaptive} ajustan conjuntamente un clasificador de bajo costo y una compuerta para aproximar un modelo más costoso. En clasificación selectiva, el riesgo se estudia sobre las predicciones aceptadas a distintos niveles de cobertura \citep{geifman2017selective}.
 
-Nuestro protocolo combina fusión de descriptores e inferencia condicional. Si el primer bloque pertenece a la representación conjunta, puede reutilizarse al escalar. Así, el costo adicional depende de qué bloques comparten ambas rutas. La cascada y el uso directo usan la misma cabeza Top-4. El barrido de tamaños mide cuánto cambia la accuracy al ampliar la representación. Con los cuatro bloques fijos, la comparación entre uso directo y cascada mide el efecto de reservar la cabeza conjunta para determinadas imágenes. El control aleatorio de igual cantidad evalúa la selección de imágenes y el análisis por llamada muestra qué aciertos se ganan y cuáles se pierden.
+En una cascada de descriptores, el costo del rescate depende de si ambas etapas comparten características. Si el descriptor inicial pertenece a Top-4, su vector ya está disponible cuando se activa la segunda etapa. Mantener fija la cabeza conjunta permite atribuir los cambios de predicción a las imágenes que terminan en la primera etapa.
 
-\section{Método}
+\section{Método de concatenación y activación por margen}
 
-\subsection{De un descriptor individual a una concatenación}
+La Figura~\ref{fig:pipeline} fija cómo se arma el vector de cada cabeza. La Figura~\ref{fig:cascada} fija, para cada imagen, cuándo la cascada conserva la clasificación individual y cuándo calcula la representación conjunta.
+
+\subsection{Representación y normalización por bloques}
 
 Sea $z_j(x)\in\mathbb{R}^{d_j}$ el descriptor $j$ de la imagen $x$. Normalizamos cada bloque por su propia norma antes de unir sus coordenadas. Esto evita que un bloque domine por su escala de entrada. Para un conjunto ordenado $S$,
 \begin{equation}
@@ -175,11 +183,15 @@ donde $\Vert$ concatena los bloques normalizados en el orden de $S$. La cabeza $
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/concatenacion_clasificador.pdf}
-\caption{Extracción y concatenación a partir de una misma imagen. (a) Cada extractor produce un bloque normalizado. Los bloques resaltados son los que se usan en el ejemplo de (b). (b) La cabeza individual recibe el bloque de LBP. La cabeza conjunta recibe un único vector que concatena los bloques de LBP y ResNet en el orden indicado. La barra señala el límite entre bloques. Las coordenadas de dos dimensiones son ilustrativas. La entrada es un patrón vectorial ilustrativo.}
+\caption{Extracción y concatenación a partir de una misma imagen. (a) Cada extractor produce un bloque normalizado. Los bloques resaltados son los que se usan en el ejemplo de (b). (b) La cabeza individual recibe el bloque de LBP. La cabeza conjunta recibe un único vector que concatena los bloques de LBP y ResNet en el orden indicado. La barra señala el límite entre bloques. Las dos dimensiones y el patrón de la entrada son un esquema, no los vectores usados en los experimentos.}
 \label{fig:pipeline}
 \end{figure}
 
-Para formar Top-$k$, ajustamos y evaluamos una cabeza sobre cada bloque en los folds internos del entrenamiento. Ordenamos el macro-F1 medio de mayor a menor, $\pi_1,\ldots,\pi_{21}$, y tomamos $S_k=(\pi_1,\ldots,\pi_k)$. El bloque RGB N-gramas + SVD queda fuera de ese ranking y participa en Completa-22 y en una comparación específica de color. Cada condición y cada cabeza tienen su propio ranking. El uso directo de Top-$k$ calcula $v_{S_k}$ para toda imagen y asigna la clase con mayor puntuación de $h_{S_k}$. Completa-22 calcula y concatena los 22 bloques. Individual elige el mejor bloque por macro-F1 interno entre los 22, incluido RGB N-gramas + SVD, en una corrida aparte de la comparación estática, por lo que no tiene por qué coincidir con el primer punto del barrido de 21 bloques.
+\subsection{Ranking y concatenación directa}
+
+Cada partición externa y cada tipo de cabeza tienen su propio ranking. En los folds internos del entrenamiento evaluamos por separado los 22 bloques de la biblioteca, incluidos los histogramas locales, las representaciones profundas y los n-gramas RGB proyectados mediante SVD. Ajustamos las transformaciones aprendidas con las imágenes de entrenamiento de cada fold. Ordenamos los bloques por macro-F1 individual medio decreciente, $\pi_1,\ldots,\pi_{22}$. Para un tamaño $k$, la cabeza conjunta recibe la concatenación $v_{S_k}$ de los bloques $S_k=(\pi_1,\ldots,\pi_k)$. En el uso directo se calcula ese vector para cada imagen y se asigna la clase de mayor puntuación.
+
+Completa-22 usa todos los bloques e Individual selecciona uno por macro-F1 interno. Para comparar criterios de selección a igual tamaño, tomamos como $k$ el número de bloques que conservó la búsqueda secuencial hacia adelante (GFS) en esa condición. GFS evalúa qué candidato mejora más el subconjunto ya elegido, mientras que Top-$k$ incorpora los primeros del ranking individual. El valor de $k$ puede variar entre particiones y clasificadores.
 
 \subsection{Activación de Top-$k$ por margen}
 
@@ -220,7 +232,7 @@ En SVM, las puntuaciones proceden de las funciones de decisión uno contra el re
 \draw[arr,draw=figteal] (split) |- (top.west);
 \fill[figink!72] (split) circle (1.1pt);
 \end{tikzpicture}
-\caption{Inferencia de la cascada Top-$k$. El margen es la diferencia entre las dos puntuaciones más altas de la etapa inicial. Si el margen supera $\tau_q$, se conserva la clase de la primera etapa. En otro caso se calcula la concatenación, reutilizando el bloque inicial cuando forma parte de ella, y se devuelve la clase de la cabeza conjunta. El umbral se fija antes del test.}
+\caption{Decisión de inferencia para una imagen. La cabeza inicial calcula el margen $m$ entre sus dos mayores puntajes. Con $m>\tau_q$ se conserva su predicción. Con $m\leq\tau_q$ se extraen los bloques faltantes y se aplica la cabeza Top-$k$. El umbral $\tau_q$ se fija con datos de entrenamiento.}
 \label{fig:cascada}
 \end{figure}
 
@@ -230,21 +242,27 @@ El umbral $\tau_q$ es el cuantil $q$ de los márgenes obtenidos al predecir cada
  C_{\mathrm{margen}}= C_b + \rho_q \sum_{j\in S_k\setminus\{b\}}C_j.
  \label{eq:costos}
 \end{equation}
-En la selección se emplea la fracción escalada en entrenamiento. Para reportar el costo proyectado del test se usa la fracción observada allí. Si el bloque inicial pertenece a Top-$k$, el ahorro proyectado corresponde a los bloques faltantes que se omiten en la fracción $1-\rho_q$ de las imágenes. Si queda fuera de Top-$k$, es necesario que $(1-\rho_q)C_{\mathrm{directo}}>C_b$ para que exista ahorro proyectado. El modelo suma costos de extracción y deja fuera la puntuación de ambas cabezas y la decisión de escalamiento. La latencia completa se mide en el panel de la variante con ensamble (Sección~\ref{sec:variante-panel}).
+Para elegir la ruta se usa la fracción de imágenes escaladas en el entrenamiento. Para informar el costo proyectado se usa la fracción observada en el test. Si el bloque inicial pertenece a Top-$k$, el ahorro proyectado corresponde a los bloques faltantes que se omiten en la fracción $1-\rho_q$ de las imágenes. Si queda fuera de Top-$k$, es necesario que $(1-\rho_q)C_{\mathrm{directo}}>C_b$ para que exista ahorro proyectado. El modelo suma perfiles de extracción por bloque. Omite la apertura del archivo, el armado del vector, la clasificación y la decisión de escalamiento. La latencia completa se mide en el panel de la variante con ensamble (Sección~\ref{sec:variante-panel}).
 
-Para la comparación de Top-4 evaluamos los cuantiles $0{,}25$, $0{,}50$ y $0{,}75$. Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. En KTH-TIPS2-b se consideran ResNet-50 y BEiTv2-B. Elegimos la ruta de menor costo proyectado entre las que quedan a lo sumo 0,005 por debajo del macro-F1 fuera de fold (OOF) de Top-4. El uso directo queda disponible como referencia de calidad y como ruta si las candidatas no ofrecen un ahorro admisible. Como referencia adicional, la \emph{cascada restringida a ResNet-50} aplica la misma selección con ResNet-50 como única etapa inicial candidata. Se reajustan las cabezas dentro de los folds para obtener los márgenes. Los cuatro bloques ya están fijados por el ranking del entrenamiento externo al realizar ese paso.
+La comparación original por margen (E1) usa, en ambas rutas, los cuatro primeros del ranking de los 22 descriptores. Evaluamos los cuantiles $0{,}25$, $0{,}50$ y $0{,}75$. Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. En KTH-TIPS2-b se consideran ResNet-50 y BEiTv2-B. Elegimos la ruta de menor costo proyectado entre las que quedan a lo sumo 0,005 por debajo del macro-F1 fuera de fold (OOF) de Top-4. El uso directo queda disponible como referencia de calidad y como ruta si las candidatas no ofrecen un ahorro admisible. Como referencia adicional, la \emph{cascada restringida a ResNet-50} aplica la misma selección con ResNet-50 como única etapa inicial candidata. Se reajustan las cabezas dentro de los folds para obtener los márgenes. Los cuatro bloques ya están fijados por el ranking del entrenamiento externo al realizar ese paso.
 
 \subsection{Variante para medición online}\label{sec:variante-panel}
 
-La política evaluada en línea usa el mismo tipo de margen y otro rescate. Selecciona una etapa inicial en la frontera entre macro-F1 interno y costo y busca un cuantil en $\{0{,}10;\,0{,}25;\,0{,}50\}$. Si $m(x)<\tau_q$, agrega las puntuaciones de hasta tres concatenaciones de cuatro bloques de un ensamble por diversidad. El ensamble tiene 15 subconjuntos de cuatro bloques sorteados con una penalización por similitud basada en la alineación de kernels centrada (CKA) \citep{kornblith2019similarity}, descrita más abajo. La selección de etapa inicial, umbral y rescates maximiza macro-F1 interno en tres folds bajo un presupuesto proyectado de 60 ms de media. En adelante, \emph{cascada Top-4} designa la regla de la Ecuación~\eqref{eq:regla} con $k=4$ y \emph{margen con ensamble} designa la variante online.
+La política evaluada en línea usa el mismo tipo de margen y otro rescate. Selecciona una etapa inicial en la frontera entre macro-F1 interno y costo y busca un cuantil en $\{0{,}10;\,0{,}25;\,0{,}50\}$. Si $m(x)<\tau_q$, agrega las puntuaciones de hasta tres concatenaciones de cuatro bloques de un ensamble por diversidad. La selección de etapa inicial, umbral y rescates maximiza macro-F1 interno en tres folds bajo un presupuesto proyectado de 60 ms de media. En adelante, \emph{cascada Top-4} designa la regla de la Ecuación~\eqref{eq:regla} con $k=4$ y \emph{margen con ensamble} designa la variante online. El sorteo de los subconjuntos y la combinación de puntuaciones se detallan en el Apéndice~\ref{app:ensambles}.
 
-El panel incluye dos ensambles de uso directo. Ambos aplican 15 cabezas sobre subconjuntos de cuatro bloques sorteados sin reposición entre los 21 del ranking, solo con datos de entrenamiento. Un candidato que ocupa el puesto $r$ entre $n$ candidatos se sortea con probabilidad proporcional a $(n-r+1)^{\beta}$, con $\beta=8$. La tómbola ordena los bloques por macro-F1 interno. El ensamble por diversidad sortea un bloque por vez y ordena a los candidatos restantes por su macro-F1 interno, reescalado a $[0,1]$, menos $\lambda=0{,}25$ veces su CKA lineal media con los bloques ya sorteados. Cada llamada extrae cada descriptor a lo sumo una vez. Las puntuaciones de cada cabeza se dividen por su desviación estándar en entrenamiento antes de promediar y elegir la clase con mayor puntuación. Esa escala se fija antes de inferir una imagen por vez.
+En el panel online, la referencia Top-4 con SVM conserva ese cuarteto. La etapa inicial de la variante por margen puede elegir entre los 22 descriptores.
 
-\section{Protocolo experimental}
+\section{Diseño experimental}
 
-La unidad experimental es una condición, definida por una partición externa y una configuración de evaluación. DTD usa sus diez particiones oficiales, con entrenamiento y validación unidos para la selección interna y deduplicación de entrenamiento frente al test \citep{cimpoi2014dtd}. FMD \citep{sharan2013fmd} y Soil usan cinco folds estratificados y agrupados con cada una de las semillas 42, 123 y 2026. Soil usa 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}, sin las imágenes generadas con CycleGAN y tras eliminar duplicados exactos, y agrupa familias de archivos. CUReT usa un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones \citep{varma2003filter}. Outex usa una partición oficial de la suite TC 00013 (680 imágenes por lado) \citep{ojala2002outex}. KTH-TIPS2-b evalúa cuatro particiones que reservan una muestra física por clase para test y entrenan con las otras tres \citep{mallikarjuna2006kth,scabini2023radam}.
+\subsection{Conjuntos de datos y particiones}
 
-La SVM lineal usa $C=1$, ponderación balanceada, pérdida cuadrática \emph{hinge}, regularización $L_2$, tolerancia $10^{-4}$ y hasta 10.000 iteraciones. ResMLP es una cabeza residual sobre vectores: dimensión interna 256, tres bloques, normalización de capa, GELU y \emph{dropout} 0,1. Se ajusta con AdamW, tasa $10^{-3}$, decaimiento $10^{-4}$, lotes de 256 y hasta 100 épocas. La parada restaura el mejor estado según la pérdida de entrenamiento, con paciencia de diez épocas y cambio mínimo de $10^{-4}$. Para el ranking y la selección de ruta se usa macro-F1. La métrica principal de reporte es accuracy, la proporción de imágenes correctamente clasificadas. La precisión mide el acierto entre las predicciones de cada clase y el recall mide la recuperación entre sus ejemplos reales. Sus promedios macro dan el mismo peso a cada clase. El macro-F1 promedia el F1 calculado por clase. Las tres métricas complementarias están disponibles para el panel propio y se usa macro-F1 en los contrastes que lo requieren.
+La unidad experimental es una condición, definida por una partición externa y una configuración de evaluación. DTD usa sus diez particiones oficiales, con entrenamiento y validación unidos para la selección interna y deduplicación de entrenamiento frente al test \citep{cimpoi2014dtd}. FMD \citep{sharan2013fmd} y Soil usan cinco folds estratificados y agrupados con cada una de las semillas 42, 123 y 2026. Soil usa 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}, sin las imágenes generadas con CycleGAN y tras eliminar duplicados exactos, y agrupa familias de archivos. Para CUReT \citep{varma2003filter} se usa un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones. Outex es un marco de evaluación de textura \citep{ojala2002outex}. El manifiesto local de TC 00013 identifica 680 imágenes por lado. KTH-TIPS2-b evalúa cuatro particiones que reservan una muestra física por clase para test y entrenan con las otras tres \citep{mallikarjuna2006kth,scabini2023radam}.
+
+\subsection{Clasificadores, comparadores y métricas}
+
+La SVM lineal usa $C=1$, ponderación balanceada, pérdida cuadrática \emph{hinge}, regularización $L_2$, tolerancia $10^{-4}$ y hasta 10.000 iteraciones. ResMLP proyecta el vector de entrada a 256 dimensiones y aplica tres bloques residuales con normalización de capa, activación GELU y \emph{dropout} 0,1. Se ajusta con AdamW, tasa $10^{-3}$, decaimiento $10^{-4}$, lotes de 256 y hasta 100 épocas. La parada restaura el mejor estado según la pérdida de entrenamiento, con paciencia de diez épocas y cambio mínimo de $10^{-4}$.
+
+Seleccionamos los bloques y la ruta por macro-F1 en entrenamiento. En prueba informamos como métrica principal la exactitud (\emph{accuracy} en las tablas), la fracción de imágenes cuya clase se predijo correctamente. Para cada clase, la precisión es la fracción de predicciones de esa clase que aciertan, y el recall es la fracción de sus ejemplos que el modelo recupera. Calculamos el F1 de cada clase a partir de ambas medidas y promediamos cada métrica dando igual peso a todas las clases.
 
 \begin{table}[pos=htbp]
 \centering
@@ -255,77 +273,114 @@ La SVM lineal usa $C=1$, ponderación balanceada, pérdida cuadrática \emph{hin
 \toprule
 Experimento & Cobertura & Evidencia \\
 \midrule
-Tamaño de la concatenación & 47 condiciones por cabeza & Predicciones con descriptores almacenados \\
+Top-$k$ y GFS, 22 descriptores & 47 condiciones por cabeza & Exactitud externa a igual número de bloques por condición \\
 \addlinespace
-Top-4 directo y cascada Top-4 & 27 condiciones por cabeza, semilla 42 & Predicciones pareadas y costo proyectado para SVM (E1). Con ResMLP se usan los bloques de SVM (E4) \\
+Top-4 directo y cascada Top-4 & 27 condiciones por cabeza, semilla 42 & Predicciones pareadas y costo proyectado por componente en E1 (SVM) y en E4 (ResMLP, bloques de SVM) \\
 \addlinespace
 Panel con margen y ensamble & 94 condiciones, cinco políticas & Accuracy y latencia de las mismas llamadas online, una imagen por llamada \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Para el barrido y la cascada Top-4, la validación interna usa cuatro folds estratificados y agrupados dentro del entrenamiento externo. La Tabla~\ref{tab:protocolo} resume la cobertura. El barrido estático examina la dimensión y la calidad. E1 contrasta las dos formas de usar la misma Top-4, con perfiles de extracción por componente. E2 reemplaza el margen por la puntuación máxima o la entropía softmax sobre las mismas etapas iniciales. En E4 se cambia la cabeza sobre los bloques elegidos para SVM y se evalúa la accuracy sin proyección de costo. E5 agrega el bloque RGB N-gramas + SVD a Top-4. En el panel se vuelven a extraer los descriptores y se registran predicción y tiempo por imagen en una RTX 4060. La latencia se mide en inferencia, con los modelos ya preparados. La carga de pesos, la extracción previa para entrenamiento y el ajuste de cabezas corresponden a la preparación del sistema. No hay una tabla comparable de tiempo de preparación para todas las recetas.
+La selección interna utiliza exclusivamente el entrenamiento de cada partición exterior. En la cascada SVM se emplearon cuatro folds internos en DTD, FMD, CUReT, Outex y Soil. En KTH-TIPS2-b se emplearon tres, correspondientes a las tres muestras físicas disponibles por clase para entrenamiento. La Tabla~\ref{tab:protocolo} resume la cobertura. La comparación con los 22 descriptores enfrenta Top-$k$ y GFS en el mismo punto de tamaño de cada condición. E1 contrasta las dos formas de usar la misma Top-4, con perfiles de extracción por componente. E2 reemplaza el margen por la puntuación máxima o la entropía softmax sobre las mismas etapas iniciales. En E4 se cambia la cabeza sobre los bloques elegidos para SVM. Esa comparación informa la exactitud, y el mismo perfil por componente proyecta el costo de las dos rutas. En el panel se vuelven a extraer los descriptores y se registran predicción y tiempo por imagen en una RTX 4060. La latencia se mide en inferencia, con los modelos ya preparados. La carga de pesos, la extracción previa para entrenamiento y el ajuste de cabezas corresponden a la preparación del sistema. No hay una tabla comparable de tiempo de preparación para todas las recetas.
 
-Calculamos medias por dataset primero y después damos el mismo peso a los seis datasets. En los contrastes entre datasets, cada dataset constituye un bloque \citep{demsar2006statistical}. Las pruebas pareadas son exactas: Wilcoxon de rangos con signo para dos políticas, Friedman para tres métodos y McNemar dentro de una condición. El procedimiento de Holm ajusta cada familia de comparaciones. Los intervalos y las cotas de no inferioridad usan la $t$ de Student con cinco grados de libertad sobre las seis diferencias por dataset. Las particiones repetidas pueden compartir imágenes. Los intervalos de diferencias se refieren a esos seis bloques. Tanto la elección de $k=4$ como la prioridad de accuracy en el reporte se fijaron tras observar resultados. El análisis de no inferioridad de la cascada es retrospectivo y usa una tolerancia de un punto porcentual. Las diferencias numéricas se interpretan como evidencia exploratoria.
+\subsection{Agregación y contrastes estadísticos}
+
+Primero promediamos las condiciones de cada conjunto y luego las seis medias resultantes. Así, en la comparación estática de 47 condiciones, la partición única de Outex recibe el mismo peso que las quince condiciones de FMD. En los contrastes entre datasets, cada dataset constituye un bloque \citep{demsar2006statistical}. Las pruebas pareadas son exactas: Wilcoxon de rangos con signo para dos políticas, Friedman para tres métodos y McNemar dentro de una condición. El procedimiento de Holm \citep{holm1979} ajusta cada familia de comparaciones. Los intervalos y las cotas de no inferioridad usan la $t$ de Student con cinco grados de libertad sobre las seis diferencias por dataset. Las particiones repetidas pueden compartir imágenes. Los intervalos de diferencias se refieren a esos seis bloques. Tanto la elección de $k=4$ como la prioridad de accuracy en el reporte se fijaron tras observar resultados. El análisis de no inferioridad de la cascada es retrospectivo y usa una tolerancia de un punto porcentual. Las diferencias numéricas se interpretan como evidencia exploratoria.
 
 \FloatBarrier
 
-\subsection{Medición de latencia y agregación}
+\subsection{Medición de latencia del panel con ensamble}
 
-Para cada imagen de test, el ejecutor aplica las cinco políticas congeladas en orden aleatorio. Usa dos imágenes de calentamiento por política. El cronómetro se inicia después de sincronizar la GPU y se detiene tras obtener la clase predicha y sincronizar de nuevo. Incluye apertura y decodificación del archivo, conversión a RGB, preprocesamiento, extracción y transferencia a CPU, normalización, armado del vector, clasificación y decisión de ruta o votación. La carga de pesos, el ajuste de las cabezas, el calentamiento y el guardado de las trazas se hacen fuera del intervalo medido. La accuracy y el tiempo de cada política provienen de las mismas llamadas.
+Esta medición cronometra las cinco políticas del panel online. La cascada de cuarteto fijo conserva el costo proyectado por componente. Para cada imagen de test, el ejecutor aplica las cinco políticas congeladas en orden aleatorio. Usa dos imágenes de calentamiento por política. El cronómetro se inicia después de sincronizar la GPU y se detiene tras obtener la clase predicha y sincronizar de nuevo. Incluye apertura y decodificación del archivo, conversión a RGB, preprocesamiento, extracción y transferencia a CPU, normalización, armado del vector, clasificación y decisión de ruta o votación. La carga de pesos, el ajuste de las cabezas, el calentamiento y el guardado de las trazas se hacen fuera del intervalo medido. La accuracy y el tiempo de cada política provienen de las mismas llamadas.
 
 El panel principal reúne 362.640 llamadas en 94 condiciones con una repetición medida por política e imagen. La observación adicional de DTD contiene 9.400 llamadas y se conserva por separado. El equipo era compartido y una interrupción registrada afecta la media de DTD. Para estimar el percentil 95 se reúnen las llamadas por dataset, cabeza y política. Para la accuracy y la latencia media de la tabla principal, primero se calcula el valor por partición y después se promedia dentro de cada dataset.
 
-\section{Resultados}
+\section{Resultados y comparación con trabajos publicados}
 
-\subsection{Ganancia de concatenar y tamaño del vector}
+\subsection{Selección de bloques con la biblioteca de 22 descriptores}
 
-La Figura~\ref{fig:curva-k} muestra cuánto cambia la accuracy al agregar bloques del ranking. Con SVM aumenta 1,70 puntos porcentuales entre uno y cuatro bloques (92,72\,\% a 94,42\,\%). Entre cinco y 21 bloques oscila de 94,33\,\% a 94,51\,\%. Con ResMLP, cinco bloques obtienen el máximo de 94,43\,\% y cuatro alcanzan 94,20\,\%. La curva interna de SVM, medida en macro-F1, sigue creciendo hasta seis bloques y después desciende. Cuatro bloques dejan alrededor de 3.150 dimensiones de las 20.652 de Completa-22. Elegimos ese punto para comparar las dos rutas de inferencia. Las reglas que eligieron $k$ con curvas internas por condición propusieron otros tamaños, lo que limita la generalización de $k=4$ como regla fija.
+A igual número de bloques, el ranking individual quedó 0,45 puntos porcentuales por encima de GFS en la exactitud media de los seis conjuntos, con SVM (Tabla~\ref{tab:topk22variable}). Esa media es descriptiva y no es un contraste con ajuste por comparaciones múltiples. Con ResMLP, las medias fueron 94,27\,\% para el ranking y 94,22\,\% para GFS. Igualar $k$ compara la composición de los subconjuntos. La dimensión y el costo de extracción dependen de qué bloques entren en ese tamaño.
 
-\begin{figure}[pos=htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/curva_k.pdf}
-\caption{Efecto de agregar bloques del ranking interno. (a) Accuracy en test con SVM y ResMLP. (b) Macro-F1 de la validación interna de SVM, con un máximo en $k=6$. Cada punto promedia primero las condiciones por dataset y después los seis datasets. La línea vertical marca $k=4$, el tamaño elegido para el estudio de la cascada. El barrido comprende 21 bloques y excluye RGB N-gramas + SVD.}
-\label{fig:curva-k}
-\end{figure}
-
-La Tabla~\ref{tab:top4} muestra que Top-4 mejora respecto del descriptor Individual en once de las doce combinaciones de dataset y clasificador. Frente a Completa-22, pierde 0,31 puntos en la media con SVM y gana 0,32 con ResMLP. El mayor retroceso se observa con SVM en Outex (3,68 puntos). El Friedman exacto para los tres métodos da $p=0{,}0521$ con SVM y $p=0{,}4297$ con ResMLP. Ningún par alcanza el nivel nominal tras ajustar por comparaciones múltiples. Para una tolerancia exploratoria de un punto, la cota inferior unilateral del 95\,\% para Top-4 frente a Completa-22 es de $-1{,}80$ puntos con SVM y $-0{,}64$ con ResMLP. Solo la segunda queda dentro de la tolerancia.
+Esa media cambia de sentido según el conjunto. En los cuatro repartos externos de KTH-TIPS2-b, el ranking superó a GFS bajo los dos protocolos de selección interna. Al agrupar las imágenes por muestra física durante la validación interna, la diferencia entre las medias bajó de 3,07 a 0,72 puntos y el tamaño medio pasó de 1,50 a 5,50 bloques. En ese protocolo agrupado, las diferencias de exactitud en puntos porcentuales (Top-$k$ menos GFS) fueron \textit{a} (+0,17), \textit{b} ($-0{,}25$), \textit{c} (+2,95) y \textit{d} (0,00), según la muestra reservada por clase. En Outex, donde ambos selectores usaron ocho bloques, GFS alcanzó el 96,03\,\% y el ranking el 94,41\,\%.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Accuracy externa de Individual, Completa-22 y Top-4. Medias entre condiciones externas: 47 por clasificador; Outex tiene una única partición oficial. La última fila indica la dimensión media.}
-\label{tab:top4}
+\caption{Top-$k$ y GFS con los mismos 22 candidatos. Se informa la exactitud externa (\%) y el número medio de bloques. En cada condición ambos selectores usan exactamente el mismo $k$. La media pondera por igual los seis conjuntos del panel principal. La última fila reutiliza las cuatro particiones externas de KTH con agrupamiento interno por muestra física. Los guiones indican que no se dispone del control ResMLP completo.}
+\label{tab:topk22variable}
 \small
+\begin{tabular}{@{}llrrr rrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{SVM} & \multicolumn{3}{c}{ResMLP}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Dataset & Cond. & $k$ medio & Top-$k$ & GFS & $k$ medio & Top-$k$ & GFS\\
+\midrule
+DTD & 10 & 5,90 & 87,14 & 87,16 & 5,60 & 86,52 & 86,51 \\
+FMD & 15 & 3,60 & 98,20 & 97,67 & 4,40 & 97,40 & 97,83 \\
+CUReT & 2 & 4,50 & 99,89 & 99,88 & 3,00 & 99,84 & 99,86 \\
+Outex & 1 & 8,00 & 94,41 & 96,03 & 8,00 & 96,62 & 97,21 \\
+Soil & 15 & 5,53 & 92,25 & 91,52 & 5,93 & 91,81 & 91,70 \\
+KTH-TIPS2-b & 4 & 1,50 & 94,19 & 91,12 & 2,00 & 93,46 & 92,19 \\
+\midrule
+Media & 47 & 4,84 & 94,35 & 93,90 & 4,82 & 94,27 & 94,22 \\
+\midrule
+\multicolumn{8}{l}{Control adicional de KTH: validación interna por muestra física}\\
+KTH-TIPS2-b & 4 & 5,50 & 94,76 & 94,04 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cuarteto de la biblioteca}
+
+El cuarteto de la cascada son los cuatro primeros bloques del ranking individual de los 22 descriptores. Esa concatenación usa en promedio 3.144 coordenadas con SVM y 3.170 con ResMLP, cerca del 15\,\% de las 20.652 de Completa-22. El entero cuatro se leyó de una curva externa de exactitud, trazada sobre el test, en un barrido de 21 bloques que no incluye los n-gramas. En esa media, con igual peso por conjunto, la exactitud pasa de 92,72\,\% con un bloque a 94,42\,\% con cuatro, llega a 94,51\,\% con diez y vuelve a 94,42\,\% con los 21. En Outex el mismo barrido tiene el máximo a partir de dieciocho bloques. Elegir el tamaño solo con la curva interna no recupera el cuatro: en las 27 condiciones de la semilla 42, el macro-F1 por condición del tamaño fijo es 0,9178, el del argmax interno es 0,9130 y el oráculo del test, que no es una regla usable, es 0,9246. El cuatro es un punto de operación exploratorio, no un óptimo fijado antes de ver el test.
+
+La Tabla~\ref{tab:top4} sitúa el Top-4 de cada cabeza frente al mejor bloque y a la concatenación completa. Top-4 supera al descriptor Individual en once de las doce combinaciones de dataset y clasificador. Frente a Completa-22, pierde 0,31 puntos en la media con SVM y gana 0,32 con ResMLP. El mayor retroceso se observa con SVM en Outex (3,68 puntos). El Friedman exacto para los tres métodos da $p=0{,}0521$ con SVM y $p=0{,}4297$ con ResMLP. Ningún par alcanza el nivel nominal tras ajustar por comparaciones múltiples. Para una tolerancia exploratoria de un punto, la cota inferior unilateral del 95\,\% para Top-4 frente a Completa-22 es de $-1{,}80$ puntos con SVM y $-0{,}64$ con ResMLP. Solo la segunda queda dentro de la tolerancia.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Exactitud externa (\%) del archivo estático. Individual, Completa-22 y Top-4 usan la biblioteca de 22. Con SVM, Top-4 son los cuatro primeros del ranking individual. Con ResMLP, Top-4 son los cuatro primeros del ranking de esa cabeza, salvo Outex$^{\ddagger}$. La negrita marca el mayor valor de cada cabeza y conjunto. La última fila informa la dimensión media.}
+\label{tab:top4}
+\small\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
  & \multicolumn{3}{c}{SVM} & \multicolumn{3}{c}{ResMLP} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
 Dataset & Individual & Completa-22 & Top-4 & Individual & Completa-22 & Top-4 \\
 \midrule
-DTD & 0,8448 & 0,8654 & \textbf{0,8703} & 0,8382 & \textbf{0,8635} & 0,8624 \\
-FMD & 0,9727 & 0,9647 & \textbf{0,9823} & 0,9690 & 0,9563 & \textbf{0,9800} \\
-CUReT & 0,9948 & \textbf{0,9989} & 0,9986 & 0,9971 & \textbf{0,9991} & 0,9984 \\
-Outex & 0,9103 & \textbf{0,9662} & 0,9294 & \textbf{0,9485} & 0,9456 & 0,9368 \\
-Soil & 0,9044 & \textbf{0,9281} & 0,9272 & 0,9044 & \textbf{0,9184} & 0,9149 \\
-KTH-TIPS2-b & 0,9415 & \textbf{0,9609} & 0,9575 & 0,9099 & 0,9499 & \textbf{0,9596} \\
+DTD & 84,48 & 86,54 & \textbf{87,03} & 83,82 & \textbf{86,35} & 86,24 \\
+FMD & 97,27 & 96,47 & \textbf{98,23} & 96,90 & 95,63 & \textbf{98,00} \\
+CUReT & 99,48 & \textbf{99,89} & 99,86 & 99,71 & \textbf{99,91} & 99,84 \\
+Outex & 91,03 & \textbf{96,62} & 92,94 & \textbf{94,85} & 94,56 & 93,68$^{\ddagger}$ \\
+Soil & 90,44 & \textbf{92,81} & 92,72 & 90,44 & \textbf{91,84} & 91,49 \\
+KTH-TIPS2-b & 94,15 & \textbf{96,09} & 95,75 & 90,99 & 94,99 & \textbf{95,96} \\
 \midrule
-Media & 0,9281 & \textbf{0,9473} & 0,9442 & 0,9279 & 0,9388 & \textbf{0,9420} \\
+Media & 92,81 & \textbf{94,73} & 94,42 & 92,79 & 93,88 & \textbf{94,20} \\
 Dimensión media & 873 & 20.652 & 3.144 & 656 & 20.652 & 3.170 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-El ranking individual puede dejar fuera representaciones complementarias. Al agregar RGB N-gramas + SVD a Top-4 con SVM, la media pasa de 94,42\,\% a 94,89\,\%. Tres datasets mejoran y tres retroceden (Tabla~\ref{tab:e5-datasets}). Outex presenta el mayor aumento, de 3,24 puntos, sobre la misma partición que registra la mayor pérdida de Top-4 frente a Completa-22. La SVD se ajustó dentro del entrenamiento de cada condición. Esta comparación identifica una señal útil para algunos dominios y deja abierta su contribución si compite con los otros bloques dentro del ranking.
+Top-4 alcanzó 94,42\,\% de exactitud con SVM y 94,20\,\% con ResMLP.
 
-Como comparación complementaria, la evaluación archivada por macro-F1 incluye selección secuencial hacia adelante (GFS), que en cada paso agrega el bloque que más mejora el macro-F1 interno. Con SVM, Top-4 obtiene 93,66\,\% frente a 92,95\,\% de GFS. Con ResMLP, obtiene 93,31\,\% frente a 93,36\,\%. Estos promedios corresponden a la comparación por macro-F1 de ocho estrategias y no establecen una ventaja uniforme del ranking individual frente a la búsqueda de subconjuntos.
+\noindent\begin{minipage}{0.98\linewidth}\footnotesize
+$^{\ddagger}$En Outex con ResMLP, los n-gramas entran en los cuatro primeros del ranking de los 22. Esa exactitud no está calculada. La celda 93,68\,\% es el cuarteto evaluado sin ese bloque, y no es el ranking de los 22.
+\end{minipage}
 
-\subsection{Cuándo conviene activar la concatenación}
+La comparación a igual número de bloques, con el tamaño que elige cada condición, está en la Tabla~\ref{tab:topk22variable}.
 
-La Tabla~\ref{tab:cascada} compara las dos rutas sobre las mismas imágenes. La selección de ruta eligió una cascada con $q=0{,}25$ en las 27 condiciones con SVM. El margen escala el 21,1\,\% en promedio y la accuracy pasa de 94,44\,\% a 94,46\,\%. El costo proyectado cae un 75,0\,\%, de 468,3 a 117,1 ms por imagen. La mayor ganancia ocurre en Soil ($+0{,}18$ puntos porcentuales) y la mayor pérdida en Outex ($-0{,}29$). La precisión, el recall y el F1 macro de ambas rutas figuran en la Tabla~\ref{tab:e1-macro}; la dispersión entre condiciones, el kappa de Cohen y las matrices de confusión, en el Apéndice~\ref{app:por-clase}. Con ResMLP sobre los bloques elegidos para SVM, la cascada escala el 22,5\,\% y obtiene 94,24\,\% frente a 94,28\,\% del uso directo. La Tabla~\ref{tab:e4-datasets} desglosa el resultado por dataset.
+\subsection{Top-4 directo frente a la cascada por margen}
+
+E1 compara las dos rutas de inferencia con esos cuatro bloques. Los análisis pareados de esta sección y sus controles E2 y E4 conservan el mismo cuarteto. En KTH-TIPS2-b, los n-gramas de color quedaron en el puesto 18 del ranking en los cuatro repartos y no entran en el cuarteto. Ambas rutas se evalúan con las cabezas y predicciones archivadas en las mismas 31.984 llamadas (Tabla~\ref{tab:cascada}).
+
+La Tabla~\ref{tab:cascada} compara las dos rutas sobre las mismas imágenes. La selección de ruta eligió una cascada con $q=0{,}25$ en las 27 condiciones con SVM. El margen escala el 21,1\,\% en promedio y la accuracy pasa de 94,44\,\% a 94,46\,\%. La suma de perfiles de extracción pasa de 468,3 a 117,1 ms por imagen, un 75,0\,\% menos en esa suma. No es un reloj de pared: omite apertura, armado y clasificación. El reloj de las mismas rutas está en la Tabla~\ref{tab:latencia-fija}, queda en revisión y no reemplaza la suma. La mayor ganancia ocurre en Soil ($+0{,}18$ puntos porcentuales) y la mayor pérdida en Outex ($-0{,}29$). La precisión, el recall y el F1 macro de ambas rutas están en la Tabla~\ref{tab:e1-macro}. La dispersión y el kappa de Cohen están en la Tabla~\ref{tab:e1-dispersion}. La Figura~\ref{fig:confusion} muestra las matrices de confusión.
+
+E4 cambia SVM por ResMLP sobre los mismos cuatro bloques y las mismas particiones. La cascada obtiene 94,24\,\% de accuracy frente a 94,28\,\% del uso directo y escala el 22,5\,\% de las imágenes en promedio (Tabla~\ref{tab:e4-datasets}). Con esa fracción observada en test y el perfil por componente de E1, el costo proyectado pasa de 468,3 a 127,4 ms por imagen, un 72,8\,\%. La media da el mismo peso a cada dataset. Es una proyección del mismo tipo que los 117,1 ms de la cascada SVM.
+
+E2 conserva los bloques y la etapa inicial, y cambia la regla que elige qué imágenes escalar. Con el mismo número de activaciones por condición, el margen obtiene 94,46\,\% de accuracy, el puntaje máximo 94,25\,\% y la entropía 93,98\,\%. Las diferencias frente al margen tienen $p$ ajustados de 1,0000 y 0,8438, respectivamente (Tabla~\ref{tab:e2-compuertas}).
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Top-4 directo y cascada Top-4 con SVM en las mismas 27 condiciones de test (E1). $\Delta$ es la diferencia de accuracy en puntos porcentuales, calculada antes de redondear. Escaladas indica la proporción que activa Top-4. Los costos son proyecciones por componente. La última fila da el mismo peso a cada dataset.}
+\caption{Top-4 directo y activación por margen con SVM. El cuarteto son los cuatro primeros del ranking de los 22 descriptores. $\Delta$ es la diferencia de accuracy en puntos porcentuales, calculada antes de redondear. Escaladas indica la proporción que activa Top-4. Los costos son proyecciones por componente. La última fila da el mismo peso a cada dataset.}
 \label{tab:cascada}
 \small
 \begin{tabular}{@{}lrrrrrrr@{}}
@@ -355,7 +410,7 @@ La Figura~\ref{fig:e1-por-dataset} muestra que el costo proyectado baja en los s
 \label{fig:e1-por-dataset}
 \end{figure}
 
-El control aleatorio usa la misma etapa inicial y escala la misma cantidad de imágenes en cada condición. Con SVM, la etapa inicial sola obtiene 92,34\,\%. La media sube a 92,80\,\% al elegir las imágenes al azar (100 repeticiones por condición) y a 94,46\,\% al elegirlas por margen. La ventaja frente al sorteo aparece en las 27 condiciones. El diagnóstico E2 compara también margen, puntaje máximo y entropía. La Tabla~\ref{tab:e2-compuertas} muestra cuánto cambia la comparación cuando las tres compuertas escalan la misma cantidad de imágenes por condición. En ese diagnóstico, el margen obtiene 0,20 pp más de accuracy media que el puntaje máximo y 0,47 pp más que la entropía. Los contrastes exactos de Wilcoxon, con ajuste de Holm sobre las nueve comparaciones de accuracy de ese modo, dan $p=1{,}0000$ y $p=0{,}8438$, respectivamente.
+El control aleatorio usa la misma etapa inicial y escala la misma cantidad de imágenes en cada condición. Con SVM, la etapa inicial sola obtiene 92,34\,\%. La media sube a 92,80\,\% al elegir las imágenes al azar (100 repeticiones por condición) y a 94,46\,\% al elegirlas por margen. La ventaja frente al sorteo aparece en las 27 condiciones.
 
 De las 31.984 predicciones con SVM, el margen envía 6.963 a Top-4 (21,8\,\% de las llamadas sumadas). Ese grupo contiene 2.538 de los 3.483 errores de la etapa inicial. Top-4 podía corregir 1.327 de esos 3.483 errores si se ejecutaba siempre. La cascada captura 1.176 de esas correcciones (88,6\,\%) y, al escalar, cambia 472 aciertos iniciales por errores (Tabla~\ref{tab:e1-cambios}). En CUReT la cascada gana 135 aciertos y pierde uno respecto de la etapa inicial. En DTD gana 865 y pierde 411: el costo en errores de reemplazar la decisión inicial resulta más importante en ese dataset.
 
@@ -384,11 +439,11 @@ Total & 6.963 & 1.327 & 1.176 & 472 & 168 \\
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:contrastes-margen} resume las comparaciones pareadas. Para la cascada con SVM frente al uso directo, el intervalo bilateral del 95\,\% para la diferencia media va de $-0{,}17$ a $+0{,}19$ pp. El contraste bilateral no detecta una diferencia. El análisis exploratorio de no inferioridad pregunta si la pérdida rebasa 1 pp. Se estima con una cota unilateral basada en $t$ de Student sobre las seis diferencias por dataset. Ambas cotas superan el umbral de $-1$ pp. Para el contraste bilateral de E1 frente al uso directo, Holm ajusta sobre tres comparaciones de la cascada: Top-4 directo, cascada restringida a ResNet-50 y Completa-22; ninguna de las tres diferencias es significativa. Los contrastes comparten datasets y la no inferioridad se analizó después de observar E1.
+El margen superó al sorteo en 1,66 puntos porcentuales de exactitud media a igual número de solicitudes. Con seis conjuntos, el $p=0{,}0312$ es el mínimo que el Wilcoxon exacto bilateral devuelve cuando las seis diferencias tienen el mismo signo. La diferencia frente a Top-4 directo fue de $+0{,}01$ puntos. La Tabla~\ref{tab:contrastes-margen} recoge ambos contrastes. Para la cascada con SVM frente al uso directo, el intervalo bilateral del 95\,\% para la diferencia media va de $-0{,}17$ a $+0{,}19$ pp. El contraste bilateral no detecta una diferencia. El análisis exploratorio de no inferioridad pregunta si la pérdida rebasa 1 pp. Se estima con una cota unilateral basada en $t$ de Student sobre las seis diferencias por dataset. Ambas cotas superan el umbral de $-1$ pp. Para el contraste bilateral de E1 frente al uso directo, Holm ajusta sobre tres comparaciones de la cascada: Top-4 directo, cascada restringida a ResNet-50 y Completa-22; ninguna de las tres diferencias es significativa. Los contrastes comparten datasets y la no inferioridad se analizó después de observar E1.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Contrastes exploratorios de accuracy en la activación de Top-4. La unidad es el dataset, con seis pares de medias. Las diferencias en puntos porcentuales restan al resultado por margen el de su comparador. Las tres primeras filas forman la familia de Holm de E1. El umbral de no inferioridad es $-1$ pp.}
+\caption{Contrastes exploratorios de accuracy en la activación de Top-4. La unidad es el dataset, con seis pares de medias. Las diferencias en puntos porcentuales se calculan como margen menos comparador. Las tres primeras filas forman la familia de Holm de E1. El umbral de no inferioridad es $-1$ pp.}
 \label{tab:contrastes-margen}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -420,13 +475,65 @@ Para $n$ llamadas pareadas, sean $A_i$ y $T_i$ los indicadores de acierto de la 
 \end{align}
 La primera resta los aciertos perdidos de los errores corregidos entre las llamadas escaladas. La segunda resta las correcciones omitidas de los aciertos preservados en las llamadas restantes. En el conjunto de llamadas de E1, la cascada gana 704 aciertos frente a la primera etapa y 17 frente al uso directo. El estimando principal da igual peso a cada dataset.
 
-\subsection{Latencia observada de nuestras políticas}
+\subsection{Latencia medida de la cascada fija}
+
+El reloj de pared de las dos rutas del cuarteto fijo se presenta en la Tabla~\ref{tab:latencia-fija}, por sesión. Las 24 condiciones autorizadas recorrieron cada imagen de test. Los cuatro desacuerdos de ruta ocurrieron el 4 de diciembre y en cada uno quedó incompleta la comparación de puntuaciones entre rutas. En DTD, pliegue 3, fila 4365, la clase pasó de 36 a 8. Las tablas de exactitud conservan las predicciones archivadas. La igualdad de scores con diferencia máxima cero tampoco se cumple en las demás llamadas. En DTD, 23 imágenes de 13.160 el día 3 y 11 de 5.640 el día 4 no alcanzaron el coseno de 0,999. Se conservaron sus tiempos. Los máximos absolutos de diferencia de scores en Top-4 y la base fueron 0,03036 y 0,01769 el día 3, y 0,02406 y 0,02529 el día 4. CUReT aporta solo el pliegue autorizado del día 4. Quedan fuera el otro pliegue y dos condiciones de Soil que usan ViT-B/16. Los tiempos siguen en revisión y se informan por conjunto y sesión, sin media de seis conjuntos. Los 468,3 y 117,1 ms de la Tabla~\ref{tab:cascada} son la suma de perfiles de extracción.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Latencia de pared en ms por imagen de las dos rutas del cuarteto fijo. Cada fila resume las llamadas de un conjunto y una sesión. DTD se separa por fecha. FMD, Outex, Soil y KTH-TIPS2-b corresponden al 3 de diciembre. Soil incluye tres condiciones sin ViT-B/16 y CUReT solo el pliegue autorizado del 4 de diciembre.}
+\label{tab:latencia-fija}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Dataset & Cond. & Imágenes & Directo & Margen \\
+\midrule
+DTD (3 dic.) & 7 & 13.160 & 276,6 & 77,3 \\
+DTD (4 dic.) & 3 & 5.640 & 278,9 & 76,2 \\
+FMD & 5 & 1.000 & 268,1 & 67,8 \\
+Outex & 1 & 680 & 267,9 & 64,5 \\
+Soil & 3 & 684 & 85,7 & 35,5 \\
+KTH-TIPS2-b & 4 & 4.752 & 263,3 & 63,6 \\
+CUReT & 1 & 2.806 & 277,0 & 61,2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Campaña RGB independiente}
+
+La campaña independiente cubrió las 27 condiciones SVM con semilla 42 y midió ambas rutas en las mismas llamadas. Se conservaron las bases y los umbrales de E1. En Soil, los pliegues 1 y 4 usaron cabezas Top-4 reconstruidas con la representación ViT nueva; las demás condiciones conservaron las cabezas archivadas. Tras una interrupción técnica al cargar ResNet-50 se reanudaron las condiciones pendientes sin repetir Soil. Las discrepancias con E1 se conservaron y no excluyeron llamadas.
+
+La Tabla~\ref{tab:rgb-independiente} presenta medias por condición dentro de cada conjunto. Al equiponderar los seis conjuntos, la exactitud fue 0,944449 directa y 0,944426 por margen. El tiempo medio pasó de 244,95 a 65,43 ms por imagen, una reducción de 73,29\,\% en el cociente de medias. La diferencia pareada media fue $-179,52$ ms. El margen redujo el tiempo medio en las 27 condiciones, aunque el 11,51\,\% de los pares fue más lento con margen según la misma agregación. Se observaron ocho cambios de ruta y siete cambios de clase por brazo respecto de E1. Las diferencias de scores y fidelidad limitan la identidad con el archivo histórico. Las proyecciones de E1 mantienen su alcance original.
+
+\begin{table}[htbp]
+\centering
+\caption{Exactitud y latencia física de la campaña independiente. Medias por conjunto; tiempos en ms por imagen.}
+\label{tab:rgb-independiente}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{ms} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Conjunto & Directa & Margen & Directa & Margen \\
+\midrule
+CUReT & 0.998574 & 0.997862 & 273.12 & 69.53 \\
+DTD & 0.870266 & 0.871064 & 284.53 & 80.15 \\
+FMD & 0.982000 & 0.983000 & 279.34 & 73.30 \\
+KTH-TIPS2-b & 0.957492 & 0.958333 & 274.11 & 67.25 \\
+Outex & 0.929412 & 0.926471 & 268.83 & 65.77 \\
+Soil & 0.928947 & 0.929825 & 89.76 & 36.56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Latencia medida de la variante con ensamble}
 
 En el panel online (Tabla~\ref{tab:panel}), el margen con ensamble reduce la latencia media de Top-4 en las doce combinaciones. Con SVM, la media pasa de 245,06 a 39,93 ms y la accuracy de 94,23\,\% a 93,96\,\%. Con ResMLP, la latencia pasa de 232,76 a 36,10 ms y la accuracy de 94,02\,\% a 94,39\,\%. Los efectos varían por dataset. En KTH-TIPS2-b, la accuracy baja 1,60 y 1,51 puntos con SVM y ResMLP. En Outex sube 3,24 puntos con ResMLP. En Soil mejora la latencia media, pero el percentil 95 del margen con ensamble sube de 117,6 a 136,7 ms con SVM y de 128,4 a 145,4 ms con ResMLP. Estos percentiles reúnen las llamadas de cada dataset, cabeza y política y no figuran en la tabla. Los casos que requieren rescate pueden pagar el costo de las dos etapas.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Panel online de 94 condiciones (\texttt{batch=1}, RTX 4060): accuracy media entre particiones y latencia media en ms por imagen, medidas en las mismas llamadas. La política por margen rescata con subconjuntos de cuatro bloques de un ensamble por diversidad (Sección~\ref{sec:variante-panel}). La Tabla~\ref{tab:panel-ensembles} completa los controles de ensamble.}
+\caption{Panel online. Con SVM, Top-4 es el cuarteto de los 22 descriptores. Se incluyen 94 condiciones (\texttt{batch=1}, RTX 4060): accuracy media entre particiones y latencia media en ms por imagen, medidas en las mismas llamadas. La política por margen rescata con subconjuntos de cuatro bloques de un ensamble por diversidad (Sección~\ref{sec:variante-panel}). La Tabla~\ref{tab:panel-ensembles} completa los controles de ensamble.}
 \label{tab:panel}
 \small
 \setlength{\tabcolsep}{4.5pt}
@@ -455,7 +562,7 @@ Media & SVM & 0,9423 & 245,06 & 0,9396 & 39,93 & \textbf{0,9457} & 1.648,02 \\
 \end{tabular}
 
 \vspace{0.35em}
-\begin{minipage}{0.98\textwidth}\footnotesize
+\noindent\begin{minipage}{0.98\linewidth}\footnotesize
 $^{\dagger}$En DTD con SVM se conserva una reserva sobre la medición de tiempos por una pausa durante una ventana nocturna; la mediana de la política por margen es 14,10 ms con SVM y 14,77 ms con ResMLP. Por esa pausa, la media de Top-4 con SVM (333,98 ms) supera a su percentil 95 (291,77 ms).
 \end{minipage}
 \end{table}
@@ -463,197 +570,41 @@ $^{\dagger}$En DTD con SVM se conserva una reserva sobre la medición de tiempos
 Frente a Top-4 directo, cada ensamble de uso directo mejora la accuracy en nueve de las doce comparaciones por dataset y cabeza, y aumenta la latencia media en las doce (Tabla~\ref{tab:panel-ensembles}). La mayor mejora de ambos ocurre en Outex con ResMLP. Diversidad y tómbola ganan 2,35 y 2,94 puntos porcentuales y agregan 85,66 y 73,76 ms por imagen, respectivamente. Es el intercambio observado al combinar varias concatenaciones para cada imagen.
 
 \FloatBarrier
-\subsection{Resultados publicados en clasificación de texturas}
+\subsection{Exactitud del panel por conjunto}
 
-La Tabla~\ref{tab:publicados} documenta los resultados de referencia, ordenados por dataset. Cada fila identifica el método, la accuracy y el reparto utilizado en el artículo. Nuestro contraste entre Top-4 directo y activación por margen se realiza con las predicciones pareadas de la Tabla~\ref{tab:cascada}.
+La Tabla~\ref{tab:publicados} reúne solo nuestras políticas en las particiones de la Tabla~\ref{tab:panel}. La magnitud es el porcentaje de imágenes clasificadas correctamente. Las adaptaciones locales de Neshov, HyTexNet y DeepLumina no entran en esta tabla: no son las cifras que esos artículos publicaron. La comparación con lo publicado, cada trabajo con su protocolo, está en el Apéndice~\ref{app:publicados-otro}.
 
-\begin{table}[pos=htbp]
-\centering
-\caption{Resultados publicados por dataset y protocolo. La accuracy está expresada en porcentaje. Neshov et al. informan desviación estándar en las tres filas con $\pm$.}
+\begin{table}[pos=htbp]\centering\small
+\caption{Exactitud (\%) de nuestras políticas en las particiones del panel online (Tabla~\ref{tab:panel}), no en el archivo estático de la Tabla~\ref{tab:top4}. Con SVM, Top-4 es el cuarteto de los 22 descriptores medido en esas llamadas. En Outex, el Top-4 ResMLP del panel es 92,94, igual que el Top-4 SVM, y distinto del 93,68 estático. En Soil, el Top-4 SVM del panel es 91,58 y el del archivo estático es 92,72. Ens.\ es la política medida en línea que rescata con un ensamble, distinta de la cascada de cuarteto fijo. Las cifras publicadas por otros autores no están en esta tabla.}
 \label{tab:publicados}
-\small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{.145\textwidth}p{.258\textwidth}r p{.435\textwidth}@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-Dataset & Método & Acc. (\%) & Protocolo del artículo \\
+& \multicolumn{2}{c}{Propio, SVM} & \multicolumn{2}{c}{Propio, ResMLP}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Dataset & Top-4 & Ens. & Top-4 & Ens.\\
 \midrule
-DTD & Neshov, BEiTv2 \citep{neshov2025aggregation} & $82{,}0\pm0{,}9$ & Diez particiones provistas por DTD \\
- & HyTexNet \citep{gupta2026hytexnet} & 73,2 & Media de diez repartos aleatorios de entrenamiento, validación y test \\
- & DeepLumina \citep{simon2022deeplumina} & 73,63 & Reparto aleatorio 80/20 \\
-\addlinespace
-FMD & Neshov, BEiTv2 \citep{neshov2025aggregation} & $96{,}7\pm1{,}9$ & Diez repeticiones de validación cruzada de diez folds \\
- & DeepLumina \citep{simon2022deeplumina} & 90,15 & Reparto aleatorio 80/20 \\
-\addlinespace
-KTH-TIPS2-b & Neshov, BEiTv2 \citep{neshov2025aggregation} & $96{,}8\pm2{,}5$ & Cuatro particiones fijas \\
- & HyTexNet \citep{gupta2026hytexnet} & 99,79 & Un tercio para entrenar, seleccionado por pose, iluminación y escala \\
- & 6LBP+dCellNNs \citep{chang2024cellnn} & 91,29 & Un tercio para entrenar, seleccionado por pose, iluminación y escala \\
-\addlinespace
-CUReT (color) & RGB Pixel N-grams \citep{paiva2023rgb} & 96,2 & Validación cruzada de diez folds \\
-Outex TC 00013 & RGB Pixel N-grams \citep{paiva2023rgb} & 96,3 & Partición oficial \\
-Soil (aumentado) & Neshov, BEiTv2 \citep{neshov2025aggregation} & 94,5 & Reparto 70/15/15 y aumento del entrenamiento \\
-\bottomrule
-\end{tabular}
-
-\medskip
-\begin{minipage}{.97\textwidth}\footnotesize
-Fuentes: Neshov, Tabla 4. HyTexNet, Tabla 1 para KTH-TIPS2-b y Figura 9 y Sección 4.5 para DTD. Chang, Tabla 4. DeepLumina, Tablas 4--5, ResNet-101 + SVM con RGB y el canal de luminancia YIQ. Paiva et al., Tabla 5, implementación 1, con el mejor resultado entre KNN, RF y SVM para cada dataset.
-\end{minipage}
+DTD & 87,03 & 86,86 & 86,24 & 86,75 \\
+FMD & 98,23 & 97,77 & 98,00 & 97,60 \\
+CUReT & 99,86 & 99,84 & 99,84 & 99,89 \\
+Outex & 92,94 & 92,94 & 92,94 & 96,18 \\
+Soil & 91,58 & 92,22 & 91,52 & 91,84 \\
+KTH-TIPS2-b & 95,75 & 94,15 & 95,58 & 94,07 \\
+\bottomrule\end{tabular*}
 \end{table}
 \FloatBarrier
 
-Compartir la métrica o el nombre del dataset permite ubicar los resultados. La comparación directa requiere verificar las particiones, las imágenes y la receta. En KTH-TIPS2-b, por ejemplo, nuestras particiones excluyen del entrenamiento la muestra física completa que se evalúa en test. Para CUReT usamos imágenes en gris y agrupamos por condición de captura. El Soil de nuestro panel se construyó a partir de imágenes originales deduplicadas. En Outex TC 00013 ambos estudios usan la partición oficial. La cifra publicada de RGB Pixel N-grams selecciona el mejor resultado entre tres familias de clasificadores. Nuestra ablación fija la cabeza SVM y agrega un bloque comprimido.
+Con ResMLP, activar el rescate por margen elevó la exactitud de 92,94 a 96,18\,\% en Outex y la redujo de 95,58 a 94,07\,\% en KTH-TIPS2-b. Esas dos celdas son de nuestra política con ensamble, no una comparación con la literatura.
 
-Los artículos aportan otras medidas para preguntas específicas. Neshov informa dispersión entre particiones y complejidad del backbone. HyTexNet presenta curvas de aprendizaje, matrices de confusión, robustez y estabilidad entre inicializaciones. Las AUC-ROC y AUC-PR de Chang evalúan la detección de contornos en DRIVE. Nuestro análisis por imagen estudia qué errores dirige la compuerta a Top-4, y el Apéndice~\ref{app:por-clase} incluye matrices de confusión y ejemplos mal clasificados.
+\subsection{Métricas por clase y análisis de errores}
 
-\FloatBarrier
-\section{Discusión y limitaciones}
+La Tabla~\ref{tab:e1-macro} complementa la accuracy de E1 con precisión, recall y F1 macro. La Tabla~\ref{tab:e1-dispersion} documenta la dispersión entre condiciones y el kappa de Cohen. Estas métricas usan las mismas predicciones de la comparación pareada.
 
-Reducir el número de bloques y activar una concatenación según la imagen actúan sobre partes diferentes del costo. Top-4 limita el tamaño de la representación que recibe la cabeza. La cascada reduce la frecuencia con que se construye esa representación. Cuando la etapa inicial ya es uno de los bloques de Top-4, activarla tampoco obliga a repetir su extracción. El margen funciona como indicador de incertidumbre de la primera cabeza. El control aleatorio muestra que usarlo concentra el rescate en llamadas donde Top-4 puede corregir errores. Para decidir si conviene escalar también importa lo que Top-4 hace con las predicciones ya correctas. La Tabla~\ref{tab:e1-cambios} permite distinguir estos mecanismos: en Outex la cascada mejora 23 llamadas netas respecto de la etapa inicial, pero queda dos aciertos por debajo de Top-4 directo porque omite tres correcciones y preserva un acierto que Top-4 perdería.
+La Figura~\ref{fig:confusion} muestra las matrices de confusión de la cascada en FMD y KTH-TIPS2-b. Ambos datasets tienen pocas clases (10 y 11) y, en E1, cada imagen aparece una sola vez en el test: 1.000 imágenes en los cinco folds de FMD y 4.752 en las cuatro particiones de KTH-TIPS2-b. Las matrices de Top-4 directo difieren en 2 celdas en FMD y en 8 en KTH-TIPS2-b, ninguna en más de cuatro imágenes.
 
-La ganancia media después del cuarto bloque es pequeña en el barrido de SVM. Los resultados de ResMLP y el efecto de agregar color en Outex muestran por qué ese aplanamiento debe interpretarse en el contexto de la biblioteca, el ranking y el dominio. El tamaño cuatro se fijó con resultados externos ya observados. También se reutilizaron particiones de pilotos anteriores al evaluar la cascada. El ranking de Top-4 se mantiene fijo al estimar la regla de ruta fuera de fold, lo que puede favorecer la estimación interna. La no inferioridad se analiza sobre seis datasets y se definió después de ver el resultado de la cascada. La repetición con ResMLP controla el cambio de cabeza para los mismos bloques. En E1, al excluir un dataset por vez, la diferencia media va de $-0{,}019$ puntos porcentuales sin Soil a $+0{,}075$ sin Outex. En DTD la accuracy media sube, aunque los cambios por condición van de $-0{,}319$ a $+0{,}479$ puntos; la Tabla~\ref{tab:e1-ranges} da los rangos y signos por dataset. En la comparación estática, al excluir KTH-TIPS2-b, el Friedman exacto da $p=0{,}1242$ con SVM y $p=0{,}5216$ con ResMLP. Estas comprobaciones describen la influencia de los datasets incluidos; las estimaciones principales conservan los seis.
+En FMD, el recall de cada clase es al menos 0,96. En KTH-TIPS2-b, el error se concentra en el algodón: el 23\,\% de sus imágenes se asigna a lino y el 6\,\% a pana, y su recall es 0,655 con ambas rutas. El recall de las otras diez clases es al menos 0,94. HyTexNet señala la misma confusión entre lino y algodón \citep{gupta2026hytexnet}.
 
-El costo de 117,1 ms de la cascada Top-4 proviene de un perfil por componente. Parte del perfil de KTH-TIPS2-b combina sesiones. El piloto físico anterior de KTH-TIPS2-b usaba ResNet-50 en la etapa inicial y uno o dos bloques en el rescate. La cascada fue más lenta que el uso directo en dos de cuatro subconjuntos de 30 imágenes. El panel principal cronometra un rescate por ensamble. Para medir las políticas exactas de E1, la auditoría de preparación vinculó modelos e imágenes en 24 de 27 condiciones. Quedan bajo revisión tres condiciones con ViT-B/16 en CUReT y Soil por fidelidad a las características archivadas. Por ello, la magnitud del ahorro observado para el ensamble y la estimada para la cascada Top-4 responden a preguntas distintas. El procesamiento por lotes podría cambiar el costo de las imágenes escaladas.
-
-La evaluación estática conserva una reserva sobre la agrupación interna de algunos controles archivados de KTH-TIPS2-b; con SVM, es el único dataset donde Individual difiere del primer punto del barrido (94,15\,\% frente a 93,60\,\%). También conserva una reserva sobre las matrices históricas de ViT-B/16 y DeiT-S en Outex. Con las características almacenadas, el panel reproduce la accuracy estática de Completa-22 con SVM en Outex (96,62\,\%); al reextraer en línea baja a 95,74\,\%. El entrenamiento de ResMLP no es determinista entre corridas. Con el mismo bloque y la misma partición, cabezas entrenadas por separado difirieron hasta 0,53 puntos en DTD y FMD y 1,8 puntos en una condición de Soil. La tabla estática, el barrido y el panel online entrenan sus cabezas ResMLP por separado. Eso explica por qué Top-4 con ResMLP difiere entre las Tablas~\ref{tab:top4} y~\ref{tab:panel} en Outex y KTH-TIPS2-b, aunque los cuatro bloques son los mismos y las predicciones online de Top-4 coinciden con las cabezas almacenadas del propio panel. Junto con el candidato RGB N-gramas + SVD, que Individual elige con ResMLP en Outex, también explica por qué Individual y el primer punto del barrido difieren con ResMLP. Las diferencias de pocas décimas entre modelos ResMLP entrenados por separado deben leerse con esa variación en mente. En Soil, los resultados de Top-4 con SVM cambian al reextraer en línea en las ocho condiciones que incluyen ViT-B/16 y coinciden en las otras siete. Esa discrepancia condiciona la lectura conjunta de ambas evaluaciones. En DTD con SVM se conserva una pausa nocturna en la medición, que afecta la media. Tampoco se auditó el solapamiento de los corpus de preentrenamiento con los benchmarks. En la tabla bibliográfica, cada cifra depende de la receta, la versión de los datos y el reparto usado por sus autores. Las diferencias de protocolo limitan la comparación directa de accuracies entre artículos.
-
-\section{Conclusión}
-
-Al combinar descriptores, elegir cuántos bloques usar y decidir cuándo extraerlos son dos decisiones distintas. Cuatro bloques ofrecen un punto de partida compacto. En FMD, ambas cabezas alcanzan su mayor accuracy con cuatro bloques, mientras que en la partición oficial de Outex el máximo se alcanza con dieciocho. Conviene examinar cuánto aportan los descriptores complementarios en el dominio de interés antes de fijar el tamaño de la representación.
-
-Con cuatro bloques fijos, la comparación con el control aleatorio de igual presupuesto muestra que importa cuáles imágenes se escalan. El margen dirige a Top-4 la mayoría de los errores que la cabeza conjunta podía corregir, aunque al escalar también se pierden algunos aciertos iniciales. El desglose pareado permite separar esos efectos. La proyección de costo motiva una evaluación de la cascada para despliegue.
-
-El panel con ensamble muestra que una menor latencia media puede coexistir con demoras mayores en las solicitudes más lentas. Una medición pareada de la cascada Top-4 exacta y su referencia directa permitiría saber cuánto ahorro queda al incluir decodificación, clasificación y decisión de ruta. Validar la reconstrucción de los descriptores y comprobar el punto de operación en particiones nuevas ayudaría a establecer hasta dónde se sostienen los resultados.
-
-\appendix
-\section{Biblioteca y comprobación del bloque de color}
-
-La biblioteca incluye filtros de Gabor \citep{jain1991gabor} e histogramas de gradientes \citep{dalal2005hog}. Entre las redes con pesos congelados hay VGG \citep{simonyan2015vgg}, redes residuales \citep{he2016resnet}, redes con conexiones densas \citep{huang2017densenet}, EfficientNet \citep{tan2019efficientnet} y ConvNeXt V2 \citep{woo2023convnextv2}. Las representaciones con atención incluyen ViT \citep{dosovitskiy2021vit}, DeiT \citep{touvron2021deit}, Swin \citep{liu2021swin} y EVA-02 \citep{fang2024eva02}. También se usan como extractores congelados DINOv2 \citep{oquab2024dinov2}, los autoencoders enmascarados \citep{he2022mae}, BEiTv2 \citep{peng2022beitv2} y SigLIP \citep{zhai2023siglip}.
-
-\begin{table}[pos=htbp]
-\centering
-\caption{Seis descriptores basados en patrones, filtros, gradientes y conteos incluidos en la biblioteca. Cada fila constituye un bloque completo.}
-\label{tab:extractores-clasicos}
-\small
-\begin{tabular}{@{}lp{7.0cm}p{3.2cm}r@{}}
-\toprule
-Descriptor & Parametrización & Salida & Dim. \\
-\midrule
-LBP & multiescala $(P,R)=(8,1),(16,2),(24,3)$; mapeo uniforme invariante a rotación (riu2) & histogramas normalizados & 54 \\
-LBP-rot & $P=8$, $R=1$; ocho rotaciones; códigos limitados a $[0,10]$ & histogramas $10\times 8$ & 80 \\
-Gabor & cuatro frecuencias 0,1--0,8; seis orientaciones & media y desv. de respuesta real & 48 \\
-GLCM & 256 niveles; distancias 1--3; cuatro ángulos; seis propiedades & promedios sobre ángulos & 18 \\
-HOG & nueve orientaciones; celda $16^2$; bloque $2^2$; norma L2-Hys & vector HOG & 1.764 \\
-N-gramas & ventana vertical $2\times1$; valores RGB divididos por 12; códigos llevados por hash a 8.192 bins; SVD ajustada con entrenamiento & vector normalizado & 256 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{table}[pos=htbp]
-\centering
-\caption{Dieciséis representaciones aprendidas congeladas incluidas en la biblioteca. ``Preclas.'' designa la salida inmediatamente anterior al clasificador del backbone.}
-\label{tab:extractores-aprendidos}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llp{6.3cm}p{1.7cm}r@{}}
-\toprule
-Familia & Descriptor & Checkpoint & Salida & Dim. \\
-\midrule
-CNN & VGG16 & \texttt{vgg16.tv\_in1k} & preclas. & 4.096 \\
- & ResNet-50 & \texttt{resnet50.a1\_in1k} & preclas. & 2.048 \\
- & ResNet-101 & \texttt{resnet101.a1\_in1k} & preclas. & 2.048 \\
- & DenseNet-121 & \texttt{densenet121.tv\_in1k} & preclas. & 1.024 \\
- & EfficientNet-B0 & \texttt{efficientnet\_b0.ra\_in1k} & preclas. & 1.280 \\
- & ConvNeXt V2-T & \texttt{convnextv2\_tiny.fcmae\_ft\_in22k\_in1k} & preclas. & 768 \\
-\midrule
-Transformer & ViT-B/16 & \texttt{google/vit-base-patch16-224} & pooler/CLS & 768 \\
- & DeiT-S & \texttt{facebook/deit-small-patch16-224} & pooler/CLS & 384 \\
- & Swin-T & \texttt{microsoft/swin-tiny-patch4-window7-224} & pooler & 768 \\
- & EVA-02 base & \texttt{eva02\_base\_patch14\_224} & preclas. & 768 \\
-\midrule
-Autosup./multimodal & DINOv2-S & \texttt{vit\_small\_patch14\_dinov2.lvd142m} & preclas. & 384 \\
- & DINOv2-B & \texttt{vit\_base\_patch14\_dinov2.lvd142m} & preclas. & 768 \\
- & DINOv2-L & \texttt{vit\_large\_patch14\_dinov2.lvd142m} & preclas. & 1.024 \\
- & MAE-B & \texttt{facebook/vit-mae-base} & pooler/CLS & 768 \\
- & SigLIP-B & \texttt{google/siglip-base-patch16-224} & pooler/CLS & 768 \\
- & BEiTv2-B & \makecell[l]{\texttt{beitv2\_base\_patch16\_224.}\\\texttt{in1k\_ft\_in22k\_in1k}} & preclas. & 768 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{table}[pos=htbp]
-\centering
-\caption{E5: accuracy de Top-4 y Top-4 con N-gramas + SVD por dataset. $\Delta$ está en puntos porcentuales y es la media de las diferencias por condición. La SVD se ajustó solo con entrenamiento; los resultados son exploratorios y no incluyen latencia online.}
-\label{tab:e5-datasets}
-\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Dataset & Cond. & Top-4 & Top-4 + N-gramas & $\Delta$ (pp) \\
-\midrule
-DTD & 10 & 0,8703 & 0,8636 & $-0{,}67$ \\
-FMD & 15 & 0,9823 & 0,9807 & $-0{,}17$ \\
-CUReT & 2 & 0,9986 & 0,9988 & $+0{,}02$ \\
-Outex & 1 & 0,9294 & 0,9618 & $+3{,}24$ \\
-Soil & 15 & 0,9272 & 0,9257 & $-0{,}15$ \\
-KTH-TIPS2-b & 4 & 0,9575 & 0,9628 & $+0{,}53$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\FloatBarrier
-\section{Métricas complementarias de la cascada Top-4}
-
-La Tabla~\ref{tab:e1-macro} resume las métricas macro de las mismas predicciones de E1. Dado que cada clase pesa igual, estas medidas complementan la accuracy cuando las clases tienen tamaños diferentes. En el panel online, los agregados por política se conservan por separado, ya que allí la activación por margen rescata con un ensamble.
-
-\begin{table}[pos=htbp]
-\centering
-\caption{Precisión macro, recall macro y macro-F1 (\%) de Top-4 directo y la cascada Top-4 en E1 (SVM). Se calcula cada métrica por condición y se promedian las condiciones dentro de cada dataset. Media da el mismo peso a cada dataset.}
-\label{tab:e1-macro}
-\small
-\begin{tabular}{@{}lrrrrrr@{}}
-\toprule
- & \multicolumn{3}{c}{Top-4 directo} & \multicolumn{3}{c}{Cascada Top-4} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Dataset & Precisión & Recall & F1 & Precisión & Recall & F1 \\
-\midrule
-DTD & 87,12 & 87,03 & 86,89 & 87,21 & 87,11 & 86,95 \\
-FMD & 98,29 & 98,20 & 98,19 & 98,39 & 98,30 & 98,29 \\
-CUReT & 99,86 & 99,86 & 99,86 & 99,79 & 99,79 & 99,79 \\
-Outex & 93,31 & 92,94 & 92,88 & 93,04 & 92,65 & 92,58 \\
-Soil & 91,47 & 87,75 & 88,76 & 91,59 & 88,04 & 88,99 \\
-KTH-TIPS2-b & 96,17 & 95,75 & 95,44 & 96,21 & 95,83 & 95,51 \\
-\midrule
-Media & 94,37 & 93,59 & 93,67 & 94,37 & 93,62 & 93,68 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\FloatBarrier
-
-\section{Análisis por clase y dispersión entre condiciones}\label{app:por-clase}
-
-La Tabla~\ref{tab:e1-dispersion} agrega a las medias de E1 la desviación estándar entre condiciones y el kappa de Cohen medio. La desviación describe la variación entre particiones, que pueden compartir imágenes, y no es un intervalo para la media del dataset. El kappa descuenta el acuerdo esperado por azar dadas las frecuencias de clase y ordena las dos rutas igual que la accuracy en los seis datasets.
-
-\begin{table}[pos=htbp]
-\centering
-\caption{Accuracy de E1 con SVM como media $\pm$ desviación estándar entre condiciones (\%), y kappa de Cohen medio. Outex tiene una sola condición. La última fila da el mismo peso a cada dataset.}
-\label{tab:e1-dispersion}
-\small
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
- & & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{Kappa} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-Dataset & Cond. & Top-4 directo & Cascada Top-4 & Directo & Cascada \\
-\midrule
-DTD & 10 & $87{,}03\pm0{,}81$ & $87{,}11\pm0{,}75$ & 0,8674 & 0,8683 \\
-FMD & 5 & $98{,}20\pm1{,}68$ & $98{,}30\pm1{,}60$ & 0,9800 & 0,9811 \\
-CUReT & 2 & $99{,}86\pm0{,}05$ & $99{,}79\pm0{,}15$ & 0,9986 & 0,9978 \\
-Outex & 1 & 92,94 & 92,65 & 0,9284 & 0,9254 \\
-Soil & 5 & $92{,}89\pm1{,}77$ & $93{,}07\pm1{,}95$ & 0,9131 & 0,9153 \\
-KTH-TIPS2-b & 4 & $95{,}75\pm3{,}36$ & $95{,}83\pm3{,}45$ & 0,9532 & 0,9542 \\
-\midrule
-Media & 27 & 94,44 & 94,46 & 0,9401 & 0,9404 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-La Figura~\ref{fig:confusion} muestra las matrices de confusión de la cascada en FMD y KTH-TIPS2-b. Ambos datasets tienen pocas clases (10 y 11) y, en E1, cada imagen aparece una sola vez en el test: 1.000 imágenes en los cinco folds de FMD y 4.752 en las cuatro particiones de KTH-TIPS2-b. Las matrices de Top-4 directo difieren en 2 celdas en FMD y en 8 en KTH-TIPS2-b, ninguna en más de cuatro imágenes. En FMD, el recall de cada clase es al menos 0,96. En KTH-TIPS2-b, el error se concentra en el algodón: el 23\,\% de sus imágenes se asigna a lino y el 6\,\% a pana, y su recall es 0,655 con ambas rutas. El recall de las otras diez clases es al menos 0,94. HyTexNet señala la misma confusión entre lino y algodón \citep{gupta2026hytexnet}. En nuestras particiones, el error depende de la muestra física: de las 100 imágenes de algodón que la cascada asigna a lino, 81 pertenecen a la muestra b, que forma el test de una sola partición. La Figura~\ref{fig:errores-kth} sugiere una explicación: esa muestra tiene una trama abierta con los hilos visibles, como el lino, mientras que las muestras a, c y d tienen un tejido más cerrado y otro color. Como la muestra de test no participa del entrenamiento, este error refleja el cambio entre muestras físicas que evalúa el protocolo.
+En nuestras particiones, el error depende de la muestra física. De las 100 imágenes de algodón que la cascada asigna a lino, 81 pertenecen a la muestra b, que forma el test de una sola partición. La Figura~\ref{fig:errores-kth} muestra esa muestra: tiene una trama abierta con los hilos visibles, como el lino, y las muestras a, c y d tienen un tejido más cerrado y otro color. Como la muestra de test no participa del entrenamiento, este error refleja el cambio entre muestras físicas que evalúa el protocolo.
 
 \begin{figure}[pos=htbp]
 \centering
@@ -738,9 +689,138 @@ x y v\\
 \end{figure}
 \FloatBarrier
 
+\section{Discusión y limitaciones}
+
+El ranking individual y GFS responden a dos nociones de utilidad. El primero favorece al descriptor que por sí solo distingue mejor las clases. GFS favorece al que más aporta una vez elegidos los bloques anteriores. En Outex, GFS alcanzó mayor exactitud con los dos clasificadores cuando ambos selectores usaron ocho bloques. El 96,3\,\% publicado para los n-gramas en ese conjunto no reemplaza las celdas de la biblioteca. El Apéndice~\ref{app:publicados-otro} separa la reproducción de ese histograma, la concatenación sin normalizar y la prueba de DTD. Este resultado es compatible con que un bloque de menor rendimiento individual aporte información complementaria al conjunto. La comparación identifica los subconjuntos, no el bloque responsable de la diferencia.
+
+Una vez fijado el cuarteto, consultarlo sirve según la predicción que sustituye. En Outex, la cascada obtuvo 23 aciertos más que la etapa inicial sola y quedó dos aciertos por debajo del uso directo: dejó pasar tres correcciones posibles y conservó un acierto que el cuarteto habría perdido (Tabla~\ref{tab:e1-cambios}). En ese recuento, el margen asigna las consultas. Un margen pequeño señala una decisión disputada entre dos clases, y en esas imágenes la primera predicción puede ser correcta.
+
+El tamaño cuatro se leyó de la curva externa de 21 bloques, sin n-gramas, y se reutilizaron particiones de pilotos anteriores. Ninguna regla calculada solo con el entrenamiento supera a esa constante, y en Outex el barrido sigue subiendo hasta dieciocho bloques. El candidato, por tanto, no estaba fijado antes de ver el test. El ranking de Top-4 quedó fijo al estimar la regla de ruta fuera de fold. La no inferioridad se definió después de observar la cascada y usa seis conjuntos. Los 117,1 ms de la cascada SVM y los 127,4 ms de E4 son proyecciones por componente. La Tabla~\ref{tab:latencia-fija} cronometra las dos rutas del cuarteto fijo en las condiciones que terminaron. La latencia del rescate por ensamble es otra medición. El Apéndice~\ref{app:reservas} reúne el resto de las reservas: la agrupación de KTH-TIPS2-b, DeiT-S en Outex, las tres condiciones con ViT-B/16, la variación de ResMLP entre entrenamientos, la reextracción de Soil, la pausa de DTD y el solapamiento de los corpus de preentrenamiento. Las cifras de otros artículos se leen en el Apéndice~\ref{app:publicados-otro}.
+
+\section{Conclusión}
+
+La campaña RGB independiente completó 27 condiciones y observó 244,95 ms por imagen en uso directo y 65,43 ms por margen. La diferencia de exactitud equiponderada fue $-0{,}0023$ puntos porcentuales. Las dos cabezas Soil reconstruidas y las discrepancias de fidelidad limitan la comparación con E1.
+
+Entre los 22 descriptores, la selección por ranking individual alcanzó una exactitud media de 94,35\,\% con SVM y 94,27\,\% con ResMLP a los tamaños elegidos por GFS. La diferencia de 0,45 puntos con SVM es una media descriptiva de seis conjuntos: en Outex, con ocho bloques, la búsqueda secuencial llega a 96,03\,\% y el ranking a 94,41\,\%. La cascada usa los cuatro primeros de ese ranking. Ese tamaño se leyó de una curva externa de 21 bloques y no es el máximo de cada conjunto.
+
+En la cascada SVM, el margen concentró las consultas al cuarteto en alrededor de una de cada cinco imágenes. A igual cantidad de consultas, elegirlas por margen dio 1,66 puntos porcentuales más de exactitud que elegirlas al azar, en promedio por conjunto. Ese contraste tiene el mismo signo en los seis conjuntos y su $p=0{,}0312$ no entra en el ajuste de Holm. Frente a consultar siempre el cuarteto, la diferencia media fue de $+0{,}01$ puntos, con un intervalo del 95\,\% de $-0{,}17$ a $+0{,}19$ que incluye al cero. En estas condiciones, el aporte del margen fue identificar dónde invertir el cómputo adicional, no superar al cuarteto consultado siempre.
+
+El reloj de pared de la cascada de cuarteto fijo, en la Tabla~\ref{tab:latencia-fija}, cubre 24 de 27 condiciones y queda en revisión: el criterio de diferencia de score en cero no se cumple y no hay una media de los seis conjuntos. La cifra de ahorro de esa cascada es la suma de perfiles de extracción, de 468,3 a 117,1 ms. Describe los bloques omitidos y no incluye apertura de archivo, armado del vector ni clasificación. La medición de extremo a extremo del rescate por ensamble es otra política: su latencia media disminuyó en los seis conjuntos, aunque en Soil aumentó el percentil 95 y en KTH-TIPS2-b disminuyó la exactitud. La cascada usa ese cuarteto en los seis conjuntos.
+
+\appendix
+\section{Biblioteca de descriptores}
+
+La biblioteca incluye filtros de Gabor \citep{jain1991gabor} e histogramas de gradientes \citep{dalal2005hog}. Entre las redes con pesos congelados hay VGG \citep{simonyan2015vgg}, redes residuales \citep{he2016resnet}, redes con conexiones densas \citep{huang2017densenet}, EfficientNet \citep{tan2019efficientnet} y ConvNeXt V2 \citep{woo2023convnextv2}. Las representaciones con atención incluyen ViT \citep{dosovitskiy2021vit}, DeiT \citep{touvron2021deit}, Swin \citep{liu2021swin} y EVA-02 \citep{fang2024eva02}. También se usan como extractores congelados DINOv2 \citep{oquab2024dinov2}, los autoencoders enmascarados \citep{he2022mae}, BEiTv2 \citep{peng2022beitv2} y SigLIP \citep{zhai2023siglip}.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Seis descriptores basados en patrones, filtros, gradientes y conteos incluidos en la biblioteca. Cada fila constituye un bloque completo.}
+\label{tab:extractores-clasicos}
+\small
+\begin{tabular}{@{}lp{7.0cm}p{3.2cm}r@{}}
+\toprule
+Descriptor & Parametrización & Salida & Dim. \\
+\midrule
+LBP & multiescala $(P,R)=(8,1),(16,2),(24,3)$; mapeo uniforme invariante a rotación (riu2) & histogramas normalizados & 54 \\
+LBP-rot & $P=8$, $R=1$; ocho rotaciones; códigos limitados a $[0,10]$ & histogramas $10\times 8$ & 80 \\
+Gabor & cuatro frecuencias 0,1--0,8; seis orientaciones & media y desv. de respuesta real & 48 \\
+GLCM & 256 niveles; distancias 1--3; cuatro ángulos; seis propiedades & promedios sobre ángulos & 18 \\
+HOG & nueve orientaciones; celda $16^2$; bloque $2^2$; norma L2-Hys & vector HOG & 1.764 \\
+N-gramas & ventana vertical $2\times1$; valores RGB divididos por 12; códigos llevados por hash a 8.192 bins; SVD ajustada con entrenamiento & vector normalizado & 256 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[pos=htbp]
+\centering
+\caption{Dieciséis representaciones aprendidas congeladas incluidas en la biblioteca. ``Preclas.'' designa la salida inmediatamente anterior al clasificador del backbone.}
+\label{tab:extractores-aprendidos}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llp{6.3cm}p{1.7cm}r@{}}
+\toprule
+Familia & Descriptor & Checkpoint & Salida & Dim. \\
+\midrule
+CNN & VGG16 & \texttt{vgg16.tv\_in1k} & preclas. & 4.096 \\
+ & ResNet-50 & \texttt{resnet50.a1\_in1k} & preclas. & 2.048 \\
+ & ResNet-101 & \texttt{resnet101.a1\_in1k} & preclas. & 2.048 \\
+ & DenseNet-121 & \texttt{densenet121.tv\_in1k} & preclas. & 1.024 \\
+ & EfficientNet-B0 & \texttt{efficientnet\_b0.ra\_in1k} & preclas. & 1.280 \\
+ & ConvNeXt V2-T & \texttt{convnextv2\_tiny.fcmae\_ft\_in22k\_in1k} & preclas. & 768 \\
+\midrule
+Transformer & ViT-B/16 & \texttt{google/vit-base-patch16-224} & pooler/CLS & 768 \\
+ & DeiT-S & \texttt{facebook/deit-small-patch16-224} & pooler/CLS & 384 \\
+ & Swin-T & \texttt{microsoft/swin-tiny-patch4-window7-224} & pooler & 768 \\
+ & EVA-02 base & \texttt{eva02\_base\_patch14\_224} & preclas. & 768 \\
+\midrule
+Autosup./multimodal & DINOv2-S & \texttt{vit\_small\_patch14\_dinov2.lvd142m} & preclas. & 384 \\
+ & DINOv2-B & \texttt{vit\_base\_patch14\_dinov2.lvd142m} & preclas. & 768 \\
+ & DINOv2-L & \texttt{vit\_large\_patch14\_dinov2.lvd142m} & preclas. & 1.024 \\
+ & MAE-B & \texttt{facebook/vit-mae-base} & pooler/CLS & 768 \\
+ & SigLIP-B & \texttt{google/siglip-base-patch16-224} & pooler/CLS & 768 \\
+ & BEiTv2-B & \makecell[l]{\texttt{beitv2\_base\_patch16\_224.}\\\texttt{in1k\_ft\_in22k\_in1k}} & preclas. & 768 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Métricas complementarias de la cascada Top-4}
+
+La Tabla~\ref{tab:e1-macro} resume las métricas macro de las mismas predicciones de E1. Dado que cada clase pesa igual, estas medidas complementan la accuracy cuando las clases tienen tamaños diferentes.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Precisión macro, recall macro y macro-F1 (\%) de Top-4 directo y la cascada Top-4 en E1 (SVM). Se calcula cada métrica por condición y se promedian las condiciones dentro de cada dataset. Media da el mismo peso a cada dataset.}
+\label{tab:e1-macro}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Top-4 directo} & \multicolumn{3}{c}{Cascada Top-4} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Dataset & Precisión & Recall & F1 & Precisión & Recall & F1 \\
+\midrule
+DTD & 87,12 & 87,03 & 86,89 & 87,21 & 87,11 & 86,95 \\
+FMD & 98,29 & 98,20 & 98,19 & 98,39 & 98,30 & 98,29 \\
+CUReT & 99,86 & 99,86 & 99,86 & 99,79 & 99,79 & 99,79 \\
+Outex & 93,31 & 92,94 & 92,88 & 93,04 & 92,65 & 92,58 \\
+Soil & 91,47 & 87,75 & 88,76 & 91,59 & 88,04 & 88,99 \\
+KTH-TIPS2-b & 96,17 & 95,75 & 95,44 & 96,21 & 95,83 & 95,51 \\
+\midrule
+Media & 94,37 & 93,59 & 93,67 & 94,37 & 93,62 & 93,68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Dispersión entre condiciones y kappa de Cohen}\label{app:por-clase}
+
+La Tabla~\ref{tab:e1-dispersion} agrega a las medias de E1 la desviación estándar entre condiciones y el kappa de Cohen medio. La desviación resume cuánto varían los resultados entre particiones. Una misma imagen puede intervenir en más de una partición. El kappa descuenta el acuerdo esperado por azar dadas las frecuencias de clase y ordena las dos rutas igual que la accuracy en los seis datasets.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Accuracy de E1 con SVM como media $\pm$ desviación estándar entre condiciones (\%), y kappa de Cohen medio. Outex tiene una sola condición. La última fila da el mismo peso a cada dataset.}
+\label{tab:e1-dispersion}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{Kappa} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Dataset & Cond. & Top-4 directo & Cascada Top-4 & Directo & Cascada \\
+\midrule
+DTD & 10 & $87{,}03\pm0{,}81$ & $87{,}11\pm0{,}75$ & 0,8674 & 0,8683 \\
+FMD & 5 & $98{,}20\pm1{,}68$ & $98{,}30\pm1{,}60$ & 0,9800 & 0,9811 \\
+CUReT & 2 & $99{,}86\pm0{,}05$ & $99{,}79\pm0{,}15$ & 0,9986 & 0,9978 \\
+Outex & 1 & 92,94 & 92,65 & 0,9284 & 0,9254 \\
+Soil & 5 & $92{,}89\pm1{,}77$ & $93{,}07\pm1{,}95$ & 0,9131 & 0,9153 \\
+KTH-TIPS2-b & 4 & $95{,}75\pm3{,}36$ & $95{,}83\pm3{,}45$ & 0,9532 & 0,9542 \\
+\midrule
+Media & 27 & 94,44 & 94,46 & 0,9401 & 0,9404 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Sensibilidad al clasificador ResMLP}
 
-E4 conserva los cuatro bloques elegidos para SVM y ajusta las cabezas con ResMLP en las mismas 27 particiones. La regla de selección de ruta se aplica con los datos de entrenamiento. En Outex se observa la mayor pérdida, de 0,44 puntos porcentuales. En FMD, CUReT y Soil, ambas rutas obtienen la misma accuracy media. La proporción escalada va de 16,3\,\% en Outex a 33,3\,\% en CUReT. Esta evaluación usa descriptores almacenados.
+E4 conserva los cuatro bloques elegidos para SVM y ajusta las cabezas con ResMLP en las mismas 27 particiones. La regla de selección de ruta se aplica con los datos de entrenamiento. En Outex se observa la mayor pérdida, de 0,44 puntos porcentuales. En FMD, CUReT y Soil, ambas rutas obtienen la misma accuracy media. La proporción escalada va de 16,3\,\% en Outex a 33,3\,\% en CUReT. Esta evaluación usa descriptores almacenados. Con la fracción de test de cada condición, el perfil por componente proyecta 127,4 ms para la cascada y 468,3 ms para el uso directo.
 
 \begin{table}[pos=htbp]
 \centering
@@ -768,65 +848,26 @@ Media & 27 & 94,28 & 94,24 & $-0{,}03$ & 93,37 & 93,31 & 22,5 \\
 
 \section{Comparación de compuertas con presupuesto igualado}
 
-Para $q=0{,}25$, los umbrales obtenidos fuera de fold en entrenamiento producen distintas tasas de escalamiento sobre test. E2 incluye un diagnóstico retrospectivo que iguala, en cada condición, la cantidad escalada por el margen. Para el puntaje máximo y la entropía se ordena el lote de test por incertidumbre y se escoge esa cantidad de casos. Esa variante usa el conteo de test como referencia y caracteriza la selección de imágenes con el mismo presupuesto.
+El diagnóstico de E2 iguala, en cada condición, la cantidad de imágenes que escaló el margen. Para el puntaje máximo y la entropía ordena el lote de test por incertidumbre y toma esa misma cantidad. Así, las tres compuertas se comparan con el mismo presupuesto.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Compuertas de E2 con $q=0{,}25$, en las 27 condiciones con SVM. Se conserva la misma etapa inicial en cada condición. Las métricas se expresan en porcentaje y dan el mismo peso a los seis datasets. Las tasas iguales del diagnóstico se verifican por condición.}
+\caption{Compuertas de E2 con la misma cantidad de imágenes escaladas que el margen, en las 27 condiciones con SVM y $q=0{,}25$. Se conserva la misma etapa inicial en cada condición. Las métricas se expresan en porcentaje y dan el mismo peso a los seis datasets. La tasa de escalamiento se verifica por condición.}
 \label{tab:e2-compuertas}
 \small
-\begin{tabular}{@{}llrrr@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Modo & Compuerta & Escaladas & Accuracy & Macro-F1 \\
+Compuerta & Escaladas & Accuracy & Macro-F1 \\
 \midrule
-Umbral de entrenamiento & Margen & 21,06 & 94,46 & 93,68 \\
- & Puntaje máximo & 20,56 & 94,25 & 93,53 \\
- & Entropía softmax & 16,24 & 93,56 & 92,83 \\
-\addlinespace
-Igual cantidad escalada & Margen & 21,06 & 94,46 & 93,68 \\
- & Puntaje máximo & 21,06 & 94,25 & 93,53 \\
- & Entropía softmax & 21,06 & 93,98 & 93,28 \\
+Margen & 21,06 & 94,46 & 93,68 \\
+Puntaje máximo & 21,06 & 94,25 & 93,53 \\
+Entropía softmax & 21,06 & 93,98 & 93,28 \\
 \bottomrule
 \end{tabular}
 \end{table}
 \FloatBarrier
 
 \section{Sensibilidad y auditoría de las rutas}
-
-\subsection{Barrido por dataset}
-
-La Figura~\ref{fig:curves-by-dataset} muestra cuánto cambia la accuracy respecto de Top-4. En FMD, cuatro bloques alcanzan el máximo del barrido con ambas cabezas. En CUReT, la mejora máxima respecto de Top-4 es menor a 0,10 puntos porcentuales. En Outex, ambas cabezas alcanzan su máximo con 18 bloques y ganan 3,24 puntos con SVM y 2,21 con ResMLP. Esos valores describen la única partición oficial evaluada en Outex.
-
-\begin{figure}[pos=htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/curves_by_dataset.pdf}
-\caption{Accuracy en test respecto de Top-4 directo por dataset y cabeza, en puntos porcentuales. Cero corresponde a $k=4$ con la misma cabeza y el mismo dataset. Cada punto promedia las condiciones externas del dataset. Los seis paneles comparten la escala vertical.}
-\label{fig:curves-by-dataset}
-\end{figure}
-\FloatBarrier
-
-\subsection{Selección del número de bloques}
-
-La regla del máximo elige el menor $k$ que alcanza el macro-F1 interno más alto. La regla de ganancia se detiene cuando el siguiente bloque aporta menos que la tolerancia indicada. Si nunca se cumple esa condición, conserva los 21 bloques. La Tabla~\ref{tab:k-rules} muestra la accuracy externa para el tamaño que se seleccionó dentro de cada condición. La elección de cuatro bloques fue exploratoria.
-
-\begin{table}[pos=htbp]
-\centering
-\caption{Reglas de elección de $k$ a partir de la curva interna de macro-F1. Se informa el $k$ medio y la accuracy externa (\%). Los seis datasets tienen el mismo peso.}
-\label{tab:k-rules}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Regla & SVM $k$ & Accuracy SVM & ResMLP $k$ & Accuracy ResMLP \\
-\midrule
-Máximo macro-F1 interno & 6,32 & 94,14 & 7,26 & 94,30 \\
-Primera ganancia menor a 0,001 & 3,23 & 94,11 & 2,15 & 93,93 \\
-Primera ganancia menor a 0,005 & 1,92 & 93,82 & 1,71 & 93,78 \\
-Primera ganancia menor a 0,010 & 1,68 & 93,52 & 1,30 & 93,22 \\
-Fijo $k=3$ & 3,00 & 94,25 & 3,00 & 94,28 \\
-Fijo $k=4$ & 4,00 & 94,42 & 4,00 & 94,20 \\
-Fijo $k=6$ & 6,00 & 94,36 & 6,00 & 93,98 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Variación entre condiciones}
 
@@ -874,7 +915,11 @@ KTH-TIPS2-b & 4 & 4 & 0 & 0 & 4 & 0 \\
 
 \FloatBarrier
 
-\section{Controles de ensamble de uso directo}
+\section{Controles de ensamble de uso directo}\label{app:ensambles}
+
+El panel incluye dos ensambles de uso directo. Ambos aplican 15 cabezas sobre subconjuntos de cuatro bloques sorteados sin reposición según el ranking individual, solo con datos de entrenamiento. Un candidato que ocupa el puesto $r$ entre $n$ candidatos se sortea con probabilidad proporcional a $(n-r+1)^{\beta}$, con $\beta=8$. La tómbola ordena los bloques por macro-F1 interno. El ensamble por diversidad sortea un bloque por vez y ordena a los candidatos restantes por su macro-F1 interno, reescalado a $[0,1]$, menos $\lambda=0{,}25$ veces su CKA lineal media con los bloques ya sorteados \citep{kornblith2019similarity}. Cada llamada extrae cada descriptor a lo sumo una vez. Las puntuaciones de cada cabeza se dividen por su desviación estándar en entrenamiento antes de promediar y elegir la clase con mayor puntuación. Esa escala se fija antes de inferir una imagen por vez.
+
+Al ejecutar un ensamble en cada imagen se paga su costo incluso cuando la primera etapa habría aceptado la predicción. Estos controles cuantifican la exactitud y la latencia de esa decisión con las mismas imágenes y el mismo equipo del panel principal.
 
 \begin{table}[pos=htbp]
 \centering
@@ -901,6 +946,58 @@ KTH-TIPS2-b & SVM & 95,75 & 367,46 & 95,73 & 345,56 \\
  & ResMLP & 95,83 & 366,38 & 95,71 & 354,33 \\
 \bottomrule
 \end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Reservas de lectura}\label{app:reservas}
+
+Al excluir por turno un conjunto del promedio de E1, la diferencia media va de $-0{,}019$ puntos porcentuales sin Soil a $+0{,}075$ sin Outex. En DTD la accuracy media sube, aunque los cambios por condición van de $-0{,}319$ a $+0{,}479$ puntos; la Tabla~\ref{tab:e1-ranges} da los rangos y signos por dataset. En la comparación estática, al excluir KTH-TIPS2-b, el Friedman exacto da $p=0{,}1242$ con SVM y $p=0{,}5216$ con ResMLP. Estas comprobaciones describen la influencia de los datasets incluidos. Las estimaciones principales conservan los seis.
+
+La campaña RGB independiente de la Tabla~\ref{tab:rgb-independiente} cubre las 27 condiciones. Sus dos cabezas Soil reconstruidas y las discrepancias de scores requieren interpretar sus resultados por separado de E1 y de las 24 condiciones históricas.
+
+La Tabla~\ref{tab:latencia-fija} reúne el reloj de pared de las rutas de E1 en las 24 condiciones autorizadas. El costo de 117,1 ms de la cascada Top-4 con SVM es la suma de perfiles de extracción y omite apertura, armado y clasificación. Con ResMLP, el mismo perfil aplicado a la fracción de test de E4 proyecta 127,4 ms. Parte del perfil de KTH-TIPS2-b combina sesiones. El piloto físico anterior de KTH-TIPS2-b usaba ResNet-50 en la etapa inicial y uno o dos bloques en el rescate. La cascada fue más lenta que el uso directo en dos de cuatro subconjuntos de 30 imágenes. El panel principal cronometra un rescate por ensamble, en su propia tabla. La auditoría de preparación había vinculado modelos e imágenes en 24 de 27 condiciones. Quedan fuera tres condiciones con ViT-B/16 en CUReT y Soil por fidelidad a las características archivadas. Las 24 condiciones autorizadas recorrieron cada imagen de test. En cuatro imágenes la ruta en vivo no coincidió con la máscara archivada; el tiempo de esas llamadas se conservó. El ahorro observado para el ensamble y el estimado para la cascada Top-4 responden a preguntas distintas. El procesamiento por lotes podría cambiar el costo de las imágenes escaladas.
+
+En KTH-TIPS2-b, varias fotografías proceden de una misma muestra de material. Mantenerlas juntas en los folds internos evalúa la selección ante una muestra física distinta, tal como exige la prueba externa. La Tabla~\ref{tab:topk22variable} recoge el efecto de esta decisión con SVM. El control agrupado por muestra física cubre las cuatro particiones SVM. En tres, el cuarteto archivado coincide en orden con las predicciones de E1. En la cuarta, el archivo de selección termina en $k=1$ y solo conserva BEiTv2, de modo que ese cuarteto agrupado queda sin verificar. En Outex, el DeiT-S del panel online es la matriz enmendada y no coincide con el arreglo histórico. Top-4 no incluye ese bloque, así que la reserva recae en Completa-22. El arreglo normalizado de ViT-B/16 coincide entre el archivo histórico y el recibo del panel. Las tres condiciones online de CUReT y Soil que usan ese bloque siguen en revisión. Con las características almacenadas, el panel reproduce la accuracy estática de Completa-22 con SVM en Outex (96,62\,\%); al reextraer en línea baja a 95,74\,\%.
+
+La variación entre entrenamientos también afecta a ResMLP. Con el mismo bloque y la misma partición, cabezas entrenadas por separado difirieron hasta 0,53 puntos en DTD y FMD y 1,8 puntos en una condición de Soil. La tabla estática y el panel online entrenan sus cabezas ResMLP por separado. Las diferencias de pocas décimas entre modelos ResMLP entrenados por separado se leen con esa variación.
+
+En Soil, los resultados de Top-4 con SVM cambian al reextraer en línea en las ocho condiciones que incluyen ViT-B/16 y coinciden en las otras siete. Esas ocho condiciones impiden leer las dos evaluaciones de Soil como una sola medición. En DTD con SVM se conserva una pausa nocturna en la medición, que afecta la media. Queda por auditar el solapamiento de los corpus de preentrenamiento con los benchmarks.
+
+\section{Cifras publicadas con otro protocolo}\label{app:publicados-otro}
+
+La Tabla~\ref{tab:publicados-otro} es la cita de otros trabajos. Conserva los porcentajes que cada artículo comunicó y repite el Top-4 SVM propio solo como punto de lectura. Cada cifra ajena depende de la receta, la versión de los datos y el reparto de sus autores. No se resta contra la Tabla~\ref{tab:publicados}: esa tabla informa nuestras políticas en nuestras particiones, y los protocolos no coinciden. En FMD, por ejemplo, lo publicado por Neshov es $96{,}7\pm1{,}9$, no una adaptación local de 94,20\,\%.
+
+En FMD, Neshov usó diez repeticiones de validación cruzada de diez folds, AsTexNet promedió diez repartos 50/50 y DeepLumina usó un reparto 80/20. En KTH-TIPS2-b, AsTexNet entrenó con tres muestras físicas por clase y evaluó la cuarta. HyTexNet reservó para entrenamiento un tercio de las imágenes seleccionado por condiciones de adquisición. En DTD, Neshov utilizó las diez particiones oficiales, HyTexNet repartos aleatorios y DeepLumina un reparto 80/20. Para CUReT, RGB Pixel N-grams empleó imágenes en color y validación cruzada de diez folds. El panel propio usa imágenes grises y separa condiciones de captura. En Outex se comparte la partición oficial. Ese artículo informa 96,3\,\% tras elegir el mejor de tres clasificadores. Con su SVM lineal ($C=1$) y el histograma de frecuencias de la implementación 1, sin normalizar, la misma partición acierta 655 de 680 imágenes (96,32\,\%). El bloque de la biblioteca sigue siendo el vector de 256 dimensiones, con hash, SVD ajustada en el entrenamiento y norma por bloque. Esa reproducción no reemplaza las celdas de las tablas.
+
+Al concatenar ese histograma crudo con los demás bloques guardados de la biblioteca, las 680 predicciones coinciden con las del histograma solo. Si el histograma entra normalizado por bloque, la concatenación acierta 656 imágenes.
+
+En DTD, quitar la norma por bloque al Top-4 SVM baja la media de los diez repartos de 87,03\,\% a 84,85\,\%. En los repartos 7 y 9 el ajuste sin norma no convergió a 10.000 iteraciones.
+
+En Soil, Neshov utilizó un reparto 70/15/15 con aumento del entrenamiento y aquí se evaluaron imágenes originales deduplicadas.
+
+\begin{table}[pos=htbp]\centering\small
+\caption{Exactitud comunicada por los autores para los mismos conjuntos. La columna propia repite el Top-4 SVM del panel online (Tabla~\ref{tab:publicados}), no el archivo estático de la Tabla~\ref{tab:top4}. En Soil esa columna es 91,58 y el archivo estático es 92,72. Un guion indica que el artículo no consigna una cifra para ese conjunto. Cada publicación conserva su protocolo y su precisión decimal.}
+\label{tab:publicados-otro}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{1}{c}{Propio} & \multicolumn{5}{c}{Exactitud comunicada por los autores}\\
+\cmidrule(lr){2-2}\cmidrule(l){3-7}
+Dataset & Top-4 SVM & Neshov & HyTexNet & DeepLumina & AsTexNet & RGB N-gramas\\
+\midrule
+DTD & 87,03 & $82{,}0\pm0{,}9$ & 73,2 & 73,63 & -- & -- \\
+FMD & 98,23 & $96{,}7\pm1{,}9$ & -- & 90,15 & 78,71 & -- \\
+CUReT & 99,86 & -- & -- & -- & -- & 96,2 \\
+Outex & 92,94 & -- & -- & -- & -- & 96,3 \\
+Soil & 91,58 & 94,5 & -- & -- & -- & -- \\
+KTH-TIPS2-b & 95,75 & $96{,}8\pm2{,}5$ & 99,79 & -- & 90,60 & -- \\
+\bottomrule
+\end{tabular*}
+
+\smallskip
+\begin{minipage}{.99\linewidth}\footnotesize
+Neshov informa media y desviación estándar donde figura $\pm$ \citep[Tabla~4]{neshov2025aggregation}. Las demás fuentes son HyTexNet \citep[Tabla~1 y Sección~4.5]{gupta2026hytexnet}, DeepLumina \citep[Tablas~4--5]{simon2022deeplumina}, AsTexNet \citep[Tabla~4]{gupta2026astexnet} y RGB Pixel N-grams \citep[Tabla~5]{paiva2023rgb}.
+\end{minipage}
 \end{table}
 \FloatBarrier
 

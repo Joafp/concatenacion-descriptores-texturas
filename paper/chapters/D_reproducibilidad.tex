@@ -18,6 +18,8 @@ EVA-02 requería resize bicúbico del lado corto a 248 y recorte central 224; Si
 
 La revisión ARS del 15-11 añade análisis de resultados guardados mediante \path{scripts/analyze_ars_existing_results_20261115.py}. Sus fuentes, diferencias por condición, cuantiles y sensibilidades están vinculados por hashes en \path{results/analysis/ars_revision_existing_analyses_20261115_v1/}. No se realizaron nuevos fits, extracciones, predicciones de modelos ni cronometrajes. La matriz de alcance Outex se apoya en los recibos y en \path{docs/fsc_tex/AVANCE_OUTEX_HUELLAS_2026-11-09.md}; los detalles no verificados siguen abiertos.
 
+E5 se congeló antes de ajustar en \path{results/analysis/e5_execution_frozen_20261116_v1/manifest.json}; el ejecutor y la auditoría están en \path{scripts/run_e5_frozen_20261116.py} y \path{scripts/audit_e5_results_20261116.py}. La auditoría \path{results/analysis/e5_top4_plus_ngram_audit_20261116_v1/summary.json} recompone métricas desde predicciones y solo agrega datasets completos. Los modelos y la SVD se conservan localmente con sus hashes, sujetos a las exclusiones de archivos binarios del repositorio. La comparación por fila con E1 cubre 27 condiciones; las otras veinte conservan comprobación de accuracy frente al barrido y particiones reconstruidas con la limitación indicada.
+
 \section{Reconstrucción sin ejecutar modelos}\label{sec:trazabilidad}
 El siguiente comando utiliza salidas nuevas y rechaza sobreescribir el directorio de auditoría:
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize,breaklines=true]
@@ -31,6 +33,10 @@ La reconstrucción recalcula agregados y métricas guardadas; no reextrae imáge
 
 Las pruebas de software verifican cobertura, integridad de fuentes y correspondencia entre predicciones derivadas y el mismo rescate. Las verificaciones de cortes anteriores, incluidas las auditorías del rescate de ensamble, se conservan con sus fechas. No se suman conteos de tests históricos para afirmar que toda la versión actual fue validada en una ejecución única.
 
+El control ResMLP E4 y sus 27 condiciones se documentan en \path{results/analysis/e4_resmlp_complete_audit_20261116_v1/summary.json}; el manifiesto congelado y las predicciones conservan la selección de bloques de E1. Las fuentes de la adaptación HyTex ajustada están identificadas en \path{results/analysis/hytex_paper_metrics_20261116_v3/provenance.json}. La auditoría de sus perturbaciones en FMD se conserva en \path{results/analysis/hytex_fmd_robustness_20261116_audit_v1/summary.json}, con hashes y definición de tratamientos locales. La tabla E4 se verifica contra su resumen con \path{scripts/check_e4_thesis_table_20261117.py}; la figura E5 y sus fuentes se reconstruyen mediante \path{scripts/build_e5_ablation_figure_20261117.py}.
+
+La auditoría \path{results/analysis/external_top4_identity_audit_20261117_v1/} compara índices y etiquetas registrados para cada condición y receta externa mediante \path{scripts/audit_external_top4_image_identity_20261117.py}. Conserva los 15 pares sin resultado externo, así como el registro de una observación local suplementaria fuera del panel congelado. Una segunda auditoría en \path{results/analysis/external_top4_manifest_hash_audit_20261117_v1/} coteja los hashes registrados por Top-4 contra los manifiestos externos y, para HyTex ajustada, contra los hashes guardados por cada llamada. Las demás adaptaciones no registran hashes por llamada; ninguna de estas comprobaciones acredita igualdad de preprocesamiento.
+
 \section{Datos, pesos y portabilidad}
 La disponibilidad y redistribución de imágenes, embeddings y pesos dependen de sus proveedores. El archivo público no incluye necesariamente los datasets, las características cacheadas o los modelos entrenados. Reproducir desde RGB exige checkpoints, capa y preprocesamiento de cada bloque, y ajustar las transformaciones aprendidas exclusivamente en el entrenamiento correspondiente.
 
@@ -39,6 +45,12 @@ Los nombres de diez artefactos CUReT se normalizaron sustituyendo dos puntos por
 Para Soil se conserva el archivo de la versión auditada y los manifiestos con los hashes de las 1.140 imágenes. Las agrupaciones por nombre son conservadoras y no acreditan conocer toda dependencia física. Las reservas KTH, Outex, CUReT/Soil y DeepLumina forman parte de los materiales y no desaparecen al empaquetar el PDF.
 
 \section{Compilación y alcance de la entrega}
-La fuente principal es \path{paper/tesis.tex}, con siete capítulos y anexos. Las tablas históricas y las nuevas están incluidas por rutas explícitas. La bibliografía activa se encuentra en \path{paper/articulo/borrador_profesor/references.bib}. La compilación local utiliza Tectonic o un flujo LaTeX/BibTeX compatible; el registro de construcción identifica el resultado entregado.
+La fuente principal es \path{revision_20261216/tesis/tesis.tex}, con siete capítulos y anexos. Las tablas históricas y las nuevas están incluidas por rutas explícitas. La bibliografía activa se encuentra en \path{revision_20261216/tesis/articulo/borrador_profesor/references.bib}. La compilación local utiliza Tectonic o un flujo LaTeX/BibTeX compatible; el registro de construcción identifica el resultado entregado.
 
 Una compilación correcta y una auditoría de predicciones no constituyen aprobación académica ni certifican identidad completa de todos los pipelines físicos. La entrega distingue el manuscrito escrito de las comprobaciones científicas que continúan abiertas.
+
+\section{Alcance de las comprobaciones de identidad}
+La prueba posterior de fidelidad por bloque verificó seis bloques genéricos sobre una imagen de entrenamiento por bloque, con umbral de coseno 0,999. Su resultado no certifica todas las imágenes ni las rutas completas. La auditoría de comparabilidad externa verifica índices y etiquetas en 220 de 235 pares esperados. Los 15 pares ausentes y las limitaciones de identidad se conservan en los archivos de cobertura. Las comprobaciones de componentes KTH de EVA-02 y SigLIP proceden de dos sesiones y no miden la latencia de una política completa.
+
+\section{Campaña independiente de diciembre}
+Los registros de llamadas se encuentran en el directorio \path{independiente_rgb_20261216_v1} de \path{results/analysis}. El protocolo y la documentación de la reanudación se encuentran en \path{revision_20261216/campana27}. Se corrigió el adaptador de ResNet-50 antes del primer par de CUReT f0. Se conservaron los 456 pares ya medidos de Soil. El informe independiente documenta las dos cabezas nuevas de Soil, los hashes y las diferencias entre puntuaciones.

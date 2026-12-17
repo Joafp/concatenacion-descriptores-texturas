@@ -8,7 +8,13 @@ En los experimentos de desarrollo anteriores de DTD se utilizó también una par
 \section{Procedencia de KTH}
 Las tablas estáticas conservan los resultados archivados de 22 bloques. El Top-$k$ SVM de origen registra macro-F1 medio aproximado de 0,9400; el control corregido con agrupación interna por muestra registra aproximadamente 0,9445. La cascada se construyó con el rescate anterior. Coincidir en una media no acredita que selecciones, transformaciones y predicciones sean idénticas.
 
-Los contrastes estáticos sobre seis conjuntos describen el archivo indicado; no certifican que todos sus controles correspondan a la variante KTH corregida. La inferencia conjunta de la cascada excluye KTH hasta reconciliar su ruta completa. Tampoco se sustituye solo una cifra en el análisis para resolver esta reserva.
+Los contrastes estáticos sobre seis conjuntos describen el archivo indicado; no certifican que todos sus controles correspondan a la variante KTH corregida. La inferencia conjunta de la cascada histórica excluye KTH hasta reconciliar su ruta completa. La ampliación E1 de Top-4 fijo, reportada por separado, incluye cuatro condiciones KTH con la receta y reservas documentadas. Tampoco se sustituye solo una cifra en el análisis para resolver esta reserva.
+
+\subsection{Alcance del control agrupado}
+La reconstrucción posterior del Top-$k$ variable con agrupación interna por muestra en KTH registra 94,76\% frente a 94,04\% de GFS para SVM en cuatro particiones. La auditoría conserva el orden y las huellas de los archivos. Para el contraste de cuatro bloques fijos, el prefijo agrupado se verificó en los pliegues 0, 1 y 2; el pliegue 3 figura incompleto en ese archivo. La reconstrucción posterior del ranking OOF sobre 22 candidatos resolvió los cuartetos de los cuatro pliegues y verificó los prefijos disponibles. Los resultados emparejados y sus fuentes se conservan en \path{results/analysis/kth22_oof_rank_reconstruction_20261203_v1/}. El archivo parcial de tres prefijos fijos y la reconstrucción posterior tienen alcances distintos. La ampliación E1 fija cuatro bloques para comparar uso directo y por margen y no reemplaza el control variable agrupado.
+
+\subsection{Identidad de índices y etiquetas}
+La auditoría de comparabilidad externa verificó coincidencia de índices y etiquetas enteras en 220 de 235 pares esperados; 15 carecían de archivo externo. Esta comprobación no acredita por sí sola igualdad de bytes de imagen, preprocesamiento o modelo. Los archivos de cobertura identifican los casos ausentes.
 
 \section{Fidelidad de los pilotos físicos}
 El piloto de una condición por conjunto se documenta con registros por imagen y repetición. La coincidencia de rutas o clases no basta para establecer identidad del vector extraído. CUReT y Soil mantienen cosenos mínimos aproximados de -0,0707 y 0,0085 respecto al caché. No se atribuye la diferencia a una capa, interpolación o normalización concreta sin diagnóstico controlado.
@@ -49,3 +55,10 @@ El sorteo de diversidad usa las semillas 4.200.009, 4.200.019 y 4.200.029, deriv
 
 
 \FloatBarrier
+
+\section{Procedencia de ViT-B/16 en CUReT y Soil}
+El registro de extracción \path{results/confirmatory/logs/reextract_CUReT/vit_b16.json} identifica el modelo \path{google/vit-base-patch16-224}. El cargador informó que faltaban los pesos y el sesgo de la capa de agrupación (\emph{pooler}) y que se inicializaron al cargar el modelo. La ficha registra la semilla 42 y la huella de la matriz resultante. No conserva los parámetros inicializados ni el estado del generador en el instante de la carga. Repetir el nombre del modelo y la semilla no acredita por sí solo la identidad del extractor.
+
+En Soil no se localizó un registro histórico equivalente. La asociación de ViT-B/16 con las ocho condiciones discordantes permite delimitar el problema, pero el registro de CUReT no establece cómo se generaron los vectores de Soil. Ambas colecciones se mantienen separadas en la auditoría.
+
+La campaña independiente posterior reconstruyó ViT para Soil y ajustó nuevas cabezas Top-4 en f1 y f4. En CUReT el diagnóstico de entrenamiento respaldó el extractor utilizado. La coincidencia con una receta reconstruida no establece la identidad del pooler histórico ni de todos los NPY originales. Los intentos parciales previos permanecen archivados por separado.

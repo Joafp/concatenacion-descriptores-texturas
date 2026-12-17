@@ -3,6 +3,21 @@
 Tesis de grado de Carlos Ayala y Joaquín Delgado, Facultad Politécnica de la
 Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
 
+## Revisión compartida del 16 de diciembre de 2026
+
+| Documento | Lectura | Fuente |
+|---|---|---|
+| Artículo de revista en español | [PDF](carlos/main_topk_margen.pdf) | [LaTeX](carlos/main.tex) |
+| Artículo de revista en inglés | [PDF](carlos/main_topk_margen_en.pdf) | [LaTeX](carlos/main_en.tex) |
+| Tesis | [PDF](paper/tesis.pdf) | [LaTeX](paper/tesis.tex) |
+| Artículo de conferencia LNCS, edición separada | [PDF](paper/conferencia/main.pdf) | [LaTeX](paper/conferencia/main.tex) |
+
+Para colaborar, crear una rama desde la última versión de `main`. Compilar desde el directorio de cada fuente con pdfLaTeX para la tesis y el artículo en español, y XeLaTeX para el artículo en inglés. Ejecutar BibTeX tras la primera pasada y repetir dos veces el motor elegido.
+
+La [campaña RGB independiente](docs/revision_20261216/campana27/contraste.csv) cubrió 27 condiciones y 31.984 pares. Con igual peso por conjunto, la media bajó de 244,95 a 65,43 ms (73,29 %). La exactitud pasó de 0,944449 a 0,944426. La [auditoría de reanudación](docs/revision_20261216/campana27/auditoria_reanudacion.json) separa Soil reconstruido y CUReT histórico.
+
+Quedan dos preguntas para revisión conjunta. ¿Se conserva el estado original del pooler de ViT-B/16 de Soil o la receta que produjo sus vectores? ¿Qué pasos de cálculo explican las diferencias de puntuación frente a E1? Mantener los resultados históricos separados de las mediciones independientes. Para revisar las citas, consultar la [auditoría bibliográfica](docs/revision_20261216/bibliografia/AUDITORIA.md).
+
 ## Pregunta de investigación
 
 ¿Qué compromiso de calidad y dimensión ofrece concatenar los primeros k

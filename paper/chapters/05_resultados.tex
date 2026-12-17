@@ -55,21 +55,38 @@ Las tablas previas distinguen 21 bloques sin N-gramas de la biblioteca de 22. El
 
 En ese control, la tabla informa accuracy para ambas bibliotecas y su diferencia pareada. Añadir N-gramas beneficia la concatenación completa de Outex; en DTD no produce una mejora de esa estrategia. La ampliación también puede cambiar qué subconjunto elige GFS o el Top-\(k\) de tamaño heredado. El aporte no es uniforme y el resultado de una ampliación no se extrapola a todas las bibliotecas.
 
-El ranking individual y la complementariedad responden preguntas distintas. La ausencia de N-gramas entre cuatro bloques mejor puntuados individualmente no demuestra que su combinación con ellos no sea útil. La tesis no presenta como ejecutado un control Top-4 más N-gramas que no tenga evidencia emparejada y cobertura identificada.
+El ranking individual y la complementariedad responden preguntas distintas. La ausencia de N-gramas entre cuatro bloques mejor puntuados individualmente no demuestra que su combinación con ellos no sea útil. Para medir esa pregunta de forma más directa, E5 conserva los cuatro bloques de cada condición y los compara con los mismos cuatro más N-gramas+SVD, con SVM y las mismas particiones de entrenamiento y test.
+
+\input{generated_e5_20261116_v1/e5_accuracy_precision.tex}
+
+La Tabla~\ref{tab:e5-ngram-paired} reúne 47 condiciones completas en seis datasets. La diferencia media equiponderada entre datasets es \(+0,466\) puntos porcentuales de accuracy, pero contiene pérdidas en DTD, FMD y Soil y ganancias en CUReT, KTH y Outex. Outex aporta una sola condición y conserva su reserva de procedencia; el promedio no demuestra una mejora uniforme. Las predicciones directas coinciden exactamente con E1 en sus 27 condiciones; en las otras 20 se verificó la accuracy archivada, sin una referencia E1 de predicción por fila. Las semillas y particiones comparten imágenes y no son réplicas independientes.
+
+Se reutilizaron características y conteos cacheados, con SVD ajustada solo en entrenamiento y dos cabezas SVM por condición. El test ya se había observado en el proyecto: E5 es exploratorio. Veinte particiones FMD/Soil se reconstruyeron con el separador actual; las diez reconstrucciones de referencia de la semilla 42 coinciden con E1, sin que esto demuestre la identidad histórica de las otras veinte. Los hashes congelados verifican inmutabilidad de los archivos, no la corrección de cada conteo a partir del RGB. No se midió latencia online de esta variante.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/e5_ablation_ngram_20261117.pdf}
+\caption{Cambio de accuracy al añadir N-gramas a los cuatro bloques de E5. Cada $n$ indica condiciones, no imágenes independientes; Outex tiene una condición. La comparación es exploratoria y no mide latencia online.}
+\label{fig:e5-ngram-delta}
+\end{figure}
 
 \section{Comparación externa de Top-4 en llamadas online}\label{sec:resultados-panel-online-sota}
-Las Tablas~\ref{tab:tm-externos-accuracy} y~\ref{tab:tm-externos-ms} extraen Top-4/SVM del panel físico auditado y lo comparan con las adaptaciones externas sobre las mismas imágenes de cada condición. Las métricas de cada método se reconstruyeron con predicción y tiempo de las mismas llamadas. No se reutiliza aquí la accuracy del barrido histórico con un tiempo medido después.
+Las Tablas~\ref{tab:tm-externos-accuracy} y~\ref{tab:tm-externos-ms} presentan Top-4/SVM del panel físico auditado y las adaptaciones externas previstas para las condiciones del panel común. Una auditoría posterior cotejó los índices y etiquetas registrados en las llamadas online de Top-4 y las cinco recetas externas: coincidieron en 220 de 235 pares de condición y receta previstos; 15 no contaban con salida externa completa. En esos 220 pares también coincidieron los hashes registrados por Top-4 con los esperados por los manifiestos externos. Solo la HyTex ajustada registra además hashes por llamada en ambos lados: las otras adaptaciones no permiten acreditar independientemente los bytes leídos en cada llamada. Tampoco se afirma igualdad de preprocesamientos. Para cada método, las métricas se reconstruyeron con la predicción y el tiempo de sus propias llamadas. No se reutiliza aquí la accuracy del barrido histórico con un tiempo medido después.
 
 \input{generated_accuracy_primary_20261115_v3/externos_accuracy.tex}
 \input{generated_ars_revision_20261115/externos_ms.tex}
 
 En FMD, Top-4 alcanza accuracy aproximada de 0,98233 frente a 0,94200 de la adaptación Neshov con MLP. Requiere más tiempo en las mediciones observadas. En Soil, Top-4 registra accuracy de 0,91581 frente a 0,90819 de Neshov, mientras su macro-F1 complementario es menor (0,85940 frente a 0,86310). El cambio de orden entre métricas muestra por qué deben conservarse las medidas por clase. La media temporal de Top-4 es mayor. Las mediciones de fechas distintas describen el archivo disponible y no identifican por sí solas una ventaja temporal causal.
 
-Los valores Top-4 del panel online no se presentan como reproducción exacta de toda fila del barrido. Por ejemplo, Soil/SVM registra accuracy aproximada de 0,92721 en el archivo de tamaños y 0,91581 en este panel. La discrepancia entre archivos requiere trazabilidad de selección, representación y ajuste; no se atribuye a una causa no demostrada ni se escoge el mayor número para una tabla final. Las conclusiones del barrido y las comparaciones por llamadas se mantienen dentro de sus archivos.
+Los valores Top-4 del panel online no se presentan como reproducción exacta de toda fila del barrido. Por ejemplo, Soil/SVM registra accuracy aproximada de 0,92721 en el archivo de tamaños y 0,91581 en este panel. Al cruzar las 15 condiciones por semilla y pliegue, siete accuracies coinciden y ocho difieren. La brecha media es de 1,140 puntos porcentuales a favor del barrido. Los cuartetos coinciden en identidad y orden en 15 de 15 condiciones. Las ocho diferencias incluyen ViT-B/16; las siete restantes carecen de ese bloque y coinciden también en sus predicciones por imagen. Los índices y etiquetas del panel cacheado y online coinciden. Los diagnósticos de calentamiento registran diferencias de representación en ViT y una auditoría física anterior halló siete cosenos bajos de ese bloque. La asociación localiza una discrepancia observable, cuyo origen histórico exacto sigue sin establecerse. La discrepancia entre archivos requiere trazabilidad de selección, representación y ajuste; no se atribuye a una causa no demostrada ni se escoge el mayor número para una tabla final. Las conclusiones del barrido y las comparaciones por llamadas se mantienen dentro de sus archivos.
 
 \input{generated_accuracy_primary_20261115_v3/online_secundarias.tex}
 
-DeepLumina conserva una reserva científica: las 46 condiciones terminadas contienen avisos de no convergencia y la inspección de modelos encontró 1.653 de 2.441 clasificadores binarios en el límite de iteraciones. DTD contiene nueve de diez condiciones terminadas y no se informa una media completa. La existencia de predicciones no convierte esos ajustes en una réplica validada.
+La adaptación DeepLumina A conserva una reserva científica: se encontraron 1.653 de 2.441 clasificadores binarios en el límite de iteraciones; en DTD hay nueve de diez condiciones terminadas y no se informa media completa. La variante local B escalada y con mayor presupuesto completó 47 condiciones y 36.264 llamadas en los seis datasets. Sus accuracies medias fueron 0,7055 en DTD, 0,8563 en FMD, 0,9888 en CUReT, 0,9074 en Outex, 0,8620 en Soil y 0,8828 en KTH-TIPS2-b. Sus 2.525 clasificadores binarios no alcanzaron el límite ni registraron avisos; ello no demuestra identidad con el código original ni óptimo exacto. Las tablas previas mantienen A y no sustituyen sus resultados por B. Ambos cambios de B se aplicaron juntos y no se separa su contribución.
+
+\subsection{Adaptación HyTex con ajuste y robustez en FMD}
+En una evaluación posterior se ajustó una variante local de HyTex en FMD, CUReT, Soil y Outex, con 15, 2, 15 y 1 condiciones completas, respectivamente. Sus accuracies medias fueron 74,17 \%, 99,11 \%, 86,75 \% y 85,59 \%. Esta receta es distinta de la adaptación de backbone congelado y no se dispone de resultados de esta variante en DTD o KTH dentro del mismo panel. Outex conserva su reserva de procedencia y una única condición. Las diferencias de receta y partición impiden presentar estas cifras como reproducción fiel de los porcentajes publicados.
+
+Sobre los mismos 15 modelos y muestras de FMD, una prueba local de robustez auditó 6.000 llamadas perturbadas: la accuracy media pasó de 74,17 \% en imágenes limpias a 72,70 \% con brillo RGB multiplicado por 1,2 y 71,90 \% con ruido gaussiano de desviación estándar 0,1 de la escala de intensidad. Son reducciones de 1,47 y 2,27 puntos porcentuales, respectivamente. Las transformaciones son supuestos locales y no se ha establecido identidad con las utilizadas en el artículo original. Las imágenes se reutilizan entre particiones; las llamadas no son observaciones físicas independientes. Todavía no hay una evaluación equivalente de Top-4 con estas perturbaciones.
 
 La aproximación separada Neshov FMD de 100 condiciones y 10.000 llamadas registra accuracy 94,22 \%, frente a 96,7 \% publicado. La diferencia no se oculta ni se transforma en un cambio de receta para forzar coincidencia. Se trata de una aproximación con diferencias de partición y entorno. Los porcentajes de otros artículos se interpretan de igual modo según sus protocolos.
 
@@ -108,7 +125,36 @@ La cascada mejora accuracy media en DTD, FMD, Soil y KTH, y pierde en CUReT y Ou
 \input{generated_top4_fixed_closure_20261115/e1_bases.tex}
 \input{generated_top4_fixed_closure_20261115/e1_costos.tex}
 
-La media equiponderada de costos por componentes pasa de 468,31 a 117,07 ms, reducción proyectada del 75,00 \% calculada como cociente de esas medias de seis datasets. Son proyecciones bajo perfiles identificados, no tiempos de ejecución online de las políticas nuevas. Ninguna ventaja física nueva se deduce de ese porcentaje. El corte anterior de cinco datasets conserva su archivo; la incorporación de KTH cambia el conjunto agregado y no representa una mejora medida sobre la misma media anterior.
+La media equiponderada de costos por componentes pasa de 468,31 a 117,07 ms, reducción proyectada del 75,00 \% calculada como uno menos el cociente entre la media condicional y la directa de seis datasets. Son proyecciones bajo perfiles identificados, no tiempos de ejecución online de las políticas nuevas. Ninguna ventaja física nueva se deduce de ese porcentaje. El corte anterior de cinco datasets conserva su archivo; la incorporación de KTH cambia el conjunto agregado y no representa una mejora medida sobre la misma media anterior.
+
+\subsection{Latencia física de la campaña independiente}\label{sec:latencia-diciembre}
+Los intentos del 3 y 4 de diciembre cubrieron 24 condiciones autorizadas, con discrepancias de puntuaciones y cuatro cambios de ruta. Tres condiciones ViT quedaron excluidas. El 4 de diciembre cambió una clase predicha en DTD (pliegue 3, fila 4365), de 36 a 8. Se conservaron las predicciones archivadas de E1.
+
+La campaña independiente del 16 de diciembre de 2026 (hora de Paraguay) completó 27 condiciones y 31.984 pares de llamadas. No se combinaron sus tiempos con los intentos anteriores. Se reconstruyó ViT para Soil y se ajustaron dos cabezas Top-4 nuevas en los pliegues 1 y 4. En CUReT, el diagnóstico sobre entrenamiento respaldó el extractor empleado. Tras corregir el adaptador de ResNet-50 se reanudó la campaña sin repetir las llamadas Soil terminadas.
+
+La Tabla~\ref{tab:rgb-independiente} reúne las medias por condición dentro de cada conjunto. La media equiponderada entre conjuntos pasa de 244,95 a 65,43 ms, una reducción del 73,29\% entre medias. La exactitud pasa de 0,944449 a 0,944426 y macro-F1 de 0,936922 a 0,936956. Los tiempos y las predicciones proceden de las mismas llamadas. Los percentiles por conjunto son promedios de percentiles de condición.
+
+\input{chapters/tabla_rgb_independiente.tex}
+
+La diferencia de exactitud media fue $-0,002285$ puntos porcentuales. La media de latencia disminuyó en 27 de 27 condiciones. Sin embargo, la proporción de pares más lentos por margen fue 11,51\% al equiponderar condiciones dentro de cada conjunto y luego conjuntos. Se observaron ocho cambios de ruta y siete cambios de clase por brazo respecto de E1. La campaña conserva discrepancias de puntuaciones y cosenos frente a E1. Los resultados de Soil corresponden a las cabezas nuevas en los dos pliegues indicados y no certifican la procedencia de los vectores históricos. Las diferencias de calidad varían por conjunto y no demuestran equivalencia. El informe de campaña conserva las discrepancias por condición.
+
+\subsection{Control E4: clasificador ResMLP con los bloques de E1}
+El control E4 completó y auditó las mismas 27 condiciones con una cabeza ResMLP y los cuatro bloques seleccionados para E1/SVM. Por ello estudia el cambio de clasificador sobre una representación fijada, no una selección Top-4 propia de ResMLP. La selección de la ruta conserva macro-F1 fuera de pliegue y accuracy es la métrica principal de reporte. Las imágenes de prueba ya habían sido observadas y la evaluación es exploratoria.
+
+\begin{table}[!htbp]\centering\small
+\caption{Control E4: accuracy media por dataset con Top-4 directo y ruta seleccionada por margen. La diferencia se expresa en puntos porcentuales.}\label{tab:e4-resmlp}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Dataset & Condiciones & Directo (\%) & Margen (\%) & Diferencia (pp)\\\midrule
+DTD & 10 & 86,638 & 86,707 & $+0,069$ \\
+FMD & 5 & 97,300 & 97,300 & $0,000$ \\
+CUReT & 2 & 99,857 & 99,857 & $0,000$ \\
+Outex & 1 & 94,118 & 93,676 & $-0,441$ \\
+Soil & 5 & 91,842 & 91,842 & $0,000$ \\
+KTH-TIPS2b & 4 & 95,918 & 96,086 & $+0,168$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:e4-resmlp} muestra cambios pequeños y de distinto signo; no demuestra superioridad ni equivalencia. Outex conserva una sola condición, y KTH y DTD sus reservas de procedencia. E4 reutilizó características archivadas, sin medir latencia física; terminar el entrenamiento por paciencia o límite de épocas no demuestra convergencia.
 
 El perfil KTH inicial se congeló con pesos locales, dos hilos CPU, batch1, cinco calentamientos y 33 imágenes de entrenamiento, tres por clase. EVA-02 registró coseno mínimo 0,931978 y SigLIP 0,981889, inferiores al mínimo fijado de 0,999; los otros seis bloques lo superaron. Los estados fallidos originales se conservaron.
 

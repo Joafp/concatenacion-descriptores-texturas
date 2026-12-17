@@ -1,0 +1,17 @@
+\begin{table}[!htbp]\centering
+\fontsize{8}{10}\selectfont\setlength{\tabcolsep}{4pt}
+\caption{E5: Top-4 SVM frente a los mismos cuatro bloques más N-gramas+SVD.}
+\label{tab:e5-ngram-paired}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Dataset & Cond. & Acc. 4 & Acc. 4+Ng & $\Delta$ pp & Prec. 4 & Prec. 4+Ng\\\midrule
+DTD & 10 & 87,03 & 86,36 & -0,670 & 87,12 & 86,48\\
+FMD & 15 & 98,23 & 98,07 & -0,167 & 98,33 & 98,17\\
+CUReT & 2 & 99,86 & 99,88 & 0,018 & 99,86 & 99,88\\
+Outex-13 & 1 & 92,94 & 96,18 & 3,235 & 93,31 & 96,30\\
+Soil & 15 & 92,72 & 92,57 & -0,147 & 90,46 & 89,32\\
+KTH-TIPS2b & 4 & 95,75 & 96,28 & 0,526 & 96,17 & 96,99\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{0.98\textwidth}\footnotesize
+Accuracy y precisión macro en porcentaje; diferencias de accuracy en puntos porcentuales.
+Las 47 condiciones usan características cacheadas, SVD ajustada en entrenamiento y los mismos cuatro bloques y particiones por par. Veinte particiones de FMD/Soil se reconstruyeron con el separador actual; el test ya se había observado. Resultados exploratorios, no latencias online. KTH y Outex conservan sus reservas.
+\end{minipage}\end{table}
