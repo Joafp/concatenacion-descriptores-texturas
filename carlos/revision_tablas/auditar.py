@@ -83,3 +83,27 @@ if __name__=='__main__':
  v=[float(x['accuracy'])*100 for x in r]
  assert (fmt(st.mean(v)),fmt(st.stdev(v)))==('94,22','0,40')
  print('Adaptación FMD',st.mean(v),st.stdev(v))
+
+# Sensibilidad a la unidad de ponderación en la campaña desde RGB
+def comparar_pesos():
+ n=sum(int(r['n']) for r in S)
+ assert n==31984 and len(S)==27 and len(ds)==6
+ for r in S:
+  assert abs(float(r['delta_pp'])-100*(int(r['gains'])-int(r['losses']))/int(r['n']))<1e-8
+ for unidad in ('conjunto','observación'):
+  def media(k):
+   if unidad=='conjunto':return avg(S,None,k)
+   return sum(int(r['n'])*float(r[k]) for r in S)/n
+  a,b=media('direct'),media('margin')
+  delta=media('delta_pp')
+  print(unidad,fmt(a),fmt(b),fmt(100*(1-b/a)),fmt(delta,4))
+  if unidad=='observación':
+   assert abs(delta-100*15/n)<1e-8
+  seccion=s.split(r'\label{tab:rgb-independiente}')[1].split(r'\label{fig:latencia-rgb}')[0].replace('{,}',',').replace('$','')
+  if unidad=='observación':
+   assert f'ganó {fmt(delta,4)} puntos' in seccion
+   assert f'de {fmt(a)} a {fmt(b)} ms ({fmt(100*(1-b/a))}' in seccion
+  else:
+   assert f'media de los seis cambios fue de {fmt(delta,4)}' in seccion
+if __name__=='__main__':
+ comparar_pesos()

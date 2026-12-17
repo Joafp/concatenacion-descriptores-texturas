@@ -132,7 +132,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-¿Cuándo conviene calcular varios descriptores de textura para clasificar una imagen? Evaluamos una cascada que comienza con un descriptor y consulta un clasificador de cuatro bloques cuando la diferencia entre las dos puntuaciones iniciales más altas es pequeña. En seis conjuntos de datos, la cascada redujo el tiempo medio por imagen de 244,95 a 65,43 ms (73,29\,\%) frente al uso directo de los cuatro bloques. El tiempo medio disminuyó en las 27 condiciones. Al ponderar por igual los conjuntos, la exactitud varió en $-0{,}0023$ puntos porcentuales. Las rutas asignaron clases distintas en 367 de 31.984 observaciones. La proximidad de las medias no demuestra equivalencia. La medición reutilizó las particiones del experimento inicial y requirió reajustar dos clasificadores en Soil. En el experimento inicial, el margen activó la segunda etapa en el 21,1\,\% de los casos en promedio y superó al azar en 1,66 puntos porcentuales de exactitud a igual número de consultas. Elegimos cuatro bloques tras examinar resultados de prueba. En la comparación exploratoria con una máquina de vectores de soporte lineal, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos en los seis conjuntos al cambiar solo la validación interna de KTH-TIPS2-b.
+¿Cuánto tiempo se ahorra al calcular descriptores adicionales solo para las imágenes de menor margen inicial? Comparamos dos formas de clasificar texturas con una máquina de vectores de soporte lineal. La ruta directa combina cuatro descriptores en cada imagen. La cascada comienza con uno y calcula los otros tres cuando la diferencia entre las dos puntuaciones más altas de la primera etapa es pequeña. En seis conjuntos de datos, a igual número de consultas al cuarteto, la selección por margen superó a la selección aleatoria en 1,66 puntos porcentuales de exactitud. En una segunda evaluación medimos ambas rutas desde la lectura de la imagen hasta la predicción en una RTX 4060. El tiempo medio disminuyó en las 27 condiciones. Al dar el mismo peso a cada conjunto, pasó de 244,95 a 65,43 ms por imagen (73,29\,\% de ahorro). Ambas rutas alcanzaron un 94,44\,\% de exactitud al redondear a dos decimales, aunque asignaron clases distintas en 367 de 31.984 observaciones. Estos resultados son exploratorios. Elegimos el tamaño del cuarteto tras examinar resultados de prueba y reutilizamos las particiones para medir los tiempos, con dos reajustes en Soil.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -153,7 +153,7 @@ Abordamos primero la selección. Un descriptor que clasifica bien por sí solo p
 
 Estudiamos después cuándo conviene calcular la concatenación. Fijamos $k=4$ tras examinar una curva de exactitud en prueba, por lo que esta elección es exploratoria. Siguiendo el principio de asignar cómputo según la confianza de una primera decisión \citep{wang2018idk}, usamos la diferencia entre las dos puntuaciones más altas de una SVM inicial. Si el margen es pequeño, la cascada calcula los bloques que faltan y consulta el mismo clasificador Top-4 que se usa en la ruta directa.
 
-Una comparación entre la cascada y el uso directo permite medir el ahorro, pero deja abierta una pregunta. ¿Cuánto de la exactitud se debe a que el margen identifica las imágenes que se benefician de una segunda evaluación? Para responderla mantenemos fijos los clasificadores y sorteamos qué imágenes pasan a la segunda etapa, con tantas consultas como las que realiza la cascada. Este control permite separar el efecto de elegir las imágenes del efecto de consultar más veces el cuarteto. Por último, medimos el tiempo y la exactitud de ambas rutas sobre las mismas imágenes, desde la lectura del archivo hasta la predicción.
+Para saber si el margen identifica las imágenes que más se benefician de una segunda evaluación, comparamos dos reglas. Una envía al cuarteto las imágenes de margen pequeño. La otra elige al azar el mismo número de imágenes. Ambas usan los mismos clasificadores. Así podemos atribuir la diferencia de exactitud a la forma de distribuir las consultas. Para medir el ahorro de tiempo, en cambio, comparamos la cascada con la ruta que calcula los cuatro descriptores en cada imagen. Cronometramos ambas rutas desde la lectura del archivo hasta la predicción.
 
 \section{Trabajos relacionados}
 
@@ -520,13 +520,16 @@ Media & 31.984 & 94,44 & 94,44 & 93,69 & 93,70 & 244,95 & 65,43 & 73,29 \\
 El ahorro varió del 59,26\,\% en Soil al 75,54\,\% en Outex. Soil presentó la mayor distancia entre la exactitud de la cascada (92,98\,\%) y el macro-F1 (89,06\,\%), que pondera por igual las clases.
 
 \paragraph{¿Importa qué ruta se ejecuta primero?}
-Como control posterior, separamos los pares según el orden registrado y repetimos el promedio por condición y conjunto. Cuando se ejecutó primero la ruta directa (16.012 pares), el ahorro fue del 73,78\,\%. Cuando se ejecutó primero la cascada (15.972 pares), fue del 72,81\,\%. En ambos grupos la cascada redujo el tiempo medio en las 27 condiciones. Cada grupo contiene imágenes distintas, por lo que la diferencia entre los dos porcentajes no estima por sí sola el efecto del orden.
+Al promediar por condición y conjunto, el ahorro fue del 73,78\,\% cuando se ejecutó primero la ruta directa (16.012 pares) y del 72,81\,\% cuando empezó la cascada (15.972 pares). En ambos grupos disminuyó el tiempo medio en las 27 condiciones. Los grupos contienen imágenes distintas, lo que impide aislar el efecto del orden.
 
 \paragraph{¿Qué ocurre en las consultas lentas?}
 A los 100 ms, la cascada había completado el 82,07\,\% de las predicciones y la ruta directa el 12,65\,\% (Figura~\ref{fig:latencia-rgb}a). Elegimos ese punto de referencia después de medir. La media de los percentiles 95 por condición pasó de 283,96 a 255,18 ms y la de los percentiles 99, de 302,57 a 285,09 ms. En el pliegue 0 de CUReT, el percentil 99 subió de 295,73 a 312,17 ms. La cascada tardó más en el 11,87\,\% de los pares, o el 11,51\,\% al equiponderar los conjuntos.
 
 \paragraph{¿Cuántas decisiones cambian?}
-Las rutas asignaron clases distintas en 367 de 31.984 observaciones (1,15\,\%), todas con salida temprana. La cascada corrigió 167 errores del uso directo, perdió 152 aciertos y en 48 casos ambas rutas se equivocaron de distinta manera. DTD concentró 346 de los 367 cambios (Apéndice~\ref{app:margen-errores}) y aportó los 15 aciertos netos adicionales (157 correcciones y 142 pérdidas). El saldo conjunto de los otros cinco fue cero. DTD aporta 18.800 observaciones y Outex solo 680. Al ponderar por igual los seis conjuntos, la diferencia media cambia de signo.
+Las rutas discreparon en 367 de 31.984 observaciones (1,15\,\%), todas con salida temprana. La cascada corrigió 167 errores, perdió 152 aciertos y en 48 casos cambió una clase incorrecta por otra. DTD concentró 346 discrepancias (Apéndice~\ref{app:margen-errores}) y los 15 aciertos netos adicionales (157 correcciones y 142 pérdidas).
+
+\paragraph{¿Por qué cambia el signo de la diferencia?}
+Al ponderar por igual los 31.984 pares, la cascada ganó $0{,}0469$ puntos y redujo el tiempo medio de 273,54 a 74,30 ms (72,84\,\%). DTD aporta 18.800 pares y Outex solo 680. Al ponderar por igual los conjuntos, perder dos aciertos en Outex ($-0{,}29$ puntos) pesa más que ganar quince en DTD ($+0{,}08$ puntos). La media de los seis cambios fue de $-0{,}0023$ puntos.
 
 Al retirar un conjunto por vez, la reducción media de tiempo varió del 72,79 al 74,20\,\%. La diferencia de exactitud osciló entre $-0{,}0227$ y $+0{,}0561$ puntos porcentuales. Estos extremos describen la sensibilidad a la composición del panel y no constituyen un intervalo de confianza.
 
@@ -540,7 +543,7 @@ Al retirar un conjunto por vez, la reducción media de tiempo varió del 72,79 a
 
 \subsection{Reproducción de las puntuaciones por lotes}
 
-En una comprobación posterior reconstruimos el orden de las imágenes y los tamaños de lote de cada extractor. En Soil identificamos una inicialización de la proyección final de ViT-B/16 compatible con los 1.140 vectores originales (Apéndice~\ref{app:replica}). Con los vectores regenerados desde las imágenes RGB, los 127 clasificadores SVM archivados reprodujeron exactamente las 6.607.576 puntuaciones de E1 y todas las decisiones de clase y de ruta. Esta comprobación conserva los clasificadores originales y el procesamiento por lotes. La medición por imagen mantiene las dos sustituciones de Soil descritas en el diseño experimental.
+Reconstruimos el orden de las imágenes y los tamaños de lote de cada extractor. En Soil hallamos una inicialización de la proyección final de ViT-B/16 compatible con los 1.140 vectores originales (Apéndice~\ref{app:replica}). A partir de imágenes RGB procesadas por lotes, las 127 SVM originales reprodujeron exactamente las 6.607.576 puntuaciones de E1 y todas las decisiones de clase y de ruta. La medición por imagen conserva los dos reajustes de Soil.
 
 \FloatBarrier
 \subsection{Métricas por clase y análisis de errores}
@@ -670,9 +673,9 @@ Elegimos cuatro bloques tras examinar la curva de prueba y fijamos el orden con 
 
 \section{Conclusión}
 
-En las 27 condiciones evaluadas, consultar el cuarteto solo cuando el margen inicial era pequeño redujo el tiempo medio de clasificación. Al ponderar por igual los seis conjuntos, el ahorro fue del 73,29\,\% y la diferencia de exactitud fue de $-0{,}0023$ puntos porcentuales. El signo de la diferencia dependió de los conjuntos incluidos. El ahorro medio tampoco garantiza una respuesta más rápida en cada consulta. Para decidir si la cascada es adecuada para una aplicación concreta queda por fijar la pérdida admisible de exactitud y comprobarla en datos nuevos con el equipo de destino.
+La cascada redujo el tiempo medio de clasificación en las 27 condiciones evaluadas. Con igual peso por conjunto, el ahorro fue del 73,29\,\% y la diferencia de exactitud frente al uso directo fue de $-0{,}0023$ puntos porcentuales. La ventaja del margen frente al azar (1,66 puntos en E1) indica que la elección de las imágenes importa incluso cuando se mantiene fijo el número de consultas al cuarteto.
 
-A igual número de consultas, el margen aventajó al azar en los seis conjuntos de E1. La comparación entre selectores fue más sensible al protocolo. Al agrupar por muestra física en KTH-TIPS2-b, la ventaja media del ordenamiento en los seis conjuntos bajó a 0,06 puntos (Tabla~\ref{tab:sintesis}). La elección de $k=4$ incorporó resultados de prueba y requiere validación en un conjunto independiente.
+La evidencia sobre qué descriptores combinar es menos concluyente. Al agrupar por muestra física en la validación interna de KTH-TIPS2-b, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos (Tabla~\ref{tab:sintesis}). Además, elegimos $k=4$ tras examinar resultados de prueba. Para evaluar la cascada en una aplicación concreta proponemos fijar de antemano la pérdida de exactitud admisible y el plazo por imagen, y comprobar ambos en datos nuevos con el equipo de destino.
 
 \appendix
 \section{Biblioteca de descriptores}
