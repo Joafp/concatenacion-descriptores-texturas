@@ -54,3 +54,6 @@ La prueba posterior de fidelidad por bloque verificó seis bloques genéricos so
 
 \section{Campaña independiente de diciembre}
 Los registros de llamadas se encuentran en el directorio \path{independiente_rgb_20261216_v1} de \path{results/analysis}. El protocolo y la documentación de la reanudación se encuentran en \path{revision_20261216/campana27}. Se corrigió el adaptador de ResNet-50 antes del primer par de CUReT f0. Se conservaron los 456 pares ya medidos de Soil. El informe independiente documenta las dos cabezas nuevas de Soil, los hashes y las diferencias entre puntuaciones.
+
+\section{Comprobación desde RGB por lotes}
+En \path{revision_20261216/replica_rgb}, el programa \path{verificar.py} comprueba la coherencia de las tablas por condición y por cabeza. Para repetir la extracción y el cálculo se necesitan también las imágenes, pesos, manifiestos y modelos locales. En Outex se respetó la extracción de 1.355 filas y el procesamiento separado de cinco imágenes incorporadas después para los bloques afectados. En DTD se usaron lotes de 16 para DINOv2 y de 32 para EVA-02 y SigLIP. Se normalizó cada bloque por fila y se mantuvieron los índices de prueba, el orden de clases y los umbrales de E1. Esta auditoría no volvió a entrenar las SVM ni midió tiempos.

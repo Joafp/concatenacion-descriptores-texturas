@@ -3,7 +3,7 @@
 Tesis de grado de Carlos Ayala y Joaquín Delgado, Facultad Politécnica de la
 Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
 
-## Revisión compartida del 16 de diciembre de 2026
+## Revisión compartida del 17 de diciembre de 2026
 
 | Documento | Lectura | Fuente |
 |---|---|---|
@@ -16,9 +16,11 @@ Para colaborar, crear una rama desde la última versión de `main`. Compilar des
 
 La [campaña RGB independiente](docs/revision_20261216/campana27/contraste.csv) cubrió 27 condiciones y 31.984 pares. Con igual peso por conjunto, la media bajó de 244,95 a 65,43 ms (73,29 %). La exactitud pasó de 0,944449 a 0,944426. La [auditoría de reanudación](docs/revision_20261216/campana27/auditoria_reanudacion.json) separa Soil reconstruido y CUReT histórico.
 
-La [reconstrucción de E1](revision_20261216/origen_e1/README.md) reproduce exactamente las 6.607.576 puntuaciones archivadas, las clases y las decisiones de activación. Requiere las matrices y los modelos locales, que no se distribuyen con el script. Queda por identificar el [estado histórico de ViT en Soil](revision_20261216/procedencia_soil.md) y aislar el origen de las [diferencias al extraer desde RGB](revision_20261216/precision_e1.md). Mantener los resultados históricos separados de las mediciones independientes. Para revisar las citas, consultar la [auditoría bibliográfica](docs/revision_20261216/bibliografia/AUDITORIA.md).
+La [reproducción de E1 desde RGB por lotes](revision_20261216/replica_rgb/README.md) verificó las 6.607.576 puntuaciones de las 127 cabezas SVM en las 27 condiciones. Coincidieron todas las clases y decisiones de activación. En Soil, la semilla efectiva 4010049491 reprodujo los 1.140 vectores de ViT-B/16. Se conservaron las SVM originales. Esta auditoría amplía la [comprobación desde matrices](revision_20261216/origen_e1/README.md). La latencia física corresponde a la campaña independiente.
 
-Los [controles de fidelidad desde RGB](revision_20261216/fidelidad_rgb.md) detallan el efecto del tamaño de lote en DTD y los límites de la recuperación de ViT en Soil. Los scripts requieren los artefactos locales. Los protocolos completos y los vectores de control se conservan en el registro local.
+Para revisar las citas, consultar la [auditoría bibliográfica](docs/revision_20261216/bibliografia/AUDITORIA.md).
+
+Los primeros [controles de fidelidad desde RGB](revision_20261216/fidelidad_rgb.md) detallan el efecto del tamaño de lote en DTD y los límites de la recuperación de ViT en Soil. Los scripts requieren los artefactos locales. Los protocolos completos y los vectores de control se conservan en el registro local.
 
 La [reconstrucción del entorno de julio](revision_20261216/entorno_julio/README.md) documenta el comando original de Soil, los controles con el token CLS y la comparación de dos entornos para DTD.
 
