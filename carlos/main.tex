@@ -405,8 +405,8 @@ El costo proyectado disminuyó en los seis conjuntos. La exactitud aumentó en c
 
 \begin{figure}[pos=htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/comparacion_pareada_e1.pdf}
-\caption{Cambio de exactitud y costo proyectado de la cascada Top-4 por conjunto, con SVM (E1, 27 condiciones). (a) Cada punto es la diferencia media de exactitud en puntos porcentuales, calculada como margen menos directo. Los puntos a la izquierda de cero corresponden a pérdidas. (b) Cada par de puntos muestra el costo proyectado de las dos rutas sobre las mismas condiciones.}
+\includegraphics[width=.93\textwidth]{figures/comparacion_pareada_e1.pdf}
+\caption{Cascada Top-4 frente al uso directo en E1 (SVM, 27 condiciones). (a) Cambio medio de exactitud en puntos porcentuales. (b) Costo proyectado de extracción de ambas rutas en las mismas particiones.}
 \label{fig:e1-por-dataset}
 \end{figure}
 
@@ -417,7 +417,7 @@ Para aislar el efecto de la regla de selección, sorteamos en cada condición ta
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=.96\linewidth]{figures/consultas_e1.pdf}
-\caption{Exactitud y frecuencia de consulta al cuarteto en E1. Cada conjunto recibe el mismo peso. El azar y el margen activan la segunda etapa en igual número de observaciones. La diferencia entre ambos es de 1,66 puntos porcentuales. Las etiquetas de exactitud muestran porcentajes redondeados a dos decimales.}
+\caption{SVM en E1. (a) Exactitud y frecuencia de consulta al cuarteto con igual peso por conjunto. (b) Ventaja frente a 100 sorteos con igual número de consultas. La última columna promedia las diferencias de cada conjunto.}
 \label{fig:consultas-e1}
 \end{figure}
 
@@ -450,7 +450,9 @@ Total & 6.963 & 1.327 & 1.176 & 472 & 168 \\
 \end{tabular}
 \end{table}
 
-El margen superó al azar en los seis conjuntos, con una ventaja media de 1,66 puntos porcentuales. Con seis diferencias del mismo signo, el menor valor bilateral posible de Wilcoxon es $2/64=0{,}03125$. Al incluir el azar como cuarto contraste en el ajuste de Holm, el valor sube a $0{,}125$ (Tabla~\ref{tab:contrastes-margen}).
+La ventaja media sobre el azar fue de 1,87 puntos tanto en DTD como en CUReT. En DTD varió de 1,26 a 2,71 puntos entre diez particiones. En CUReT fue de 0,68 y 3,05 puntos en sus dos pliegues. Outex tuvo la mayor ventaja media (2,62 puntos), con una sola partición.
+
+El margen ganó en los seis conjuntos, con una ventaja media de 1,66 puntos. El valor bilateral exacto de Wilcoxon fue $2/64=0{,}03125$. Al incluir el azar como cuarto contraste, el ajuste de Holm dio $p=0{,}125$ (Tabla~\ref{tab:contrastes-margen}).
 
 Frente al uso directo, la diferencia media fue de $+0{,}01$ puntos antes de redondear las medias (intervalo bilateral del 95\,\% de $-0{,}17$ a $+0{,}19$). Ningún contraste ajustado alcanzó significación al 5\,\%. Las cotas inferiores unilaterales superaron $-1$ punto con ambas cabezas. Elegimos esa tolerancia después de observar E1 y solo contamos con seis diferencias. Los resultados no demuestran equivalencia.
 

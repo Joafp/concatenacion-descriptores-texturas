@@ -28,3 +28,11 @@ La Tabla 19 distingue las dos rutas de E1 del panel en línea de la Tabla 17 y d
 Ejecutar `python3 carlos/revision_tablas/contrastes.py` desde la raíz con Python 3.10 o posterior. El script coteja la pertenencia de la etapa inicial al cuarteto y las 630 activaciones del pliegue 0 de CUReT. Para los cuatro contrastes de la tabla 6 enumera las 64 asignaciones de signo de las seis diferencias por conjunto. Usa las medias archivadas con seis decimales para Completa-22 y los registros por condición para las demás políticas. Verifica que no haya ceros ni empates de rango.
 
 La familia original incluye el uso directo, la cascada restringida a ResNet-50 y Completa-22. El análisis de sensibilidad añade el control aleatorio sin modificar las predicciones ni la familia original. Para ese control, Holm da 0,125 a partir de 0,03125. La ventaja media observada de 1,66 puntos se interpreta de forma exploratoria.
+
+## Figura 4
+
+Con Python 3 y Matplotlib, ejecutar desde la raíz del repositorio
+
+    python3 carlos/revision_tablas/consultas.py
+
+El programa coteja las 27 condiciones de [azar.csv](../margen_errores/azar.csv) con [las exactitudes archivadas](../analisis_paper/e1_ablacion.csv). El panel derecho resta la media de 100 sorteos a la exactitud de la cascada. Cada círculo representa una condición, con su posición horizontal sin redondear. La separación vertical de círculos cercanos facilita la lectura. Las condiciones pueden compartir imágenes. Para el contraste se usan las seis medias por conjunto.
