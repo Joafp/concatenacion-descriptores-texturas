@@ -132,7 +132,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-En clasificación de texturas, calcular varios descriptores para cada imagen puede mejorar la predicción a costa de un mayor tiempo de inferencia. Evaluamos una cascada que comienza con un descriptor y consulta un clasificador de cuatro bloques cuando el margen entre las dos puntuaciones iniciales más altas es pequeño. En 31.984 pares de llamadas, el tiempo medio disminuyó en las 27 condiciones evaluadas. Con igual peso para cada uno de los seis conjuntos, la media bajó de 244,95 a 65,43 ms por imagen (73,29\,\%) frente al uso directo de los cuatro bloques. El ahorro fue menor en las consultas lentas. La media de los percentiles 95 pasó de 283,96 a 255,18 ms. Ambas rutas alcanzaron un 94,44\,\% de exactitud media al redondear, aunque asignaron clases distintas en 367 observaciones. La medición reutilizó las particiones del experimento inicial y requirió reajustar dos clasificadores en Soil. En el experimento inicial, el margen dirigió al cuarteto el 21,1\,\% de los casos en promedio y superó al azar en 1,66 puntos porcentuales de exactitud a igual número de consultas. Para formar los cuartetos ordenamos 22 descriptores por macro-F1 individual y elegimos el tamaño de forma exploratoria. Con una máquina de vectores de soporte lineal, la ventaja del ordenamiento frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos al agrupar por muestra física en la validación de KTH-TIPS2-b.
+¿Cuándo conviene calcular varios descriptores de textura para clasificar una imagen? Evaluamos una cascada que comienza con un descriptor y consulta un clasificador de cuatro bloques cuando la diferencia entre las dos puntuaciones iniciales más altas es pequeña. En seis conjuntos de datos, la cascada redujo el tiempo medio por imagen de 244,95 a 65,43 ms (73,29\,\%) frente al uso directo de los cuatro bloques. El tiempo medio disminuyó en las 27 condiciones. Al ponderar por igual los conjuntos, la exactitud varió en $-0{,}0023$ puntos porcentuales. Las rutas asignaron clases distintas en 367 de 31.984 observaciones. La proximidad de las medias no demuestra equivalencia. La medición reutilizó las particiones del experimento inicial y requirió reajustar dos clasificadores en Soil. En el experimento inicial, el margen activó la segunda etapa en el 21,1\,\% de los casos en promedio y superó al azar en 1,66 puntos porcentuales de exactitud a igual número de consultas. Elegimos cuatro bloques tras examinar resultados de prueba. En la comparación exploratoria con una máquina de vectores de soporte lineal, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos en los seis conjuntos al cambiar solo la validación interna de KTH-TIPS2-b.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -163,7 +163,7 @@ Los métodos recientes difieren en qué señales reúnen y en el trabajo necesar
 
 Las cascadas y las salidas tempranas asignan cómputo según la entrada \citep{viola2001rapid,teerapittayanon2016branchynet,han2021dynamic}. En las cascadas IDK, la confianza o la entropía del primer modelo permiten decidir si se consulta un modelo más costoso \citep{wang2018idk}. Los trabajos sobre adquisición de características asignan un costo a obtener cada entrada \citep{xu2012greedy,ma2019eddi}. Por ejemplo, \citet{nan2017adaptive} ajustan conjuntamente un clasificador de bajo costo y una compuerta para aproximar un modelo más costoso. En clasificación selectiva, el riesgo se estudia sobre las predicciones aceptadas a distintos niveles de cobertura \citep{geifman2017selective}.
 
-En la clasificación de texturas, dos decisiones de ejecución condicionan esta comparación. Primero, si el descriptor inicial pertenece al cuarteto, reutilizamos su vector al activar la segunda etapa. Segundo, la cascada y el uso directo comparten el clasificador conjunto. Con las mismas representaciones de entrada, cualquier diferencia de clase entre las rutas debe producirse en las imágenes que salen de la primera etapa.
+En nuestro estudio, dos decisiones de ejecución condicionan la comparación. Primero, si el descriptor inicial pertenece al cuarteto, reutilizamos su vector al activar la segunda etapa. Segundo, la cascada y el uso directo comparten el clasificador conjunto. Esto permite localizar los desacuerdos en las salidas tempranas y contrastar el margen con una asignación aleatoria sin cambiar los clasificadores ni la cantidad de consultas.
 
 \section{Método de concatenación y activación por margen}
 
@@ -240,7 +240,7 @@ Dentro del entrenamiento externo, ajustamos el clasificador inicial en todos los
  C_{\mathrm{margen}}= C_b + \rho_q \sum_{j\in S_k\setminus\{b\}}C_j.
  \label{eq:costos}
 \end{equation}
-Para elegir la ruta se usa la fracción de imágenes escaladas en el entrenamiento. Para informar el costo proyectado se usa la fracción observada en la prueba. Si el bloque inicial pertenece a Top-$k$, el ahorro proyectado corresponde a los bloques faltantes que se omiten en la fracción $1-\rho_q$ de las imágenes. Si el bloque inicial queda fuera de Top-$k$, el ahorro proyectado requiere $(1-\rho_q)C_{\mathrm{directo}}>C_b$. El modelo suma los tiempos de extracción por bloque y omite la apertura del archivo, el construcción del vector, la clasificación y la decisión de escalamiento. La latencia completa se mide en el panel de la variante con ensamble (Sección~\ref{sec:variante-panel}).
+Para elegir la ruta se usa la fracción de imágenes escaladas en el entrenamiento. Para informar el costo proyectado se usa la fracción observada en la prueba. Si el bloque inicial pertenece a Top-$k$, el ahorro proyectado corresponde a los bloques faltantes que se omiten en la fracción $1-\rho_q$ de las imágenes. Si el bloque inicial queda fuera de Top-$k$, el ahorro proyectado requiere $(1-\rho_q)C_{\mathrm{directo}}>C_b$. La proyección excluye la apertura del archivo, la construcción del vector, la clasificación y la decisión de escalamiento. Medimos el tiempo completo por imagen en una campaña independiente y, por separado, en la variante con ensamble (Sección~\ref{sec:variante-panel}).
 
 En el experimento de referencia (E1) ambas rutas usan los cuatro primeros bloques del ranking SVM de 22 descriptores. Evaluamos los cuantiles $0{,}25$, $0{,}50$ y $0{,}75$. Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. En KTH-TIPS2-b se consideran ResNet-50 y BEiTv2-B. Elegimos la ruta de menor costo proyectado cuyo macro-F1 fuera de pliegue queda a lo sumo 0,005 por debajo del de Top-4. Si ninguna candidata cumple este requisito y reduce el costo, mantenemos el uso directo. Como referencia adicional, la \emph{cascada restringida a ResNet-50} aplica la misma selección con ResNet-50 como única etapa inicial candidata. Para obtener los márgenes se reajustan las cabezas dentro de los pliegues. En ese paso, los cuatro bloques ya están fijados por el ranking del entrenamiento externo. Las estimaciones fuera de pliegue están condicionadas al ranking previo. Reutilizar las predicciones para elegir el bloque inicial y el umbral puede producir una estimación interna optimista.
 
@@ -334,7 +334,7 @@ KTH-TIPS2-b & 4 & 5,50 & 94,76 & 94,04 & -- & -- & -- \\
 
 \subsection{Elección del tamaño de la concatenación}
 
-En un barrido exploratorio de 21 descriptores, sin n-gramas, la exactitud media de la SVM pasó del 92,72\,\% con un bloque al 94,42\,\% con cuatro. El máximo fue del 94,51\,\% con diez bloques. Con los 21, la media volvió al 94,42\,\%. En Outex, en cambio, el máximo se alcanzó a partir de dieciocho. Elegimos cuatro bloques por su cercanía al máximo medio y aplicamos ese tamaño a la biblioteca de 22 candidatos. En esta biblioteca, Top-4 utiliza en promedio 3.144 coordenadas con SVM y 3.170 con ResMLP, alrededor del 15\,\% de las 20.652 de la concatenación completa.
+En el barrido exploratorio de 21 descriptores sin n-gramas, la exactitud media de la SVM fue del 92,72\,\% con un bloque, del 93,81\,\% con dos y del 94,25\,\% con tres. Con cuatro llegó al 94,42\,\% y con cinco bajó al 94,33\,\%. El máximo fue del 94,51\,\% con diez bloques. Con los 21, la media volvió al 94,42\,\%. En Outex, en cambio, el máximo se alcanzó a partir de dieciocho. Elegimos cuatro bloques por su cercanía al máximo medio y aplicamos ese tamaño a la biblioteca de 22 candidatos. En esta biblioteca, Top-4 utiliza en promedio 3.144 coordenadas con SVM y 3.170 con ResMLP, alrededor del 15\,\% de las 20.652 de la concatenación completa.
 
 Esta decisión incorporó información de prueba. En las 27 condiciones de la semilla 42, el macro-F1 medio por condición fue de 0,9178 con el tamaño fijo y de 0,9130 al elegir el tamaño que maximizaba el macro-F1 interno. Elegir retrospectivamente el mejor tamaño de cada prueba habría dado 0,9246. Este último valor solo sirve como referencia descriptiva.
 
@@ -413,7 +413,7 @@ El costo proyectado disminuyó en los seis conjuntos. La exactitud aumentó en c
 
 \subsection{¿Qué aporta el margen frente a una selección aleatoria?}
 
-Para aislar el efecto de la regla de selección, sorteamos en cada condición tantas imágenes como había enviado el margen a Top-4. Conservamos los mismos clasificadores y repetimos el sorteo 100 veces. El margen superó al promedio de los sorteos en las 27 condiciones (Figura~\ref{fig:consultas-e1}).
+Para aislar el efecto de la regla de selección, sorteamos en cada condición tantas imágenes como había enviado el margen a Top-4. Conservamos los mismos clasificadores y repetimos el sorteo 100 veces. Solo el control necesita conocer el total de consultas en prueba. El margen superó tanto la media de los sorteos como la esperanza exacta del control aleatorio en las 27 condiciones (Figura~\ref{fig:consultas-e1}).
 
 \begin{figure}[pos=htbp]
 \centering
@@ -422,7 +422,7 @@ Para aislar el efecto de la regla de selección, sorteamos en cada condición ta
 \label{fig:consultas-e1}
 \end{figure}
 
-La primera etapa por sí sola acertó en el 92,34\,\% de los casos al equiponderar los conjuntos. La exactitud subió al 92,80\,\% al consultar el cuarteto al azar y al 94,46\,\% al elegir las imágenes por margen. Igualar el número de consultas controla la frecuencia de uso de Top-4, aunque los tiempos de dos llamadas individuales pueden diferir.
+La primera etapa por sí sola acertó en el 92,34\,\% de los casos al equiponderar los conjuntos. La exactitud subió al 92,80\,\% al consultar el cuarteto al azar y al 94,46\,\% al elegir las imágenes por margen. La esperanza exacta del control también redondea al 92,80\,\% (Apéndice~\ref{app:margen-errores}). Igualar el número de consultas no garantiza tiempos idénticos.
 
 Al sumar las observaciones sin ponderarlas por conjunto, la cascada envió a Top-4 un total de 6.963 de las 31.984 imágenes evaluadas (21,8\,\%). Este 21,8\,\% de las observaciones concentró el 72,9\,\% de los errores iniciales (2.538 de 3.483). El cuarteto podía corregir 1.327 de esos errores. La cascada recuperó 1.176 de esas correcciones (88,6\,\%), pero también sustituyó 472 aciertos por errores (Tabla~\ref{tab:e1-cambios}). En CUReT corrigió 135 errores e introdujo uno. En DTD corrigió 865 e introdujo 411.
 
@@ -457,7 +457,7 @@ Frente al uso directo, la diferencia media fue de $+0{,}01$ puntos porcentuales,
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Contrastes exploratorios de exactitud en la activación de Top-4. La unidad es el conjunto, con seis pares de medias. Las diferencias en puntos porcentuales se calculan como margen menos comparador. Las tres primeras filas forman la familia de Holm de E1. El umbral de no inferioridad es $-1$ pp.}
+\caption{Contrastes exploratorios de exactitud en la activación de Top-4. La unidad es el conjunto, con seis pares de medias. Las diferencias en puntos porcentuales se calculan como margen menos comparador. Las tres primeras filas forman la familia de Holm de E1. El umbral de $-1$ pp se eligió después de observar E1.}
 \label{tab:contrastes-margen}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -473,9 +473,9 @@ Margen vs.\ Completa-22 (E1, SVM) & $-0{,}37$ & Wilcoxon exacto bilateral & $p=0
 \addlinespace
 Margen vs.\ aleatorio (E1, SVM) & $+1{,}66$ & Wilcoxon exacto bilateral & $p=0{,}0312$ sin ajuste \\
 \addlinespace
-Margen vs.\ directo (E1, SVM) & $+0{,}01$ & No inferioridad & Cota inferior 95\,\%: $-0{,}13$ pp \\
+Margen vs.\ directo (E1, SVM) & $+0{,}01$ & Cota retrospectiva & Límite inferior 95\,\%: $-0{,}13$ pp \\
 \addlinespace
-Margen vs.\ directo (E4, ResMLP) & $-0{,}03$ & No inferioridad & Cota inferior 95\,\%: $-0{,}21$ pp \\
+Margen vs.\ directo (E4, ResMLP) & $-0{,}03$ & Cota retrospectiva & Límite inferior 95\,\%: $-0{,}21$ pp \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -526,7 +526,7 @@ Como control posterior, separamos los pares según el orden registrado y repetim
 A los 100 ms, la cascada había completado el 82,07\,\% de las predicciones y la ruta directa el 12,65\,\% (Figura~\ref{fig:latencia-rgb}a). Elegimos ese punto de referencia después de medir. La media de los percentiles 95 por condición pasó de 283,96 a 255,18 ms y la de los percentiles 99, de 302,57 a 285,09 ms. En el pliegue 0 de CUReT, el percentil 99 subió de 295,73 a 312,17 ms. La cascada tardó más en el 11,87\,\% de los pares, o el 11,51\,\% al equiponderar los conjuntos.
 
 \paragraph{¿Cuántas decisiones cambian?}
-Las rutas asignaron clases distintas en 367 de 31.984 observaciones (1,15\,\%), todas con salida temprana. La cascada corrigió 167 errores del uso directo, perdió 152 aciertos y en 48 casos ambas rutas se equivocaron de distinta manera. DTD concentró 346 de los 367 cambios y aportó los 15 aciertos netos adicionales (157 correcciones y 142 pérdidas). El saldo conjunto de los otros cinco fue cero. DTD aporta 18.800 observaciones y Outex solo 680. Al ponderar por igual los seis conjuntos, la diferencia media cambia de signo.
+Las rutas asignaron clases distintas en 367 de 31.984 observaciones (1,15\,\%), todas con salida temprana. La cascada corrigió 167 errores del uso directo, perdió 152 aciertos y en 48 casos ambas rutas se equivocaron de distinta manera. DTD concentró 346 de los 367 cambios (Apéndice~\ref{app:margen-errores}) y aportó los 15 aciertos netos adicionales (157 correcciones y 142 pérdidas). El saldo conjunto de los otros cinco fue cero. DTD aporta 18.800 observaciones y Outex solo 680. Al ponderar por igual los seis conjuntos, la diferencia media cambia de signo.
 
 Al retirar un conjunto por vez, la reducción media de tiempo varió del 72,79 al 74,20\,\%. La diferencia de exactitud osciló entre $-0{,}0227$ y $+0{,}0561$ puntos porcentuales. Estos extremos describen la sensibilidad a la composición del panel y no constituyen un intervalo de confianza.
 
@@ -651,7 +651,7 @@ Margen frente a azar (Tabla~\ref{tab:contrastes-margen}) & $+1{,}66$ pp & Igual 
 \addlinespace
 Top-4 frente a Completa-22 (Tabla~\ref{tab:top4}) & $-0{,}31$ pp & El cuarteto usa cerca del 15\,\% de las coordenadas de la concatenación completa.\\
 \addlinespace
-Top-$k$ frente a GFS (Tabla~\ref{tab:topk22variable}) & $+0{,}45$ pp & La diferencia baja a $+0{,}06$ pp al agrupar por muestra física en KTH-TIPS2-b.\\
+Top-$k$ frente a GFS (Tabla~\ref{tab:topk22variable}) & $+0{,}45$ pp & La media de seis baja a $+0{,}06$ pp al sustituir solo KTH por su control agrupado.\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -662,7 +662,7 @@ Soil tuvo la ruta directa más rápida (89,76 ms) y el menor ahorro relativo (59
 
 El margen permite dirigir las consultas hacia errores que el cuarteto puede corregir, aunque también puede reemplazar un acierto por un error. En Outex, la segunda etapa corrigió 28 errores e introdujo cinco en E1. Frente a la primera etapa sola, la cascada ganó así 23 aciertos. Frente al uso directo perdió dos, porque las salidas tempranas omitieron tres correcciones posibles y preservaron un acierto (Tabla~\ref{tab:e1-cambios}). Esta distinción explica por qué superar al azar a igual número de consultas no garantiza alcanzar la exactitud del cuarteto.
 
-En Outex, la búsqueda secuencial superó al ordenamiento individual con ambos clasificadores a ocho bloques. Un bloque de rendimiento modesto podría complementar a los mejor clasificados. Comprobarlo exigiría retirar o sustituir cada bloque por separado.
+En Outex, al combinar ocho bloques, la búsqueda secuencial superó al ordenamiento individual con ambos clasificadores. Un bloque de rendimiento modesto podría complementar a los mejor clasificados. Comprobarlo exigiría retirar o sustituir cada bloque por separado.
 
 Elegimos cuatro bloques tras examinar la curva de prueba y fijamos el orden con todo el entrenamiento externo antes de generar las predicciones internas para elegir el umbral. Una evaluación en datos nuevos debería fijar de antemano la regla para elegir el tamaño y repetir la selección en cada pliegue interno. Los apéndices~\ref{app:reservas} y~\ref{app:publicados-otro} detallan los límites de reproducción y las diferencias entre protocolos.
 
@@ -672,7 +672,7 @@ Elegimos cuatro bloques tras examinar la curva de prueba y fijamos el orden con 
 
 En las 27 condiciones evaluadas, consultar el cuarteto solo cuando el margen inicial era pequeño redujo el tiempo medio de clasificación. Al ponderar por igual los seis conjuntos, el ahorro fue del 73,29\,\% y la diferencia de exactitud fue de $-0{,}0023$ puntos porcentuales. El signo de la diferencia dependió de los conjuntos incluidos. El ahorro medio tampoco garantiza una respuesta más rápida en cada consulta. Para decidir si la cascada es adecuada para una aplicación concreta queda por fijar la pérdida admisible de exactitud y comprobarla en datos nuevos con el equipo de destino.
 
-A igual número de consultas, el margen aventajó al azar en los seis conjuntos de E1. La comparación entre selectores fue más sensible al protocolo. Al agrupar las muestras de KTH-TIPS2-b, la ventaja media del ordenamiento bajó a 0,06 puntos (Tabla~\ref{tab:sintesis}). La evidencia no permite recomendar un selector para todos los conjuntos.
+A igual número de consultas, el margen aventajó al azar en los seis conjuntos de E1. La comparación entre selectores fue más sensible al protocolo. Al agrupar por muestra física en KTH-TIPS2-b, la ventaja media del ordenamiento en los seis conjuntos bajó a 0,06 puntos (Tabla~\ref{tab:sintesis}). La elección de $k=4$ incorporó resultados de prueba y requiere validación en un conjunto independiente.
 
 \appendix
 \section{Biblioteca de descriptores}
@@ -814,7 +814,7 @@ Media & 27 & 94,28 & 94,24 & $-0{,}03$ & 93,37 & 93,31 & 22,5 \\
 
 \section{Comparación de compuertas con presupuesto igualado}
 
-El diagnóstico de E2 iguala, en cada condición, la cantidad de imágenes que escaló el margen. Para el puntaje máximo y la entropía, ordena el lote de prueba por incertidumbre y selecciona esa misma cantidad. Así, las tres compuertas se comparan con el mismo presupuesto.
+El diagnóstico de E2 iguala, en cada condición, la cantidad de imágenes que escaló el margen. Para el puntaje máximo y la entropía, ordena el lote de prueba por incertidumbre y selecciona esa misma cantidad. El umbral del margen se fija en entrenamiento y se aplica imagen por imagen. Las otras dos reglas usan el lote de prueba completo para igualar el número de consultas. Este control retrospectivo no estima su desempeño con umbrales fijados de antemano.
 
 \begin{table}[pos=htbp]
 \centering
@@ -1154,7 +1154,61 @@ DeepLumina combina RGB y luminancia con ResNet-101 \citep{simon2022deeplumina}. 
 
 \FloatBarrier
 
+\clearpage
+\section{Margen inicial y cambios de predicción}\label{app:margen-errores}
+
+\subsection{¿Qué aporta seleccionar las consultas en E1?}
+
+Al sortear $m$ de $n$ observaciones sin reemplazo, cada una tiene probabilidad $m/n$ de pasar al cuarteto. Si $a$ y $t$ son las proporciones de aciertos de la etapa inicial y de Top-4 directo, la exactitud esperada es $(1-m/n)a+(m/n)t$. Tras promediar las condiciones de cada conjunto y luego los seis conjuntos, obtuvimos 92,7974\,\% para esta esperanza, 92,8025\,\% para los 100 sorteos y 94,4581\,\% para el margen.
+
+Ordenamos las observaciones de prueba de cada condición por margen inicial y las dividimos en cuatro grupos de tamaños similares. Estos grupos describen los errores a posteriori. La cascada usó el umbral fijado en entrenamiento.
+
+\begin{table}[pos=htbp]\centering\small
+\caption{Porcentaje de errores en E1. Q1 agrupa los márgenes más pequeños y Q4 los mayores. La última columna evalúa Top-4 directo sobre las mismas observaciones de Q1. Para cada conjunto se suman errores y observaciones dentro de cada grupo.}
+\label{tab:cuartiles}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Etapa inicial} & Top-4 directo\\
+\cmidrule(lr){2-5}\cmidrule(l){6-6}
+Conjunto & Q1 & Q2 & Q3 & Q4 & Q1\\
+\midrule
+DTD & 44,85 & 13,62 & 2,40 & 0,34 & 34,89 \\
+FMD & 11,20 & 0,80 & 0,00 & 0,00 & 6,00 \\
+CUReT & 10,13 & 0,28 & 0,00 & 0,00 & 0,57 \\
+Outex & 41,18 & 1,76 & 0,00 & 0,00 & 27,65 \\
+Soil & 33,33 & 2,11 & 0,35 & 0,00 & 25,61 \\
+KTH-TIPS2-b & 17,59 & 3,28 & 0,59 & 0,00 & 12,96 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En los seis conjuntos, Top-4 redujo la tasa de error en Q1 (Tabla~\ref{tab:cuartiles}). En DTD cometió 468 errores menos que la primera etapa en Q1, pero 27 más en Q2. En Outex las 135 consultas se concentraron en Q1. En Q2, que quedó fuera de la segunda etapa, Top-4 habría reducido los errores de tres a uno. Esa diferencia explica la pérdida neta de dos aciertos frente al uso directo.
+
+\subsection{Desacuerdos en DTD en la campaña por imagen}
+
+Las rutas discreparon en 346 de 18.800 observaciones de DTD (1,84\,\%) y en 21 de 13.184 del resto (0,16\,\%). DTD aportó más observaciones y también una mayor tasa de desacuerdo. Sus diez particiones reúnen 5.530 archivos de prueba distintos según su huella SHA-256. Los 346 cambios corresponden a 221 archivos, 82 de ellos con cambios en varias particiones.
+
+Entre las 47 clases, con 400 observaciones cada una, los extremos fueron \textit{polka-dotted} (16 correcciones y seis pérdidas) y \textit{pitted} (tres y trece). La Figura~\ref{fig:dtd-ejemplos} ilustra cómo la salida temprana puede corregir o introducir errores incluso en una misma clase.
+
+\begin{figure}[pos=htbp]\centering
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+& \textbf{Corrección} & \textbf{Acierto perdido} & \textbf{Ambas fallan}\\[3pt]
+& \includegraphics[height=2.22cm]{figures/dtd/braided_0189.jpg}
+& \includegraphics[height=2.22cm]{figures/dtd/braided_0167.jpg}
+& \includegraphics[height=2.22cm]{figures/dtd/striped_0111.jpg}\\
+Etiqueta & \textit{braided} & \textit{braided} & \textit{striped}\\
+Top-4 directo & \textit{interlaced} & \textit{braided} & \textit{swirly}\\
+Cascada & \textit{braided} & \textit{knitted} & \textit{smeared}\\
+\end{tabular*}
+\caption{Ejemplos de DTD \citep{cimpoi2014dtd}. Se muestra el primer desacuerdo de cada tipo en el orden registrado de la primera partición oficial. Las etiquetas conservan los nombres del conjunto original.}
+\label{fig:dtd-ejemplos}
+\end{figure}
+\FloatBarrier
+
 \section*{Disponibilidad de datos y código}
+
+El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/carlos/margen_errores}{suplemento del Apéndice~\ref{app:margen-errores}} incluye el cálculo del control aleatorio, los recuentos por cuartil y el desglose de DTD por clase y partición.
 
 Los \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/revision_20261217}{recuentos por orden de ejecución} junto con los tiempos por condición permiten reconstruir los paneles (c) y (d) de la Figura~\ref{fig:latencia-rgb}. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/carlos/replicas}{suplemento de las Tablas~\ref{tab:aproximaciones} y~\ref{tab:adaptaciones}} incluye la exactitud, su dispersión entre condiciones, el macro-F1 y los tiempos de las llamadas por método y conjunto. Los tiempos proceden de distintas sesiones y se presentan con fines descriptivos.
 

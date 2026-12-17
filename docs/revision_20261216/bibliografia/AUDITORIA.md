@@ -1,11 +1,11 @@
 # Auditoría bibliográfica del 17 de diciembre de 2026
 
-En los tres textos se encontraron 179 menciones de claves, 52 obras distintas y 17 fichas sin uso. Una cita agrupada cuenta una vez por obra. No faltan claves ni se repiten títulos normalizados o DOI.
+En los tres textos se encontraron 180 menciones de claves, 52 obras distintas y 17 fichas sin uso. Una cita agrupada cuenta una vez por obra. No faltan claves ni se repiten títulos normalizados o DOI.
 
 | Texto | Obras | Menciones |
 |---|---:|---:|
 | Tesis | 48 | 62 |
-| ES | 48 | 62 |
+| ES | 48 | 63 |
 | EN | 45 | 55 |
 
 La [matriz de citas](citas.csv) identifica línea, pasaje, alcance y enlace. El [catálogo](referencias.csv) cubre las fichas citadas y las de reserva. Se contrastaron datos editoriales con Crossref, actas, fichas, preprints y textos disponibles. Solo se revisa el apoyo textual para las obras citadas. Una ficha o un resumen permite confirmar el tema y la identidad, pero no acredita por sí solo cada detalle experimental. No se replicaron artículos externos ni se leyó íntegramente cada obra.

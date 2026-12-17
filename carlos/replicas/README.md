@@ -44,3 +44,11 @@ Una sola proporción de aciertos sobre 3.168 imágenes no redondea a 99,79 %. Co
 En FMD, el [desglose por condición](cambios_fmd.csv) compara DeepLumina A y B en 3.000 observaciones. Ambas aciertan 2.512 veces y ambas fallan 377. B corrige 57 y pierde 54. Para Neshov, la desviación muestral de las 10 medias es 0,40 puntos y la de los 100 pliegues es 2,47. No son muestras independientes.
 
 La opción `--local /ruta/al/repositorio_con_trazas` regenera los archivos de control a partir del archivo completo de experimentos. Sin esa opción se verifican los registros publicados, las predicciones de KTH y los totales de FMD frente a los recibos por condición. No se entrena ningún modelo.
+
+## Decisiones de implementación cotejadas
+
+- La referencia de [Neshov](https://www.mdpi.com/2079-9292/14/23/4779) identifica el modelo [BEiTv2 de timm](https://huggingface.co/timm/beitv2_base_patch16_224.in1k_ft_in22k_in1k). El código local numera los bloques desde uno, usa interpolación bilineal a 224 píxeles por lado y promedia los tokens espaciales sin CLS antes de la normalización final. El clasificador usa Adam con tasa 0,001 y penalización 0,0001. Compartir el identificador del modelo no garantiza el mismo reparto o las mismas predicciones.
+- En [HyTexNet](https://doi.org/10.1016/j.knosys.2026.115482) se implementó el percentil empírico con el sexto de ocho vecinos. La versión local recorre desde la esquina superior izquierda en sentido horario, excluye un píxel de borde y normaliza cada histograma con L1. Mantener la red congelada y ajustar el bloque final corresponden a controles distintos.
+- En [DeepLumina](https://pmc.ncbi.nlm.nih.gov/articles/PMC9023203/) la versión local utiliza una matriz ternaria generada con NumPy y clasificadores LinearSVC. La identidad con el generador y el optimizador de MATLAB queda sin verificar. Mantener fija la matriz y cambiar por separado el escalado y el límite de iteraciones permitiría distinguir ambos efectos.
+
+En la revisión de los artículos y recursos públicos se localizaron modelos base y conjuntos de datos. No se identificó un paquete de los autores que incluya para cada método la receta, las particiones exactas y los pesos finales necesarios para reconstruir las evaluaciones. La ausencia de ese material en las fuentes consultadas no demuestra que no exista.
