@@ -23,3 +23,8 @@ La ventaja media de Top-k sobre GFS con SVM es 0,45355 puntos. Sustituir únicam
 En la Tabla 7 se promedian primero las condiciones de cada conjunto y luego los seis conjuntos. La diferencia media de exactitud es −0,0023 puntos, pese a que el total de aciertos aumenta en 15 al ponderar cada observación por igual. El ahorro del 73,29 % se calcula sobre las medias de tiempo sin redondear.
 
 La Tabla 21 distingue las dos rutas de E1 del panel en línea de la Tabla 17 y de las [siete fuentes externas](../../docs/revision_20261216/bibliografia/comparadores.md). La revisión de las publicaciones es documental. La adaptación local de Neshov en FMD se identifica mediante repetition_metrics.csv, con diez repeticiones de diez pliegues y 10.000 predicciones. El 94,22 ± 0,40 % describe la dispersión entre repeticiones. No establece equivalencia con los pesos o las particiones originales.
+## Sensibilidad de los contrastes de E1
+
+Ejecutar `python3 carlos/revision_tablas/contrastes.py` desde la raíz con Python 3.10 o posterior. El script coteja la pertenencia de la etapa inicial al cuarteto y las 630 activaciones del pliegue 0 de CUReT. Para los cuatro contrastes de la tabla 6 enumera las 64 asignaciones de signo de las seis diferencias por conjunto. Usa las medias archivadas con seis decimales para Completa-22 y los registros por condición para las demás políticas. Verifica que no haya ceros ni empates de rango.
+
+La familia original incluye el uso directo, la cascada restringida a ResNet-50 y Completa-22. El análisis de sensibilidad añade el control aleatorio sin modificar las predicciones ni la familia original. Para ese control, Holm da 0,125 a partir de 0,03125. La ventaja media observada de 1,66 puntos se interpreta de forma exploratoria.

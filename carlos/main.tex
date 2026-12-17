@@ -132,7 +132,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-¿Cuánto tiempo se ahorra al calcular descriptores adicionales solo para las imágenes de menor margen inicial? Comparamos dos formas de clasificar texturas con una máquina de vectores de soporte lineal. La ruta directa combina cuatro descriptores en cada imagen. La cascada comienza con uno y calcula los otros tres cuando la diferencia entre las dos puntuaciones más altas de la primera etapa es pequeña. En seis conjuntos de datos, a igual número de consultas al cuarteto, la selección por margen superó a la selección aleatoria en 1,66 puntos porcentuales de exactitud. En una segunda evaluación medimos ambas rutas desde la lectura de la imagen hasta la predicción en una RTX 4060. El tiempo medio disminuyó en las 27 condiciones. Al dar el mismo peso a cada conjunto, pasó de 244,95 a 65,43 ms por imagen (73,29\,\% de ahorro). Ambas rutas alcanzaron un 94,44\,\% de exactitud al redondear a dos decimales, aunque asignaron clases distintas en 367 de 31.984 observaciones. Estos resultados son exploratorios. Elegimos el tamaño del cuarteto tras examinar resultados de prueba y reutilizamos las particiones para medir los tiempos, con dos reajustes en Soil.
+¿Cuánto tiempo se ahorra al calcular descriptores adicionales solo para las imágenes de menor margen inicial? Comparamos dos formas de clasificar texturas con una máquina de vectores de soporte lineal. La ruta directa combina cuatro descriptores en cada imagen. La cascada comienza con uno y calcula los descriptores que faltan cuando la diferencia entre las dos puntuaciones más altas de la primera etapa es pequeña. A igual número de consultas al cuarteto, la selección por margen aventajó a la aleatoria en 1,66 puntos porcentuales de exactitud media. La diferencia fue positiva en los seis conjuntos ($p=0{,}125$ al ajustar cuatro contrastes). En una segunda evaluación medimos ambas rutas desde la lectura de la imagen hasta la predicción en una RTX 4060. El tiempo medio disminuyó en las 27 condiciones. Al dar el mismo peso a cada conjunto, pasó de 244,95 a 65,43 ms por imagen (73,29\,\% de ahorro). Ambas rutas alcanzaron un 94,44\,\% de exactitud al redondear a dos decimales, aunque asignaron clases distintas en 367 de 31.984 observaciones. Estos resultados son exploratorios. Elegimos el tamaño del cuarteto tras examinar resultados de prueba y reutilizamos las particiones para medir los tiempos, con dos reajustes en Soil.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -286,7 +286,7 @@ E1 compara las decisiones de la SVM con y sin activación por margen. En E2 camb
 
 \subsection{Agregación y contrastes estadísticos}
 
-Primero promediamos las condiciones de cada conjunto y luego las seis medias resultantes. Así, en la comparación estática de 47 condiciones, la partición única de Outex recibe el mismo peso que las quince condiciones de FMD. Para los contrastes estadísticos tratamos cada conjunto como un bloque \citep{demsar2006statistical}. Usamos pruebas exactas de Wilcoxon de rangos con signo para dos políticas, Friedman para tres métodos y McNemar dentro de una condición. Salvo el contraste exploratorio frente al azar, el procedimiento de Holm \citep{holm1979} ajusta cada familia de comparaciones. Los intervalos y las cotas de no inferioridad usan la $t$ de Student con cinco grados de libertad sobre las seis diferencias por conjunto. Las particiones repetidas pueden compartir imágenes. Los intervalos de diferencias se refieren a esos seis bloques. Elegimos $k=4$ y adoptamos la exactitud como métrica principal después de observar resultados previos. El análisis de no inferioridad de la cascada es retrospectivo y usa una tolerancia de un punto porcentual. Las diferencias numéricas se interpretan como evidencia exploratoria.
+Primero promediamos las condiciones de cada conjunto y luego las seis medias resultantes. Así, en la comparación estática de 47 condiciones, la partición única de Outex recibe el mismo peso que las quince condiciones de FMD. Para los contrastes estadísticos tratamos cada conjunto como un bloque \citep{demsar2006statistical}. Usamos pruebas exactas de Wilcoxon de rangos con signo para dos políticas, Friedman para tres métodos y McNemar dentro de una condición. El procedimiento de Holm \citep{holm1979} ajusta cada familia de comparaciones. En E1 también evaluamos cómo cambia el ajuste al incorporar el control aleatorio a los tres contrastes originales. Los intervalos y las cotas de no inferioridad usan la $t$ de Student con cinco grados de libertad sobre las seis diferencias por conjunto. Las particiones repetidas pueden compartir imágenes. Los intervalos de diferencias se refieren a esos seis bloques. Elegimos $k=4$ y adoptamos la exactitud como métrica principal después de observar resultados previos. El análisis de no inferioridad de la cascada es retrospectivo y usa una tolerancia de un punto porcentual. Las diferencias numéricas se interpretan como evidencia exploratoria.
 
 \FloatBarrier
 
@@ -370,7 +370,7 @@ $^{\ddagger}$En Outex con ResMLP, el cuarteto evaluado (93,68\,\%) excluyó los 
 
 \subsection{Top-4 directo frente a la cascada por margen}
 
-El experimento E1 compara el uso directo de Top-4 con la activación por margen en 31.984 observaciones de prueba. Para cada partición fijamos los cuatro primeros descriptores del ranking SVM y mantuvimos ese cuarteto en los controles E2 y E4. En KTH-TIPS2-b, los n-gramas ocuparon el puesto 18 en las cuatro particiones.
+En E1 comparamos ambas rutas en 31.984 observaciones de prueba. Conservamos el cuarteto de cada partición en E2 y E4. En 26 de las 27 condiciones se podía reutilizar el descriptor inicial y calcular tres más. En el pliegue 0 de CUReT, ResNet-50 quedó fuera del cuarteto. Las 630 consultas de ese pliegue requirieron cuatro descriptores adicionales.
 
 La validación interna seleccionó el cuantil $q=0{,}25$ en las 27 condiciones. En prueba, la segunda etapa se activó en el 21,1\,\% de los casos al equiponderar los conjuntos. La exactitud media pasó del 94,44\,\% al 94,46\,\% (Tabla~\ref{tab:cascada}). La mayor ganancia correspondió a Soil ($+0{,}18$ puntos porcentuales) y la mayor pérdida a Outex ($-0{,}29$). Las Tablas~\ref{tab:e1-macro} y~\ref{tab:e1-dispersion} detallan las métricas macro, la dispersión y el coeficiente kappa de Cohen. La Figura~\ref{fig:confusion} muestra las matrices de confusión.
 
@@ -451,13 +451,13 @@ Total & 6.963 & 1.327 & 1.176 & 472 & 168 \\
 \end{tabular}
 \end{table}
 
-La ventaja media del margen frente al azar fue de 1,66 puntos porcentuales. Las seis diferencias por conjunto tuvieron el mismo signo. El contraste bilateral exacto de Wilcoxon dio $p=0{,}0312$, sin ajuste por multiplicidad (Tabla~\ref{tab:contrastes-margen}).
+El margen superó al azar en los seis conjuntos, con una ventaja media de 1,66 puntos porcentuales. Con seis diferencias del mismo signo, el menor valor bilateral posible de Wilcoxon es $2/64=0{,}03125$. Al incluir el azar como cuarto contraste en el ajuste de Holm, el valor sube a $0{,}125$ (Tabla~\ref{tab:contrastes-margen}).
 
-Frente al uso directo, la diferencia media fue de $+0{,}01$ puntos porcentuales, con un intervalo bilateral del 95\,\% de $-0{,}17$ a $+0{,}19$. Calculamos las diferencias antes de redondear las medias. Ninguna de las tres comparaciones de E1 incluidas en el ajuste de Holm alcanzó significación. Tampoco cabe inferir equivalencia. Las cotas inferiores unilaterales basadas en la distribución $t$ de Student superaron $-1$ punto tanto con SVM como con ResMLP, pero fijamos ese margen de no inferioridad después de observar E1 y contamos con solo seis diferencias por conjunto.
+Frente al uso directo, la diferencia media fue de $+0{,}01$ puntos antes de redondear las medias (intervalo bilateral del 95\,\% de $-0{,}17$ a $+0{,}19$). Ningún contraste ajustado alcanzó significación al 5\,\%. Las cotas inferiores unilaterales superaron $-1$ punto con ambas cabezas. Elegimos esa tolerancia después de observar E1 y solo contamos con seis diferencias. Los resultados no demuestran equivalencia.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Contrastes exploratorios de exactitud en la activación de Top-4. La unidad es el conjunto, con seis pares de medias. Las diferencias en puntos porcentuales se calculan como margen menos comparador. Las tres primeras filas forman la familia de Holm de E1. El umbral de $-1$ pp se eligió después de observar E1.}
+\caption{Contrastes de exactitud entre seis pares de medias por conjunto. $\Delta$ indica margen menos comparador. Holm se aplicó inicialmente a las tres primeras filas. La cuarta fila muestra el ajuste al ampliar la familia para incluir el azar. Los tres valores ajustados anteriores se mantienen. Las dos cotas son retrospectivas.}
 \label{tab:contrastes-margen}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -471,7 +471,7 @@ Margen vs.\ cascada restringida a ResNet-50 (E1, SVM) & $+0{,}20$ & Wilcoxon exa
 \addlinespace
 Margen vs.\ Completa-22 (E1, SVM) & $-0{,}37$ & Wilcoxon exacto bilateral & $p=0{,}8438$, $p_{\mathrm{Holm}}=1{,}0000$ \\
 \addlinespace
-Margen vs.\ aleatorio (E1, SVM) & $+1{,}66$ & Wilcoxon exacto bilateral & $p=0{,}0312$ sin ajuste \\
+Margen vs.\ aleatorio (E1, SVM) & $+1{,}66$ & Wilcoxon exacto bilateral & $p=0{,}03125$, $p_{\mathrm{Holm}}=0{,}125$ \\
 \addlinespace
 Margen vs.\ directo (E1, SVM) & $+0{,}01$ & Cota retrospectiva & Límite inferior 95\,\%: $-0{,}13$ pp \\
 \addlinespace
@@ -650,7 +650,7 @@ Comparación & Resultado medio & Alcance \\
 \midrule
 Cascada frente a uso directo (Tabla~\ref{tab:rgb-independiente}) & $-73{,}29$\,\% de tiempo y $-0{,}0023$ pp & Medición por imagen en el equipo evaluado, con dos reajustes en Soil.\\
 \addlinespace
-Margen frente a azar (Tabla~\ref{tab:contrastes-margen}) & $+1{,}66$ pp & Igual número de consultas en E1. Contraste exploratorio sin ajuste por multiplicidad.\\
+Margen frente a azar (Tabla~\ref{tab:contrastes-margen}) & $+1{,}66$ pp & Igual número de consultas en E1. Con cuatro contrastes, $p_{\mathrm{Holm}}=0{,}125$.\\
 \addlinespace
 Top-4 frente a Completa-22 (Tabla~\ref{tab:top4}) & $-0{,}31$ pp & El cuarteto usa cerca del 15\,\% de las coordenadas de la concatenación completa.\\
 \addlinespace
@@ -673,7 +673,7 @@ Elegimos cuatro bloques tras examinar la curva de prueba y fijamos el orden con 
 
 \section{Conclusión}
 
-La cascada redujo el tiempo medio de clasificación en las 27 condiciones evaluadas. Con igual peso por conjunto, el ahorro fue del 73,29\,\% y la diferencia de exactitud frente al uso directo fue de $-0{,}0023$ puntos porcentuales. La ventaja del margen frente al azar (1,66 puntos en E1) indica que la elección de las imágenes importa incluso cuando se mantiene fijo el número de consultas al cuarteto.
+La cascada redujo el tiempo medio de clasificación en las 27 condiciones evaluadas. Con igual peso por conjunto, el ahorro fue del 73,29\,\% y la diferencia de exactitud frente al uso directo fue de $-0{,}0023$ puntos porcentuales. Con igual número de consultas, el margen superó al azar en los seis conjuntos de E1. La ventaja media de 1,66 puntos es exploratoria ($p_{\mathrm{Holm}}=0{,}125$ con cuatro contrastes).
 
 La evidencia sobre qué descriptores combinar es menos concluyente. Al agrupar por muestra física en la validación interna de KTH-TIPS2-b, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos (Tabla~\ref{tab:sintesis}). Además, elegimos $k=4$ tras examinar resultados de prueba. Para evaluar la cascada en una aplicación concreta proponemos fijar de antemano la pérdida de exactitud admisible y el plazo por imagen, y comprobar ambos en datos nuevos con el equipo de destino.
 
