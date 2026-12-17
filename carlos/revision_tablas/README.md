@@ -28,3 +28,9 @@ La Tabla 21 distingue las dos rutas de E1 del panel en línea de la Tabla 17 y d
 Ejecutar `python3 carlos/revision_tablas/contrastes.py` desde la raíz con Python 3.10 o posterior. El script coteja la pertenencia de la etapa inicial al cuarteto y las 630 activaciones del pliegue 0 de CUReT. Para los cuatro contrastes de la tabla 6 enumera las 64 asignaciones de signo de las seis diferencias por conjunto. Usa las medias archivadas con seis decimales para Completa-22 y los registros por condición para las demás políticas. Verifica que no haya ceros ni empates de rango.
 
 La familia original incluye el uso directo, la cascada restringida a ResNet-50 y Completa-22. El análisis de sensibilidad añade el control aleatorio sin modificar las predicciones ni la familia original. Para ese control, Holm da 0,125 a partir de 0,03125. La ventaja media observada de 1,66 puntos se interpreta de forma exploratoria.
+
+## Dos ediciones del mismo artículo
+
+La [edición de lectura](../lectura.pdf) conserva las ocho tablas y siete figuras del texto principal y reúne los datos de acceso, las declaraciones y las referencias citadas en las dos últimas páginas. Las referencias en verde corresponden a los apéndices de la [edición completa](../main_topk_margen.pdf).
+
+Para actualizar ambas, editar únicamente main.tex y compilarlo en carlos con pdfLaTeX, BibTeX y las pasadas necesarias de pdfLaTeX. Con main.aux actualizado, ejecutar `python3 lectura.py` en ese mismo directorio. Compilar lectura.tex con la misma secuencia. Revisar la guía de páginas del material complementario si cambia la paginación del documento completo.

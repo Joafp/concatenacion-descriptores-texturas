@@ -153,7 +153,7 @@ Abordamos primero la selección. Un descriptor que clasifica bien por sí solo p
 
 Estudiamos después cuándo conviene calcular la concatenación. Fijamos $k=4$ tras examinar una curva de exactitud en prueba, por lo que esta elección es exploratoria. Siguiendo el principio de asignar cómputo según la confianza de una primera decisión \citep{wang2018idk}, usamos la diferencia entre las dos puntuaciones más altas de una SVM inicial. Si el margen es pequeño, la cascada calcula los bloques que faltan y consulta el mismo clasificador Top-4 que se usa en la ruta directa.
 
-Para saber si el margen identifica las imágenes que más se benefician de una segunda evaluación, comparamos dos reglas. Una envía al cuarteto las imágenes de margen pequeño. La otra elige al azar el mismo número de imágenes. Ambas usan los mismos clasificadores. Así podemos atribuir la diferencia de exactitud a la forma de distribuir las consultas. Para medir el ahorro de tiempo, en cambio, comparamos la cascada con la ruta que calcula los cuatro descriptores en cada imagen. Cronometramos ambas rutas desde la lectura del archivo hasta la predicción.
+El aporte del trabajo es separar dos efectos que una comparación de tiempos por sí sola deja sin resolver. Para estimar cuánto aporta elegir bien las imágenes, comparamos el margen con una asignación aleatoria que consulta el cuarteto el mismo número de veces. Para medir el ahorro efectivo, comparamos la cascada con el uso del cuarteto en todas las imágenes y cronometramos desde la lectura del archivo hasta la predicción.
 
 \section{Trabajos relacionados}
 
@@ -163,7 +163,7 @@ Los métodos recientes difieren en qué señales reúnen y en el trabajo necesar
 
 Las cascadas y las salidas tempranas asignan cómputo según la entrada \citep{viola2001rapid,teerapittayanon2016branchynet,han2021dynamic}. En las cascadas IDK, la confianza o la entropía del primer modelo permiten decidir si se consulta un modelo más costoso \citep{wang2018idk}. Los trabajos sobre adquisición de características asignan un costo a obtener cada entrada \citep{xu2012greedy,ma2019eddi}. Por ejemplo, \citet{nan2017adaptive} ajustan conjuntamente un clasificador de bajo costo y una compuerta para aproximar un modelo más costoso. En clasificación selectiva, el riesgo se estudia sobre las predicciones aceptadas a distintos niveles de cobertura \citep{geifman2017selective}.
 
-En nuestro estudio, dos decisiones de ejecución condicionan la comparación. Primero, si el descriptor inicial pertenece al cuarteto, reutilizamos su vector al activar la segunda etapa. Segundo, la cascada y el uso directo comparten el clasificador conjunto. Esto permite localizar los desacuerdos en las salidas tempranas y contrastar el margen con una asignación aleatoria sin cambiar los clasificadores ni la cantidad de consultas.
+En nuestro caso, el margen de una SVM determina cuándo obtener más descriptores de textura. El clasificador conjunto es el mismo en ambas rutas. Si la cascada lo consulta, reutiliza el vector inicial siempre que forme parte del cuarteto. Si conserva la predicción inicial, podemos comprobar si calcular los descriptores restantes habría corregido un error o sustituido un acierto por un error. Así podemos distinguir el beneficio de una segunda evaluación de su costo en tiempo por imagen.
 
 \section{Método de concatenación y activación por margen}
 
@@ -659,11 +659,13 @@ Top-$k$ frente a GFS (Tabla~\ref{tab:topk22variable}) & $+0{,}45$ pp & La media 
 \end{tabular}
 \end{table}
 
-En ninguna de las 25.021 salidas tempranas la cascada tardó más que el uso directo. Al intervenir el cuarteto, sí tardó más en 3.797 de 6.963 pares. Una aplicación con más imágenes de margen pequeño podría ahorrar menos tiempo. Si cada consulta tiene un plazo, importa además la cola de la distribución. En un pliegue de CUReT aumentó el percentil 99 pese a la reducción del tiempo medio.
+La cascada fue más lenta en 3.797 de las 6.963 consultas al cuarteto y en ninguna de las 25.021 salidas tempranas. Con más imágenes de margen pequeño cabría esperar un ahorro menor. Si hay un plazo por consulta, también importa el percentil 99, que aumentó en un pliegue de CUReT pese al descenso de la media.
 
-Soil tuvo la ruta directa más rápida (89,76 ms) y el menor ahorro relativo (59,26\,\%). Para anticipar el ahorro conviene considerar tanto la frecuencia de activación como el costo del descriptor inicial en relación con el cuarteto. Aislar el costo temporal de cada extractor requeriría medirlo por separado en las mismas condiciones.
+Soil tuvo la ruta directa más rápida (89,76 ms) y el menor ahorro relativo (59,26\,\%). El ahorro depende tanto de la frecuencia de activación como del costo inicial en relación con el cuarteto. Aislar el tiempo de cada extractor requeriría medirlo por separado.
 
-El margen permite dirigir las consultas hacia errores que el cuarteto puede corregir, aunque también puede reemplazar un acierto por un error. En Outex, la segunda etapa corrigió 28 errores e introdujo cinco en E1. Frente a la primera etapa sola, la cascada ganó así 23 aciertos. Frente al uso directo perdió dos, porque las salidas tempranas omitieron tres correcciones posibles y preservaron un acierto (Tabla~\ref{tab:e1-cambios}). Esta distinción explica por qué superar al azar a igual número de consultas no garantiza alcanzar la exactitud del cuarteto.
+¿Por qué funcionó el margen? En los seis conjuntos, la primera etapa cometió más errores en el cuartil de menor margen y Top-4 redujo el error en ese grupo. En DTD, por ejemplo, la tasa bajó del 44,85 al 34,89\,\%, pero en el cuartil siguiente Top-4 cometió 27 errores más (Apéndice~\ref{app:margen-errores}). Los cuartiles describen los resultados de prueba. El umbral se eligió en entrenamiento.
+
+En Outex, consultar el cuarteto corrigió 28 errores e introdujo cinco. La cascada ganó 23 aciertos frente a la primera etapa y perdió dos frente al uso directo, porque las salidas tempranas omitieron tres correcciones y preservaron un acierto (Tabla~\ref{tab:e1-cambios}).
 
 La posición en el ordenamiento individual no mide cuánto depende la SVM de cada bloque. En DTD, anular el cuarto bloque redujo la exactitud media en 2,99 puntos, frente a 0,85 al anular el primero. En Outex, al retirar BEiTv2-B, la dirección del cambio dependió de si reajustamos la SVM (Apéndice~\ref{app:retirar}). Estos controles se limitan al cuarteto de E1. La ventaja de la búsqueda secuencial con ocho bloques en Outex requiere un análisis propio.
 
