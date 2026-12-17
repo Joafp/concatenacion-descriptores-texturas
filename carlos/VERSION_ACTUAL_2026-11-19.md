@@ -7,7 +7,7 @@ registra las decisiones de reporte y el estado del experimento físico de E1.
 
 ## Fuente recibida el 19 de noviembre
 
-El usuario entregó [main_actual_2026-11-19.tex](main_actual_2026-11-19.tex) como la versión actual del paper. Es una copia exacta del archivo recibido; SHA-256 `5de5c8d9879abbc270b0d2e38ef1236f066acde4670b70304a4ee67989a20d7e`. No se ha modificado su contenido ni sustituido `main.tex`, que se preserva como versión anterior de referencia.
+El usuario entregó [main_actual_2026-11-19.tex](historico/main_actual_2026-11-19.tex) como la versión actual del paper. Es una copia exacta del archivo recibido; SHA-256 `5de5c8d9879abbc270b0d2e38ef1236f066acde4670b70304a4ee67989a20d7e`. No se ha modificado su contenido ni sustituido `main.tex`, que se preserva como versión anterior de referencia.
 
 El archivo declara plantilla Elsevier CAS Single Column, `references.bib` y gráficos bajo `figures/`. Se preparó una [copia compilada para revisión](../results/analysis/paper_actual_20261119_v1/main.pdf), sin modificar el TEX recibido. Las ocho imágenes KTH no estaban en las rutas declaradas: se reconstruyeron en la copia a partir de las predicciones archivadas y del manifiesto de imágenes, respetando la selección descrita en la leyenda y verificando los hashes. La [procedencia por imagen](../results/analysis/paper_actual_20261119_v1/provenance.json) registra IDs y archivos fuente. La clase y el gráfico de concatenación se copiaron de `paper/articulo/borrador_profesor/` y la bibliografía de `carlos/references.bib`.
 
@@ -15,7 +15,7 @@ El PDF contiene 28 páginas; se revisaron todas en una hoja de contacto y se ins
 
 ## Actualización: DeepLumina B
 
-La versión para revisión [main_actual_2026-11-19_deeplumina_v2.tex](main_actual_2026-11-19_deeplumina_v2.tex) incorpora por separado la variante B escalada y conserva A y sus reservas. El original entregado permanece intacto. La tabla se generó a partir de la [auditoría](../results/analysis/deeplumina_carlos_online_audit_20261119_v1/datasets.csv). PDF de revisión: [main.pdf](../results/analysis/paper_actual_deeplumina_20261119_v2/main.pdf).
+La versión para revisión [main_actual_2026-11-19_deeplumina_v2.tex](historico/main_actual_2026-11-19_deeplumina_v2.tex) incorpora por separado la variante B escalada y conserva A y sus reservas. El original entregado permanece intacto. La tabla se generó a partir de la [auditoría](../results/analysis/deeplumina_carlos_online_audit_20261119_v1/datasets.csv). PDF de revisión: [main.pdf](../results/analysis/paper_actual_deeplumina_20261119_v2/main.pdf).
 
 **Importante:** al actualizar `main` se recibió un [manuscrito de Carlos](main.tex) con cambios adicionales sobre E4, E5 y ablaciones (commit `cc8e2e4`). Esa versión y la v2 de DeepLumina parten de textos diferentes; todavía hay que integrar y revisar ambos conjuntos de cambios para obtener un único paper actualizado. No presentar esta v2 como si ya incluyera los cambios nuevos de Carlos.
 
@@ -55,9 +55,9 @@ Joaquín confirmó los tres arreglos del commit `c321bfa`:
 - «fuera de fold (OOF)»;
 - la sensibilidad que saca un dataset por vez.
 
-La definición se agregó también a [main_en.tex](main_en.tex). Ambas versiones suman el apéndice «Análisis por clase y dispersión entre condiciones», con tres elementos:
+La definición se agregó también a [main_en.tex](historico/main_en.tex). Ambas versiones suman el apéndice «Análisis por clase y dispersión entre condiciones», con tres elementos:
 - media ± DE y kappa de E1;
 - matrices de confusión de FMD y KTH-TIPS2-b;
 - ejemplos de algodón y lino.
 
-[main_topk_margen.pdf](main_topk_margen.pdf) se regeneró con pdfLaTeX (21 páginas) y [main_topk_margen_en.pdf](main_topk_margen_en.pdf) con XeLaTeX (34 páginas). Como todavía no hubo ediciones en Overleaf, el repositorio es la fuente vigente.
+[main_topk_margen.pdf](main_topk_margen.pdf) se regeneró con pdfLaTeX (21 páginas) y [main_topk_margen_en.pdf](historico/main_topk_margen_en.pdf) con XeLaTeX (34 páginas). Como todavía no hubo ediciones en Overleaf, el repositorio es la fuente vigente.

@@ -3,16 +3,22 @@
 Tesis de grado de Carlos Ayala y Joaquín Delgado, Facultad Politécnica de la
 Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
 
-## Revisión compartida del 17 de diciembre de 2026
+## Artículo para revisión y envío
 
-| Documento | Lectura | Fuente |
-|---|---|---|
-| Artículo de revista en español | [PDF](carlos/main_topk_margen.pdf) | [LaTeX](carlos/main.tex) |
-| Artículo de revista en inglés | [PDF](carlos/main_topk_margen_en.pdf) | [LaTeX](carlos/main_en.tex) |
-| Tesis | [PDF](paper/tesis.pdf) | [LaTeX](paper/tesis.tex) |
-| Artículo de conferencia LNCS, edición separada | [PDF](paper/conferencia/main.pdf) | [LaTeX](paper/conferencia/main.tex) |
+[Leer el artículo completo](carlos/main_topk_margen.pdf) · [Editar la fuente única](carlos/main.tex)
 
-Para colaborar, crear una rama desde la última versión de `main`. Compilar desde el directorio de cada fuente con pdfLaTeX para la tesis y el artículo en español, y XeLaTeX para el artículo en inglés. Ejecutar BibTeX tras la primera pasada y repetir dos veces el motor elegido.
+Las observaciones del tutor se incorporan en este mismo manuscrito. Los apéndices, las declaraciones y las referencias forman parte del artículo. Para compilar y empaquetar desde la raíz del repositorio, ejecutar
+
+    cd carlos
+    pdflatex -halt-on-error main.tex
+    bibtex main
+    pdflatex -halt-on-error main.tex
+    pdflatex -halt-on-error main.tex
+    cp main.pdf main_topk_margen.pdf
+    cd ..
+    python3 scripts/package_topk_journal.py articulo.zip
+
+La [tesis](paper/tesis.pdf) conserva su [propia fuente](paper/tesis.tex).
 
 La [revisión científica y guía de defensa](docs/revision_20261217/README.md) analiza los errores pareados y la latencia de las consultas más lentas. Al retirar un conjunto por vez, el ahorro medio varió entre 72,79 % y 74,20 %. La diferencia de exactitud cambió de signo.
 

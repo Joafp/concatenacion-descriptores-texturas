@@ -1,3 +1,5 @@
+> Registro histórico de noviembre. Para preparar el artículo vigente, usar [main.tex](../main.tex) y seguir las [instrucciones actuales](../../README.md). Las indicaciones de empaquetado de noviembre quedaron reemplazadas.
+
 # Revisión editorial para revista
 
 **Candidato de referencia:** Pattern Recognition. El alcance editorial admite contribuciones originales de metodología y aplicación con respaldo en la literatura de reconocimiento de patrones. La contribución defendible aquí es la evaluación pareada de cuándo adquirir bloques adicionales para clasificar texturas. El ranking individual, las cascadas y el uso del margen tienen antecedentes. La sección de trabajos relacionados coteja el costo por modelo de IDK y la compuerta aprendida de Nan y Saligrama con la adquisición de bloques reutilizables y el control pareado de este estudio. [Wang et al.](https://arxiv.org/pdf/1706.00885) · [Nan y Saligrama](https://papers.nips.cc/paper_files/paper/2017/file/d9ff90f4000eacd3a6c9cb27f78994cf-Paper.pdf) [Alcance editorial](https://shop.elsevier.com/journals/pattern-recognition/0031-3203)
@@ -19,7 +21,7 @@ La [versión en español](../main_topk_margen.pdf) conserva el formato de revisi
 
 - [Highlights](Highlights.txt). Cuatro puntos editables de hasta 85 caracteres, conforme a la guía general de Elsevier. La guía de Pattern Recognition los requiere. [Instrucciones generales sobre highlights](https://www.elsevier.support/publishing/answer/how-do-i-include-highlights-with-my-manuscript)
 - [Borrador de carta editorial](COVER_LETTER_DRAFT.md). Para revisión y firma de los autores antes de remitirla. Las confirmaciones sobre autoría, exclusividad, conflictos y financiamiento corresponden a los autores.
-- El [manuscrito](../main_en.tex) documenta la ventana cronometrada de la evaluación online, los calentamientos, las llamadas del panel primario y la agregación. Se verificó contra el [ejecutor](../../scripts/benchmark_local_single_image.py) y la [auditoría de cobertura](../../results/analysis/blocker_resolution_20261101/full_panel_online_v1/coverage.json).
+- El [manuscrito](../historico/main_en.tex) documenta la ventana cronometrada de la evaluación online, los calentamientos, las llamadas del panel primario y la agregación. Se verificó contra el [ejecutor](../../scripts/benchmark_local_single_image.py) y la [auditoría de cobertura](../../results/analysis/blocker_resolution_20261101/full_panel_online_v1/coverage.json).
 
 ## Pendientes de envío
 
