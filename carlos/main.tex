@@ -933,7 +933,7 @@ Frente a Top-4 directo, cada ensamble de uso directo mejoró la exactitud en nue
 \FloatBarrier
 \subsection{Exactitud del panel por conjunto}
 
-La Tabla~\ref{tab:publicados} presenta el porcentaje de imágenes correctamente clasificadas por nuestras políticas en las particiones de la Tabla~\ref{tab:panel}. Las adaptaciones locales de Neshov, HyTexNet y DeepLumina quedan fuera de esta tabla. El Apéndice~\ref{app:publicados-otro} compara las cifras publicadas por esos autores según el protocolo de cada trabajo.
+La Tabla~\ref{tab:publicados} presenta el porcentaje de imágenes correctamente clasificadas por nuestras políticas en las particiones de la Tabla~\ref{tab:panel}. El Apéndice~\ref{app:adaptaciones} contrasta estas políticas con adaptaciones locales de métodos de referencia. El Apéndice~\ref{app:publicados-otro} compara las cifras publicadas según el protocolo de cada trabajo.
 
 \begin{table}[pos=htbp]\centering\small
 \caption{Exactitud (\%) de nuestras políticas en las particiones del panel en línea (Tabla~\ref{tab:panel}), no en el archivo estático de la Tabla~\ref{tab:top4}. Con SVM, Top-4 es el cuarteto de los 22 descriptores medido en esas llamadas. En Outex, el Top-4 ResMLP del panel es 92,94, igual que el Top-4 SVM, y distinto del 93,68 estático. En Soil, el Top-4 SVM del panel es 91,58 y el del archivo estático es 92,72. Ens.\ es la política medida en línea que rescata con un ensamble, distinta de la cascada de cuarteto fijo. Las cifras publicadas por otros autores no están en esta tabla.}
@@ -1050,11 +1050,9 @@ En las 15 condiciones de Soil del panel con ensamble, al extraer de nuevo los bl
 
 La Tabla~\ref{tab:publicados-otro} separa la comparación entre las dos rutas de E1 de los resultados publicados. Dentro de E1, ambas rutas clasifican las mismas observaciones. Entre trabajos cambian las particiones, el preentrenamiento y, en algunos casos, las imágenes disponibles. Por ello, la diferencia entre filas de distintos estudios no permite aislar el efecto del método.
 
-En FMD, la \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/f178b1b3db748593610fcea0c38ef230aef30ba7/results/analysis/neshov_paperlike_fmd_10x10_consolidated_20261103_v1}{adaptación local del método de Neshov} alcanzó un $94{,}22\pm0{,}40$\,\% (media y desviación estándar muestral de diez repeticiones de diez pliegues). Aunque coincide el número de repeticiones y pliegues, la implementación local no garantiza los mismos repartos ni los mismos pesos que en el artículo original.
+En FMD, Neshov usó diez repeticiones de validación cruzada de diez pliegues, AsTexNet promedió diez repartos 50/50 y DeepLumina usó un reparto 80/20. En KTH-TIPS2-b, AsTexNet entrenó con tres muestras físicas por clase y evaluó la cuarta. HyTexNet reservó para entrenamiento un tercio de las imágenes seleccionado por condiciones de adquisición. En DTD, Neshov utilizó las diez particiones oficiales, HyTexNet repartos aleatorios y DeepLumina un reparto 80/20. Para CUReT, RGB Pixel N-grams empleó imágenes en color y validación cruzada de diez pliegues. El panel propio usa imágenes grises y separa condiciones de captura. En Outex, la evaluación de RGB Pixel N-grams y la nuestra comparten la partición oficial. El Apéndice~\ref{app:adaptaciones} distingue el histograma original del bloque de 256 dimensiones que emplea nuestra biblioteca, obtenido mediante hash, SVD ajustada en entrenamiento y normalización.
 
-En FMD, Neshov usó diez repeticiones de validación cruzada de diez pliegues, AsTexNet promedió diez repartos 50/50 y DeepLumina usó un reparto 80/20. En KTH-TIPS2-b, AsTexNet entrenó con tres muestras físicas por clase y evaluó la cuarta. HyTexNet reservó para entrenamiento un tercio de las imágenes seleccionado por condiciones de adquisición. En DTD, Neshov utilizó las diez particiones oficiales, HyTexNet repartos aleatorios y DeepLumina un reparto 80/20. Para CUReT, RGB Pixel N-grams empleó imágenes en color y validación cruzada de diez pliegues. El panel propio usa imágenes grises y separa condiciones de captura. En Outex se comparte la partición oficial. El artículo informa 96,3\,\% tras elegir el mejor de tres clasificadores. Con su SVM lineal ($C=1$) y el histograma de frecuencias de la implementación 1, sin normalizar, la misma partición acierta 655 de 680 imágenes (96,32\,\%). El bloque de la biblioteca sigue siendo el vector de 256 dimensiones, con hash, SVD ajustada en el entrenamiento y norma por bloque. Esa reproducción no reemplaza las celdas de las tablas.
-
-Al concatenar ese histograma crudo con los demás bloques guardados de la biblioteca, las 680 predicciones coinciden con las del histograma solo. Al normalizar el histograma por bloque, la concatenación acierta 656 imágenes.
+Al concatenar el histograma sin normalizar de la implementación 1 con los demás bloques guardados de la biblioteca, las 680 predicciones coinciden con las del histograma solo. Al normalizar el histograma por bloque, la concatenación acierta 656 imágenes.
 
 En DTD, quitar la norma por bloque al Top-4 SVM baja la media de los diez repartos de 87,03\,\% a 84,85\,\%. En los repartos 7 y 9, el ajuste sin norma no convergió tras 10.000 iteraciones.
 
@@ -1079,18 +1077,77 @@ HyTexNet & 73,2 & -- & -- & -- & -- & 99,79 \\
 Neshov (BEiTv2) & $82{,}0\pm0{,}9$ & $96{,}7\pm1{,}9$ & -- & -- & 94,5 & $96{,}8\pm2{,}5$ \\
 Scabini (BEiTv2-B/16) & $79{,}1\pm2{,}8$ & $90{,}9\pm4{,}6$ & -- & $91{,}6\pm1{,}8$ & -- & $93{,}7\pm1{,}2$ \\
 RGB Pixel N-grams & -- & -- & 96,2 & 96,3 & -- & -- \\
-DeepLumina & 73,63 & 90,15 & -- & -- & -- & -- \\
+DeepLumina & $73{,}63\pm0{,}5$ & $90{,}15\pm1{,}2$ & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular*}
 
 \smallskip
 \begin{minipage}{.99\linewidth}\footnotesize
-HiPerViT \citep[Tabla~1]{desa2026hipervit}, AsTexNet \citep[Tabla~4]{gupta2026astexnet} e HyTexNet \citep[Tabla~1 y Sección~4.5]{gupta2026hytexnet} emplean sus propios protocolos. Las filas de BEiTv2 corresponden a la agregación de capas \citep[Tabla~3]{neshov2025aggregation} y al modelo congelado con preentrenamiento en ImageNet-21k \citep[Tabla~3]{scabini2025survey}. Las dos últimas filas proceden de RGB Pixel N-grams \citep[Tabla~5]{paiva2023rgb} y DeepLumina \citep[Tablas~4--5]{simon2022deeplumina}.
+HiPerViT \citep[Tabla~1]{desa2026hipervit}, AsTexNet \citep[Tabla~4]{gupta2026astexnet} e HyTexNet \citep[Tabla~1 y Sección~4.5]{gupta2026hytexnet} emplean sus propios protocolos. Las filas de BEiTv2 corresponden a la agregación de capas \citep[Tabla~3]{neshov2025aggregation} y al modelo congelado con preentrenamiento en ImageNet-21k \citep[Tabla~3]{scabini2025survey}. Las dos últimas filas proceden de RGB Pixel N-grams \citep[Tabla~5]{paiva2023rgb} y DeepLumina \citep[Tablas~4--5 y 9--10]{simon2022deeplumina}.
 \end{minipage}
 \end{table}
 \FloatBarrier
 
+\clearpage
+\section{Reproducción de resultados y adaptaciones locales}\label{app:adaptaciones}
+
+\subsection{Qué resultados se pudieron recuperar}
+
+En Outex, los dos histogramas RGB Pixel N-grams alcanzan la exactitud publicada al redondear a un decimal (Tabla~\ref{tab:aproximaciones}). La fuente informa valores agregados \citep[Tabla~4]{paiva2023rgb}, lo que impide cotejar las predicciones imagen por imagen.
+
+\begin{table}[pos=htbp]\centering\small
+\caption{Exactitud publicada y obtenida localmente (\%). En Outex se usaron histogramas sin normalizar y una SVM lineal con $C=1$. En FMD la dispersión local es la desviación estándar muestral entre diez repeticiones. Las diferencias de protocolo impiden atribuir las brechas al método.}
+\label{tab:aproximaciones}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrl@{}}
+\toprule
+Método & Conjunto & Publicada & Local & Evaluación local\\
+\midrule
+RGB N-gramas 1 & Outex & 96,3 & 96,32 & 655 aciertos de 680\\
+RGB N-gramas 2 & Outex & 95,3 & 95,29 & 648 aciertos de 680\\
+Neshov & FMD & $96{,}7\pm1{,}9$ & $94{,}22\pm0{,}40$ & 10 repeticiones de 10 pliegues\\
+HyTexNet & KTH-TIPS2-b & 99,79 & 93,91 & 3.168 imágenes de prueba\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En FMD usamos las semillas de \citet{neshov2025aggregation}, de 42 a 420 en pasos de 42. Cada repetición promedia diez pliegues sobre las mismas 1.000 imágenes. Faltan los índices originales para confirmar los repartos.
+
+En KTH-TIPS2-b entrenamos con dos poses, tres iluminaciones y seis escalas \citep{gupta2026hytexnet}. Elegimos localmente las poses y escalas. Las 44 muestras físicas aparecen en entrenamiento y prueba. Al separar las muestras en el panel común, HyTex obtuvo un 83,92\,\% de exactitud. La diferencia entre protocolos no permite aislar el efecto de compartir muestras.
+
+\subsection{Comparación sobre las mismas observaciones de prueba}
+
+\begin{table}[pos=htbp]\centering\small
+\caption{Exactitud media (\%) por conjunto en el panel en línea. Cada condición pesa lo mismo dentro de su conjunto. Las dos primeras políticas usan SVM. El ensamble por margen corresponde a la Tabla~\ref{tab:publicados} y difiere de la cascada de E1. Lumina A y B son variantes de DeepLumina. El guion indica cobertura parcial (9/10).}
+\label{tab:adaptaciones}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Políticas propias} & \multicolumn{5}{c}{Adaptaciones locales}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-9}
+Conjunto & Cond. & Top-4 & Ensamble & Neshov & HyTex & 6LBP+dCellNN & Lumina A & Lumina B\\
+\midrule
+DTD & 10 & 87,03 & 86,86 & 80,27 & 62,60 & 22,47 & -- & 70,55 \\
+FMD & 15 & 98,23 & 97,77 & 94,20 & 74,17 & 27,10 & 85,53 & 85,63 \\
+CUReT & 2 & 99,86 & 99,84 & 99,39 & 98,31 & 70,99 & 98,81 & 98,88 \\
+Outex & 1 & 92,94 & 92,94 & 92,21 & 89,56 & 64,71 & 91,03 & 90,74 \\
+Soil & 15 & 91,58 & 92,22 & 90,82 & 85,09 & 46,84 & 86,14 & 86,20 \\
+KTH-TIPS2-b & 4 & 95,75 & 94,15 & 92,82 & 83,92 & 60,73 & 87,98 & 88,28 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Verificamos que los índices y etiquetas de prueba coinciden con los de Top-4 en cada condición disponible. Cada método completo cubre 47 condiciones y 36.264 observaciones. Las sesiones y el entrenamiento difieren entre métodos.
+
+Neshov combina cuatro capas de BEiTv2 congelado (3.072 rasgos) con un perceptrón multicapa. El 94,20\,\% en FMD resume 15 condiciones, frente a las 100 de la Tabla~\ref{tab:aproximaciones}. HyTex reúne 514 rasgos locales y 1.024 de DenseNet-121 congelada. La adaptación de \citet{chang2024cellnn} reúne seis escalas de patrones binarios locales y contornos de dCellNN (768 rasgos).
+
+DeepLumina combina rasgos de ResNet-101 de la imagen RGB y su luminancia \citep{simon2022deeplumina}. En A, 1.653 de 2.441 SVM binarias alcanzaron el límite de 10.000 iteraciones. B estandarizó los rasgos a partir del entrenamiento y elevó el límite a 100.000. Ninguna de sus 2.525 SVM lo alcanzó. Ambos cambios se aplicaron juntos. En FMD informamos las 15 condiciones de cada variante para evitar que un pliegue favorable sugiera una concordancia artificial con el 90,15\,\% publicado.
+
+\FloatBarrier
+
 \section*{Disponibilidad de datos y código}
+
+El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/carlos/replicas}{suplemento de las Tablas~\ref{tab:aproximaciones} y~\ref{tab:adaptaciones}} incluye la exactitud, su dispersión entre condiciones, el macro-F1 y los tiempos de las llamadas por método y conjunto. Los tiempos proceden de distintas sesiones y se presentan con fines descriptivos.
 
 La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{versión archivada del repositorio} conserva el código, las predicciones y los registros de tiempo del estudio inicial. La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/5095398311a4759e05563f159bd7ebc6f0d828f4/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica los manifiestos de los seis conjuntos. El programa \nolinkurl{scripts/verify_topk_paper_evidence.py} permite recalcular las métricas y los costos proyectados de E1, así como verificar los registros y las métricas del panel de 94 condiciones con la biblioteca estándar de Python. Repetir la inferencia requiere las imágenes, los pesos de los modelos y el entorno de ejecución. La campaña independiente dispone de un \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/7aa01f7760a0ddffb94f92c9f01d7bfea3d00d56/docs/revision_20261216/campana27}{resumen por condición y un informe de integridad}.
 
