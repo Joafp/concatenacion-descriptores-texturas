@@ -16,7 +16,7 @@ Para colaborar, crear una rama desde la última versión de `main`. Compilar des
 
 La [campaña RGB independiente](docs/revision_20261216/campana27/contraste.csv) cubrió 27 condiciones y 31.984 pares. Con igual peso por conjunto, la media bajó de 244,95 a 65,43 ms (73,29 %). La exactitud pasó de 0,944449 a 0,944426. La [auditoría de reanudación](docs/revision_20261216/campana27/auditoria_reanudacion.json) separa Soil reconstruido y CUReT histórico.
 
-Quedan dos preguntas para revisión conjunta. ¿Se conserva el estado original del pooler de ViT-B/16 de Soil o la receta que produjo sus vectores? ¿Qué pasos de cálculo explican las diferencias de puntuación frente a E1? Mantener los resultados históricos separados de las mediciones independientes. Para revisar las citas, consultar la [auditoría bibliográfica](docs/revision_20261216/bibliografia/AUDITORIA.md).
+La [reconstrucción de E1](revision_20261216/origen_e1/README.md) reproduce exactamente las 6.607.576 puntuaciones archivadas, las clases y las decisiones de activación. Requiere las matrices y los modelos locales, que no se distribuyen con el script. Queda por identificar el [estado histórico de ViT en Soil](revision_20261216/procedencia_soil.md) y aislar el origen de las [diferencias al extraer desde RGB](revision_20261216/precision_e1.md). Mantener los resultados históricos separados de las mediciones independientes. Para revisar las citas, consultar la [auditoría bibliográfica](docs/revision_20261216/bibliografia/AUDITORIA.md).
 
 ## Pregunta de investigación
 
