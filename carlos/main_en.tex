@@ -394,6 +394,10 @@ The independent campaign covered all 27 SVM conditions with seed 42 and timed bo
 
 To check the E1 computation, we reconstructed test scores from the original row-normalized feature matrices and archived SVM heads without refitting. Across 27 conditions and 127 heads, all 6,607,576 scores matched the archive (maximum absolute difference of zero). All predicted classes and routing decisions also matched. This check starts from stored features and leaves exact reproduction of the RGB extraction step open.
 
+A post hoc check compared the direct route with E1 at 16 evenly spaced positions per condition. None of the 1,728 normalized block vectors matched exactly. In the 25 conditions with unchanged heads, weighting the block differences by the SVM coefficients accounted for the score differences with an absolute residual below $1.38\times10^{-14}$. We excluded the two Soil folds with refitted heads from this decomposition.
+
+In a SigLIP check on 16 shared training images from DTD fold 0, the maximum absolute component error relative to the archive was $7.42\times10^{-3}$ at batch sizes 1 and 32 and $6.97\times10^{-6}$ at size 16. The batch of 32 included 16 additional training images. Both runs at each size matched each other exactly. None of the sizes reproduced the archived vectors exactly.
+
 Table~\ref{tab:rgb-independiente} averages conditions within each dataset. Giving the six datasets equal weight yields accuracy 0.944449 for direct use and 0.944426 for margin routing. Mean time fell from 244.95 to 65.43 ms per image, a 73.29\% reduction in the ratio of means. The mean paired difference was $-179.52$ ms. Margin routing reduced mean time in all 27 conditions, although 11.51\% of pairs were slower with margin under the same aggregation. Eight route changes and seven class changes per arm were observed relative to E1. Score and feature discrepancies limit identity with the historical archive. E1 projections retain their original scope.
 
 \begin{table}[htbp]

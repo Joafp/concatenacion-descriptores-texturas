@@ -134,6 +134,10 @@ La campaña independiente del 16 de diciembre de 2026 (hora de Paraguay) complet
 
 Para comprobar el cálculo de E1, reconstruimos las puntuaciones de prueba con las matrices originales normalizadas por fila y las cabezas SVM archivadas, sin volver a ajustarlas. En 27 condiciones y 127 cabezas, las 6.607.576 puntuaciones coincidieron con las archivadas (diferencia absoluta máxima de cero). También coincidieron todas las clases predichas y las decisiones de activación. Esta verificación comienza en los vectores almacenados y deja abierta la reproducción exacta del extractor a partir de imágenes RGB.
 
+Un diagnóstico posterior comparó la ruta directa con E1 en 16 posiciones equiespaciadas por condición. Ninguno de los 1.728 vectores de bloque coincidió exactamente después de la normalización. En las 25 condiciones con la misma cabeza, la suma de las diferencias de los bloques ponderadas por los coeficientes de la SVM explicó el cambio de puntuaciones con un residuo absoluto inferior a $1{,}38\times10^{-14}$. Se excluyeron de esta descomposición los dos pliegues de Soil con cabezas nuevas.
+
+En un control de SigLIP con 16 imágenes comunes del entrenamiento de DTD (pliegue 0), el error absoluto máximo por componente respecto al archivo fue $7{,}42\times10^{-3}$ con lotes de 1 y 32, y $6{,}97\times10^{-6}$ con lotes de 16. El lote de 32 incluyó otras 16 imágenes de entrenamiento. Las dos repeticiones de cada tamaño fueron idénticas entre sí. Ningún tamaño reprodujo exactamente los vectores archivados.
+
 La Tabla~\ref{tab:rgb-independiente} reúne las medias por condición dentro de cada conjunto. La media equiponderada entre conjuntos pasa de 244,95 a 65,43 ms, una reducción del 73,29\% entre medias. La exactitud pasa de 0,944449 a 0,944426 y macro-F1 de 0,936922 a 0,936956. Los tiempos y las predicciones proceden de las mismas llamadas. Los percentiles por conjunto son promedios de percentiles de condición.
 
 \input{chapters/tabla_rgb_independiente.tex}

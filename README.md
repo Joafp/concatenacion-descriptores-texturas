@@ -18,6 +18,8 @@ La [campaña RGB independiente](docs/revision_20261216/campana27/contraste.csv) 
 
 La [reconstrucción de E1](revision_20261216/origen_e1/README.md) reproduce exactamente las 6.607.576 puntuaciones archivadas, las clases y las decisiones de activación. Requiere las matrices y los modelos locales, que no se distribuyen con el script. Queda por identificar el [estado histórico de ViT en Soil](revision_20261216/procedencia_soil.md) y aislar el origen de las [diferencias al extraer desde RGB](revision_20261216/precision_e1.md). Mantener los resultados históricos separados de las mediciones independientes. Para revisar las citas, consultar la [auditoría bibliográfica](docs/revision_20261216/bibliografia/AUDITORIA.md).
 
+Los [controles de fidelidad desde RGB](revision_20261216/fidelidad_rgb.md) detallan el efecto del tamaño de lote en DTD y los límites de la recuperación de ViT en Soil. Los scripts requieren los artefactos locales. Los protocolos completos y los vectores de control se conservan en el registro local.
+
 ## Pregunta de investigación
 
 ¿Qué compromiso de calidad y dimensión ofrece concatenar los primeros k
