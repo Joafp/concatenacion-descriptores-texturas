@@ -658,11 +658,11 @@ Top-$k$ frente a GFS (Tabla~\ref{tab:topk22variable}) & $+0{,}45$ pp & La media 
 
 En ninguna de las 25.021 salidas tempranas la cascada tardó más que el uso directo. Al intervenir el cuarteto, sí tardó más en 3.797 de 6.963 pares. Una aplicación con más imágenes de margen pequeño podría ahorrar menos tiempo. Si cada consulta tiene un plazo, importa además la cola de la distribución. En un pliegue de CUReT aumentó el percentil 99 pese a la reducción del tiempo medio.
 
-Soil tuvo la ruta directa más rápida (89,76 ms) y el menor ahorro relativo (59,26\,\%). Para anticipar el ahorro conviene considerar tanto la frecuencia de activación como el costo del descriptor inicial en relación con el cuarteto. Aislar el aporte de cada extractor requeriría medirlo por separado en las mismas condiciones.
+Soil tuvo la ruta directa más rápida (89,76 ms) y el menor ahorro relativo (59,26\,\%). Para anticipar el ahorro conviene considerar tanto la frecuencia de activación como el costo del descriptor inicial en relación con el cuarteto. Aislar el costo temporal de cada extractor requeriría medirlo por separado en las mismas condiciones.
 
 El margen permite dirigir las consultas hacia errores que el cuarteto puede corregir, aunque también puede reemplazar un acierto por un error. En Outex, la segunda etapa corrigió 28 errores e introdujo cinco en E1. Frente a la primera etapa sola, la cascada ganó así 23 aciertos. Frente al uso directo perdió dos, porque las salidas tempranas omitieron tres correcciones posibles y preservaron un acierto (Tabla~\ref{tab:e1-cambios}). Esta distinción explica por qué superar al azar a igual número de consultas no garantiza alcanzar la exactitud del cuarteto.
 
-En Outex, al combinar ocho bloques, la búsqueda secuencial superó al ordenamiento individual con ambos clasificadores. Un bloque de rendimiento modesto podría complementar a los mejor clasificados. Comprobarlo exigiría retirar o sustituir cada bloque por separado.
+La posición en el ordenamiento individual no mide cuánto depende la SVM de cada bloque. En DTD, anular el cuarto bloque redujo la exactitud media en 2,99 puntos, frente a 0,85 al anular el primero. En Outex, al retirar BEiTv2-B, la dirección del cambio dependió de si reajustamos la SVM (Apéndice~\ref{app:retirar}). Estos controles se limitan al cuarteto de E1. La ventaja de la búsqueda secuencial con ocho bloques en Outex requiere un análisis propio.
 
 Elegimos cuatro bloques tras examinar la curva de prueba y fijamos el orden con todo el entrenamiento externo antes de generar las predicciones internas para elegir el umbral. Una evaluación en datos nuevos debería fijar de antemano la regla para elegir el tamaño y repetir la selección en cada pliegue interno. Los apéndices~\ref{app:reservas} y~\ref{app:publicados-otro} detallan los límites de reproducción y las diferencias entre protocolos.
 
@@ -1206,7 +1206,60 @@ Cascada & \textit{braided} & \textit{knitted} & \textit{smeared}\\
 \end{figure}
 \FloatBarrier
 
+\section{Sensibilidad a la retirada de un descriptor}\label{app:retirar}
+
+El ordenamiento de Top-4 mide la capacidad de cada descriptor para clasificar por sí solo. Una vez entrenada la SVM conjunta, ¿de cuál depende más su predicción? ¿Qué ocurre si se entrena de nuevo sin ese descriptor? Para distinguir ambas preguntas realizamos dos controles exploratorios sobre el uso directo de Top-4 en E1. Conservamos las particiones y el orden de selección. Los controles no modifican la cascada ni aportan mediciones de tiempo.
+
+\subsection{Anulación de un bloque con la SVM fija}
+
+Verificamos que los vectores almacenados, con normalización $L_2$ por bloque, y las SVM originales reprodujeran las 31.984 predicciones de la ruta directa. Después sustituimos por ceros todas las coordenadas de un bloque por vez. En una SVM lineal, esto elimina la contribución de ese bloque a cada puntuación de clase sin cambiar los restantes términos ni el intercepto.
+
+\begin{table}[pos=htbp]\centering\small
+\caption{Cambio de exactitud en puntos porcentuales al anular una posición del cuarteto original. Un valor negativo indica una pérdida. Se promedian las condiciones de cada conjunto y luego los seis conjuntos. El descriptor que ocupa cada posición puede cambiar entre particiones.}
+\label{tab:anular}
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Conjunto & Primero & Segundo & Tercero & Cuarto\\
+\midrule
+DTD & $-0{,}85$ & $-1{,}27$ & $-0{,}89$ & $-2{,}99$ \\
+FMD & $-0{,}70$ & $-0{,}30$ & $-1{,}00$ & $-0{,}20$ \\
+CUReT & $-0{,}25$ & $-0{,}09$ & $-0{,}09$ & $-0{,}41$ \\
+Outex & $-2{,}21$ & $-2{,}35$ & $-0{,}29$ & $-0{,}59$ \\
+Soil & $-2{,}54$ & $-1{,}84$ & $-0{,}61$ & $-2{,}28$ \\
+KTH-TIPS2-b & $-0{,}42$ & $-1{,}58$ & $-1{,}09$ & $+0{,}06$ \\
+\midrule
+Media & $-1{,}16$ & $-1{,}24$ & $-0{,}66$ & $-1{,}07$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+La exactitud disminuyó en 92 de las 108 intervenciones, aumentó en nueve y se mantuvo en siete (Tabla~\ref{tab:anular}). Las intervenciones comparten observaciones y clasificadores. En las diez particiones de DTD, EVA-02 base ocupó el cuarto puesto y su anulación redujo la exactitud entre 1,60 y 3,99 puntos. Estos cambios describen la dependencia del modelo entrenado. No determinan qué combinación de tres descriptores habría sido preferible al entrenar.
+
+\subsection{Reajuste con tres bloques en Outex}
+
+Elegimos Outex para el segundo control porque en ese conjunto el ordenamiento individual y la búsqueda secuencial habían dado resultados distintos. Para cada omisión, entrenamos una SVM lineal con los otros tres bloques sobre las 680 imágenes de entrenamiento y evaluamos las mismas 680 imágenes de prueba. Mantuvimos $C=1$, la ponderación balanceada y la semilla 42. No incorporamos el quinto descriptor ni repetimos la selección.
+
+\begin{table}[pos=htbp]\centering\small
+\caption{Outex, partición oficial. El cuarteto original acertó 632 de 680 imágenes (92,94\,\%). Las dos columnas de exactitud corresponden a la anulación con la SVM fija y al reajuste sin el bloque. El cambio, las correcciones y las pérdidas comparan el reajuste con el cuarteto original.}
+\label{tab:reajuste}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Bloque omitido & Fija (\%) & Reajustada (\%) & Cambio (pp) & Correcciones & Pérdidas\\
+\midrule
+DINOv2-L & 90,74 & 92,06 & $-0{,}88$ & 4 & 10 \\
+BEiTv2-B & 90,59 & 93,24 & $+0{,}29$ & 14 & 12 \\
+DINOv2-S & 92,65 & 92,94 & 0,00 & 5 & 5 \\
+DINOv2-B & 92,35 & 93,09 & $+0{,}15$ & 6 & 5 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+La mayor pérdida con la SVM fija se produjo al anular BEiTv2-B (16 aciertos menos). Al reajustar sin ese bloque se corrigieron 14 errores y se perdieron 12 aciertos (Tabla~\ref{tab:reajuste}). La diferencia neta de dos imágenes en una sola partición no justifica descartar BEiTv2-B en datos nuevos.
+\FloatBarrier
+
 \section*{Disponibilidad de datos y código}
+
+El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/carlos/retirada}{archivo de retirada de bloques} permite recalcular las Tablas~\ref{tab:anular} y~\ref{tab:reajuste} a partir de las predicciones por observación.
 
 El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/carlos/margen_errores}{suplemento del Apéndice~\ref{app:margen-errores}} incluye el cálculo del control aleatorio, los recuentos por cuartil y el desglose de DTD por clase y partición.
 

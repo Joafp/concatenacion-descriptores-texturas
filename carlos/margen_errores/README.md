@@ -23,4 +23,4 @@ La Figura 8 utiliza la primera discrepancia registrada de cada tipo en el pliegu
 
 - El barrido exploratorio de tamaños ya cubre de uno a cinco bloques y hasta 21. Se incorporaron al texto los valores intermedios de [la curva archivada](../../results/analysis/thesis_accuracy_primary_20261115_v3/curves.csv). El tamaño se eligió con información de prueba.
 - E2 ya incluye puntaje máximo y entropía con igual presupuesto. La comparación requiere el lote completo de prueba. El umbral del margen puede aplicarse por imagen.
-- Antes de sostener que un descriptor específico explica la ganancia, habría que retirarlo o sustituirlo manteniendo fijas las particiones y el entrenamiento. Para confirmar el tamaño y la tolerancia de exactitud conviene validar el procedimiento anidado en datos nuevos. Estos análisis no se han presentado como experimentos ejecutados.
+- El [control de retirada](../retirada/) cubre las 27 condiciones con la SVM fija y cuatro reajustes en Outex. Queda por extender el reajuste a los otros conjuntos y validar la elección del tamaño y la tolerancia de exactitud en datos nuevos.
