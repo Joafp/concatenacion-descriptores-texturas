@@ -40,3 +40,20 @@ La revisión del código cubrió las funciones de selección de `src/run_topk_in
 Ejecutar `python3 analisis.py` y luego `python3 figura.py` en esta carpeta con Python 3.12. Con los registros locales se regeneran [los datos por condición](pares.csv). Sin ellos se usa el CSV publicado para recomputar [las seis exclusiones](sensibilidad.csv) y el gráfico. La comprobación pública empieza en los datos agregados.
 
 Los intervalos de exclusión son descriptivos. No se transformaron 31.984 pares dependientes en réplicas independientes ni se fijó un nuevo umbral después de observar las diferencias. Para otra campaña física con las cabezas recuperadas se debe fijar previamente el entorno, el orden de ejecución, los criterios de fidelidad y la regla de análisis. El resultado válido de la campaña actual permanece intacto.
+
+## Orden de ejecución y predicciones discordantes
+
+El análisis posterior usa 31.984 pares de la campaña independiente. Para cada par se cotejó el SHA-256 del registro de entrada con su recibo y el de la serie de llamadas con su estado de cierre. Se verificaron condición, posición, índice y etiqueta. [orden.csv](orden.csv) conserva sumas de tiempo en nanosegundos y recuentos por condición y primera ruta. Cada condición aparece dos veces.
+
+Desde este directorio, ejecutar `python3 orden.py` para verificar los agregados contra [pares.csv](pares.csv). Con los registros locales, añadir `--archivo /ruta/a/independiente_rgb_20261216_v1` para regenerar el CSV. Los archivos individuales del experimento quedan en el entorno de medición. El programa `python3 figura_pares.py` requiere Matplotlib y genera los paneles c y d de la Figura 5.
+
+Para cada orden se promedian primero los tiempos dentro de cada condición, luego las condiciones de cada conjunto y finalmente los seis conjuntos. El ahorro es uno menos la razón de las medias de la cascada y el uso directo, expresado en porcentaje.
+
+| Primera ruta | Pares | Directa (ms) | Cascada (ms) | Ahorro | Activación media |
+|---|---:|---:|---:|---:|---:|
+| Directa | 16.012 | 245,78 | 64,44 | 73,78 % | 21,21 % |
+| Cascada | 15.972 | 244,10 | 66,36 | 72,81 % | 20,90 % |
+
+En ambos órdenes el tiempo medio de la cascada fue menor en las 27 condiciones. Cada imagen de una condición se midió en un orden. Los grupos difieren en su composición y en la frecuencia de activación. La diferencia entre los ahorros es descriptiva.
+
+De las 367 predicciones distintas, 167 corrigieron errores, 152 introdujeron errores y 48 asignaron dos clases incorrectas distintas. Todas ocurrieron en salidas tempranas. DTD aportó 346 discrepancias y un saldo de 15 aciertos. FMD aportó +1, CUReT −4, Outex −2, Soil +1 y KTH-TIPS2-b +4. Se cuentan observaciones, incluidas las que reutilizan una imagen en particiones distintas.

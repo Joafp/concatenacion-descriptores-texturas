@@ -132,7 +132,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-¿Es necesario calcular todos los descriptores de textura para cada imagen? En seis conjuntos de datos evaluamos una cascada que clasifica primero con un descriptor y consulta un clasificador de cuatro descriptores cuando las dos puntuaciones iniciales más altas están próximas. Frente al cálculo directo de los cuatro bloques, la cascada redujo el tiempo medio por imagen, con igual peso por conjunto, de 244,95 a 65,43 ms (73,29\,\%) en 31.984 pares de llamadas. El tiempo medio disminuyó en las 27 condiciones. La exactitud media pasó del 94,4449\,\% al 94,4426\,\%. Esta proximidad no demuestra equivalencia predictiva. La medición reutilizó las particiones del experimento inicial y requirió reajustar dos clasificadores en Soil. En el experimento inicial, la cascada consultó el cuarteto en el 21,1\,\% de los casos en promedio. Con igual número de consultas, seleccionar imágenes por margen superó al azar en 1,66 puntos porcentuales de exactitud. Para formar los cuartetos ordenamos 22 descriptores por su macro-F1 individual y elegimos el tamaño de forma exploratoria. A igual número de bloques, la ventaja media del ordenamiento con una máquina de vectores de soporte lineal frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos al agrupar las fotografías por muestra física en la validación de KTH-TIPS2-b.
+En clasificación de texturas, calcular varios descriptores para cada imagen puede mejorar la predicción a costa de un mayor tiempo de inferencia. Evaluamos una cascada que comienza con un descriptor y consulta un clasificador de cuatro bloques cuando el margen entre las dos puntuaciones iniciales más altas es pequeño. En 31.984 pares de llamadas, el tiempo medio disminuyó en las 27 condiciones evaluadas. Con igual peso para cada uno de los seis conjuntos, la media bajó de 244,95 a 65,43 ms por imagen (73,29\,\%) frente al uso directo de los cuatro bloques. El ahorro fue menor en las consultas lentas. La media de los percentiles 95 pasó de 283,96 a 255,18 ms. Ambas rutas alcanzaron un 94,44\,\% de exactitud media al redondear, aunque asignaron clases distintas en 367 observaciones. La medición reutilizó las particiones del experimento inicial y requirió reajustar dos clasificadores en Soil. En el experimento inicial, el margen dirigió al cuarteto el 21,1\,\% de los casos en promedio y superó al azar en 1,66 puntos porcentuales de exactitud a igual número de consultas. Para formar los cuartetos ordenamos 22 descriptores por macro-F1 individual y elegimos el tamaño de forma exploratoria. Con una máquina de vectores de soporte lineal, la ventaja del ordenamiento frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos al agrupar por muestra física en la validación de KTH-TIPS2-b.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -517,20 +517,24 @@ Media & 31.984 & 94,44 & 94,44 & 93,69 & 93,70 & 244,95 & 65,43 & 73,29 \\
 \end{tabular*}
 \end{table}
 
-El ahorro de tiempo varió entre el 59,26\,\% en Soil y el 75,54\,\% en Outex. En Soil, la cascada alcanzó un 92,98\,\% de exactitud y un 89,06\,\% de macro-F1. La diferencia entre ambas métricas fue mayor en este conjunto, donde el macro-F1 permite apreciar el desempeño al dar el mismo peso a cada clase.
+El ahorro varió del 59,26\,\% en Soil al 75,54\,\% en Outex. Soil presentó la mayor distancia entre la exactitud de la cascada (92,98\,\%) y el macro-F1 (89,06\,\%), que pondera por igual las clases.
 
-Los recuentos por observación y las medias por conjunto responden a preguntas distintas. La cascada corrigió 167 errores del uso directo e introdujo 152. El saldo de 15 aciertos adicionales pondera cada una de las 31.984 observaciones por igual. DTD aporta 18.800 observaciones y Outex solo 680. Al dar el mismo peso a ambos conjuntos y a los otros cuatro, la diferencia media cambia de signo.
+\paragraph{¿Importa qué ruta se ejecuta primero?}
+Como control posterior, separamos los pares según el orden registrado y repetimos el promedio por condición y conjunto. Cuando se ejecutó primero la ruta directa (16.012 pares), el ahorro fue del 73,78\,\%. Cuando se ejecutó primero la cascada (15.972 pares), fue del 72,81\,\%. En ambos grupos la cascada redujo el tiempo medio en las 27 condiciones. Cada grupo contiene imágenes distintas, por lo que la diferencia entre los dos porcentajes no estima por sí sola el efecto del orden.
 
-La media de los percentiles 95 por condición, con igual peso para cada conjunto, bajó de 283,96 a 255,18 ms. Sin embargo, en el pliegue 0 de CUReT el percentil 99 subió de 295,73 a 312,17 ms. La cascada tardó más que el uso directo en 3.797 de las 6.963 observaciones que activaron el cuarteto y en ninguna de las 25.021 salidas tempranas. Esto representa el 11,87\,\% de los pares en el recuento bruto y el 11,51\,\% al equiponderar los conjuntos.
+\paragraph{¿Qué ocurre en las consultas lentas?}
+A los 100 ms, la cascada había completado el 82,07\,\% de las predicciones y la ruta directa el 12,65\,\% (Figura~\ref{fig:latencia-rgb}a). Elegimos ese punto de referencia después de medir. La media de los percentiles 95 por condición pasó de 283,96 a 255,18 ms y la de los percentiles 99, de 302,57 a 285,09 ms. En el pliegue 0 de CUReT, el percentil 99 subió de 295,73 a 312,17 ms. La cascada tardó más en el 11,87\,\% de los pares, o el 11,51\,\% al equiponderar los conjuntos.
 
-Como análisis de sensibilidad posterior, retiramos un conjunto por vez y repetimos la agregación con igual peso para los cinco restantes. La reducción de la latencia media varió del 72,79 al 74,20\,\%. La diferencia de exactitud (margen menos directa) varió de $-0{,}0227$ a $+0{,}0561$ puntos porcentuales. El signo de esa diferencia depende de la composición del panel. Estos extremos describen seis exclusiones y no constituyen un intervalo de confianza.
+\paragraph{¿Cuántas decisiones cambian?}
+Las rutas asignaron clases distintas en 367 de 31.984 observaciones (1,15\,\%), todas con salida temprana. La cascada corrigió 167 errores del uso directo, perdió 152 aciertos y en 48 casos ambas rutas se equivocaron de distinta manera. DTD concentró 346 de los 367 cambios y aportó los 15 aciertos netos adicionales (157 correcciones y 142 pérdidas). El saldo conjunto de los otros cinco fue cero. DTD aporta 18.800 observaciones y Outex solo 680. Al ponderar por igual los seis conjuntos, la diferencia media cambia de signo.
 
-La Figura~\ref{fig:latencia-rgb} muestra por qué el ahorro medio no describe todas las consultas. A los 100 ms, la ruta por margen había completado el 82,07\,\% de las predicciones y la directa el 12,65\,\%, con igual peso para cada conjunto. Elegimos los 100 ms como referencia descriptiva después de medir. El tramo final de las curvas muestra que la ventaja se reduce a medida que se completan las llamadas más lentas.
+Al retirar un conjunto por vez, la reducción media de tiempo varió del 72,79 al 74,20\,\%. La diferencia de exactitud osciló entre $-0{,}0227$ y $+0{,}0561$ puntos porcentuales. Estos extremos describen la sensibilidad a la composición del panel y no constituyen un intervalo de confianza.
 
 \begin{figure}[pos=htbp]
 \centering
-\includegraphics[width=\linewidth]{figures/latencia_rgb.pdf}
-\caption{Medición independiente de 31.984 pares de llamadas. (a) Para cada tiempo calculamos la fracción de predicciones completadas en cada condición y promediamos primero dentro de cada conjunto y luego entre conjuntos. (b) Diferencia de exactitud en puntos porcentuales. Los valores negativos indican que el uso directo acertó más veces. KTH corresponde a KTH-TIPS2-b.}
+\includegraphics[width=\linewidth]{figures/latencia_rgb.pdf}\par\medskip
+\includegraphics[width=\linewidth]{figures/pares_rgb.pdf}
+\caption{Campaña independiente por imagen. (a) Fracción de predicciones completadas. (b) Diferencia de exactitud entre cascada y uso directo en puntos porcentuales. KTH designa KTH-TIPS2-b. (c) Mediana y percentiles de la cascada (círculos) y del uso directo (rombos). En (a) y (c) se promedian primero las condiciones de cada conjunto y luego los seis conjuntos. (d) Recuento de las 367 observaciones con predicciones distintas. Las correcciones y pérdidas toman el uso directo como referencia.}
 \label{fig:latencia-rgb}
 \end{figure}
 
@@ -538,13 +542,14 @@ La Figura~\ref{fig:latencia-rgb} muestra por qué el ahorro medio no describe to
 
 En una comprobación posterior reconstruimos el orden de las imágenes y los tamaños de lote de cada extractor. En Soil identificamos una inicialización de la proyección final de ViT-B/16 compatible con los 1.140 vectores originales (Apéndice~\ref{app:replica}). Con los vectores regenerados desde las imágenes RGB, los 127 clasificadores SVM archivados reprodujeron exactamente las 6.607.576 puntuaciones de E1 y todas las decisiones de clase y de ruta. Esta comprobación conserva los clasificadores originales y el procesamiento por lotes. La medición por imagen mantiene las dos sustituciones de Soil descritas en el diseño experimental.
 
+\FloatBarrier
 \subsection{Métricas por clase y análisis de errores}
 
-En FMD y KTH-TIPS2-b podemos examinar los errores por clase sin contar dos veces una misma imagen (Figura~\ref{fig:confusion}). Los cinco pliegues de FMD reúnen 1.000 observaciones de prueba y las cuatro particiones de KTH-TIPS2-b reúnen 4.752. Las matrices de Top-4 directo difieren de las de la cascada en 2 celdas en FMD y en 8 en KTH-TIPS2-b, con diferencias de hasta cuatro imágenes por celda.
+En E1, FMD y KTH-TIPS2-b permiten estudiar los errores por clase sin contar dos veces una misma imagen (Figura~\ref{fig:confusion}). Los cinco pliegues de FMD reúnen 1.000 observaciones de prueba y las cuatro particiones de KTH-TIPS2-b reúnen 4.752. Las matrices de Top-4 directo difieren de las de la cascada en 2 celdas en FMD y en 8 en KTH-TIPS2-b, con diferencias de hasta cuatro imágenes por celda.
 
 En FMD, la sensibilidad de cada clase es al menos 0,96. En KTH-TIPS2-b, el error se concentra en el algodón: el 23\,\% de sus imágenes se asigna a lino y el 6\,\% a pana, y su sensibilidad es 0,655 con ambas rutas. La sensibilidad de las otras diez clases es al menos 0,94. En su análisis cualitativo, \citet{gupta2026hytexnet} también mencionan la semejanza entre el lino y el algodón.
 
-En nuestras particiones, el error se concentra en una muestra física. De las 100 imágenes de algodón que la cascada asigna a lino, 81 pertenecen a la muestra b, reservada para la prueba de una sola partición. En la Figura~\ref{fig:errores-kth}, su trama abierta y sus hilos visibles se asemejan al lino, mientras que las muestras a, c y d presentan un tejido más cerrado y otro color. Esta concentración del error es compatible con diferencias entre muestras físicas. Las imágenes por sí solas no permiten atribuir el error al color o a la trama.
+De las 100 imágenes de algodón que la cascada asigna a lino, 81 pertenecen a la muestra b, reservada para la prueba de una sola partición. En la Figura~\ref{fig:errores-kth}, su trama abierta y sus hilos visibles se asemejan al lino, mientras que las muestras a, c y d presentan un tejido más cerrado y otro color. Esta concentración del error es compatible con diferencias entre muestras físicas. Las imágenes por sí solas no permiten atribuir el error al color o a la trama.
 
 \begin{figure}[pos=htbp]
 \centering
@@ -605,7 +610,7 @@ x y v\\
 };
 \end{axis}
 \end{tikzpicture}
-\caption{Matrices de confusión de la cascada Top-4 con SVM (E1), sumadas sobre las condiciones de cada conjunto y normalizadas por fila. Cada valor indica el porcentaje de las imágenes de cada clase real asignado a cada clase predicha. Se omiten los valores que redondean a cero. Las matrices de Top-4 directo difieren en 2 celdas en FMD y en 8 en KTH-TIPS2-b, ninguna en más de cuatro imágenes.}
+\caption{Matrices de confusión de la cascada Top-4 con SVM (E1), sumadas sobre las condiciones de cada conjunto y normalizadas por fila. Cada valor indica el porcentaje de las imágenes de cada clase real asignado a cada clase predicha. Se omiten los valores que redondean a cero. En E1, las matrices de Top-4 directo difieren en 2 celdas en FMD y en 8 en KTH-TIPS2-b, ninguna en más de cuatro imágenes.}
 \label{fig:confusion}
 \end{figure}
 
@@ -665,7 +670,7 @@ Elegimos cuatro bloques tras examinar la curva de prueba y fijamos el orden con 
 
 \section{Conclusión}
 
-En las 27 condiciones evaluadas, consultar el cuarteto solo cuando el margen inicial era pequeño redujo el tiempo medio de clasificación. Al ponderar por igual los seis conjuntos, el ahorro fue del 73,29\,\% y la diferencia de exactitud fue de $-0{,}0023$ puntos porcentuales. La diferencia cambió de signo al retirar un conjunto por vez. Para decidir si la cascada es adecuada para una aplicación concreta queda por fijar la pérdida admisible de exactitud y comprobarla en datos nuevos con el equipo de destino.
+En las 27 condiciones evaluadas, consultar el cuarteto solo cuando el margen inicial era pequeño redujo el tiempo medio de clasificación. Al ponderar por igual los seis conjuntos, el ahorro fue del 73,29\,\% y la diferencia de exactitud fue de $-0{,}0023$ puntos porcentuales. El signo de la diferencia dependió de los conjuntos incluidos. El ahorro medio tampoco garantiza una respuesta más rápida en cada consulta. Para decidir si la cascada es adecuada para una aplicación concreta queda por fijar la pérdida admisible de exactitud y comprobarla en datos nuevos con el equipo de destino.
 
 A igual número de consultas, el margen aventajó al azar en los seis conjuntos de E1. La comparación entre selectores fue más sensible al protocolo. Al agrupar las muestras de KTH-TIPS2-b, la ventaja media del ordenamiento bajó a 0,06 puntos (Tabla~\ref{tab:sintesis}). La evidencia no permite recomendar un selector para todos los conjuntos.
 
@@ -1151,7 +1156,7 @@ DeepLumina combina RGB y luminancia con ResNet-101 \citep{simon2022deeplumina}. 
 
 \section*{Disponibilidad de datos y código}
 
-El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/carlos/replicas}{suplemento de las Tablas~\ref{tab:aproximaciones} y~\ref{tab:adaptaciones}} incluye la exactitud, su dispersión entre condiciones, el macro-F1 y los tiempos de las llamadas por método y conjunto. Los tiempos proceden de distintas sesiones y se presentan con fines descriptivos.
+Los \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/revision_20261217}{recuentos por orden de ejecución} junto con los tiempos por condición permiten reconstruir los paneles (c) y (d) de la Figura~\ref{fig:latencia-rgb}. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/carlos/replicas}{suplemento de las Tablas~\ref{tab:aproximaciones} y~\ref{tab:adaptaciones}} incluye la exactitud, su dispersión entre condiciones, el macro-F1 y los tiempos de las llamadas por método y conjunto. Los tiempos proceden de distintas sesiones y se presentan con fines descriptivos.
 
 La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{versión archivada del repositorio} conserva el código, las predicciones y los registros de tiempo del estudio inicial. La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/5095398311a4759e05563f159bd7ebc6f0d828f4/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica los manifiestos de los seis conjuntos. El programa \nolinkurl{scripts/verify_topk_paper_evidence.py} permite recalcular las métricas y los costos proyectados de E1, así como verificar los registros y las métricas del panel de 94 condiciones con la biblioteca estándar de Python. Repetir la inferencia requiere las imágenes, los pesos de los modelos y el entorno de ejecución. La campaña independiente dispone de un \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/7aa01f7760a0ddffb94f92c9f01d7bfea3d00d56/docs/revision_20261216/campana27}{resumen por condición y un informe de integridad}.
 
