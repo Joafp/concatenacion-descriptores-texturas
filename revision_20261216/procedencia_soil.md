@@ -1,5 +1,7 @@
 # Procedencia de ViT en SoilOriginal
 
+> Actualización posterior. Se recuperaron el comando de extracción de Soil y las versiones del entorno. Los pesos originales siguen sin identificarse. Ver el [informe de reconstrucción](entorno_julio/README.md).
+
 ## Resultado
 
 La receta histórica exacta y su semilla siguen sin identificarse. El artefacto conservado es `embeddings_extensions/SoilOriginal/vit_b16.npy`, SHA-256 `5a7e6560a4ad6eed6c5fe1c3d5aac883d8fd8232999530d4fc6eb0440c748a9a`. Su identidad de archivo permite fijar la matriz histórica, pero no identifica el proceso que la produjo.

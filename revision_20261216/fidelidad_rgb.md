@@ -1,5 +1,7 @@
 # Qué se puede reproducir de E1
 
+> Actualización posterior. Se recuperaron el comando de extracción de Soil y las versiones del entorno. Los pesos originales siguen sin identificarse. Ver el [informe de reconstrucción](entorno_julio/README.md).
+
 El cálculo desde las matrices originales reproduce las 6.607.576 puntuaciones. Volver a partir de RGB sigue dando diferencias. El criterio de identidad se mantiene en cero. Estos controles son posteriores a los resultados y no sustituyen ninguna medición de calidad ni de latencia.
 
 ## SoilOriginal

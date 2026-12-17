@@ -20,6 +20,8 @@ La [reconstrucción de E1](revision_20261216/origen_e1/README.md) reproduce exac
 
 Los [controles de fidelidad desde RGB](revision_20261216/fidelidad_rgb.md) detallan el efecto del tamaño de lote en DTD y los límites de la recuperación de ViT en Soil. Los scripts requieren los artefactos locales. Los protocolos completos y los vectores de control se conservan en el registro local.
 
+La [reconstrucción del entorno de julio](revision_20261216/entorno_julio/README.md) documenta el comando original de Soil, los controles con el token CLS y la comparación de dos entornos para DTD.
+
 ## Pregunta de investigación
 
 ¿Qué compromiso de calidad y dimensión ofrece concatenar los primeros k
