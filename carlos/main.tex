@@ -132,7 +132,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-Calcular varios descriptores de textura para cada imagen puede mejorar la clasificación, pero aumenta el tiempo de inferencia. Estudiamos qué descriptores combinar y cuándo basta con uno. En seis conjuntos de datos comparamos dos formas de seleccionar entre 22 descriptores. A igual número de bloques, ordenarlos por su macro-F1 individual en validación interna dio, con una máquina de vectores de soporte (SVM) lineal, 0,45 puntos porcentuales más de exactitud media que la búsqueda secuencial. La ventaja bajó a unos 0,06 puntos al agrupar las fotografías por muestra física en la validación de KTH-TIPS2-b. Tras un análisis exploratorio elegimos los cuatro primeros descriptores de cada ordenamiento SVM. Un clasificador inicial consultó ese cuarteto cuando la diferencia entre sus dos puntuaciones más altas fue pequeña. Al equiponderar los conjuntos, la segunda etapa intervino en el 21,1\,\% de los casos. Con el mismo número de consultas, elegir las imágenes por margen superó en 1,66 puntos porcentuales de exactitud a elegirlas al azar. En una medición independiente sobre las mismas particiones, con dos clasificadores reajustados en Soil, el tiempo medio por imagen bajó de 244,95 a 65,43 ms (73,29\,\%). La exactitud media pasó del 94,4449\,\% al 94,4426\,\%. El ahorro se observó en las 27 condiciones evaluadas, aunque la proximidad de las medias no demuestra equivalencia predictiva.
+¿Es necesario calcular todos los descriptores de textura para cada imagen? En seis conjuntos de datos evaluamos una cascada que clasifica primero con un descriptor y consulta un clasificador de cuatro descriptores cuando las dos puntuaciones iniciales más altas están próximas. Frente al cálculo directo de los cuatro bloques, la cascada redujo el tiempo medio por imagen, con igual peso por conjunto, de 244,95 a 65,43 ms (73,29\,\%) en 31.984 pares de llamadas. El tiempo medio disminuyó en las 27 condiciones. La exactitud media pasó del 94,4449\,\% al 94,4426\,\%. Esta proximidad no demuestra equivalencia predictiva. La medición reutilizó las particiones del experimento inicial y requirió reajustar dos clasificadores en Soil. En el experimento inicial, la cascada consultó el cuarteto en el 21,1\,\% de los casos en promedio. Con igual número de consultas, seleccionar imágenes por margen superó al azar en 1,66 puntos porcentuales de exactitud. Para formar los cuartetos ordenamos 22 descriptores por su macro-F1 individual y elegimos el tamaño de forma exploratoria. A igual número de bloques, la ventaja media del ordenamiento con una máquina de vectores de soporte lineal frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos al agrupar las fotografías por muestra física en la validación de KTH-TIPS2-b.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -149,11 +149,11 @@ La disposición de los hilos en un tejido, la orientación de sus fibras y las v
 
 La dimensión de un vector y el costo de obtenerlo son propiedades distintas. Comprimir una concatenación reduce la entrada al clasificador, aunque para construirla ya se hayan ejecutado todos los extractores \citep{puig2010selection,khan2015compact}. Elegir de antemano un subconjunto permite omitir algunos de ellos. Queda por decidir si cada imagen necesita todos los descriptores seleccionados.
 
-Abordamos primero la selección. Un descriptor que clasifica bien por sí solo podría aportar poca información adicional si otro ya recoge los mismos indicios. Para examinar esta posibilidad, comparamos dos representaciones del mismo tamaño. Una reúne los $k$ descriptores con mejor macro-F1 individual en validación interna (Top-$k$). La otra añade, en cada paso, el descriptor que más mejora el conjunto elegido. Evaluamos ambas estrategias con una máquina de vectores de soporte lineal (SVM) y un perceptrón multicapa residual (ResMLP).
+Abordamos primero la selección. Un descriptor que clasifica bien por sí solo podría aportar poca información adicional si otro ya recoge los mismos indicios. Para examinar esta posibilidad, comparamos dos representaciones con igual número de bloques, aunque sus dimensiones pueden diferir. Una reúne los $k$ descriptores con mejor macro-F1 individual en validación interna (Top-$k$). La otra añade, en cada paso, el descriptor que más mejora el conjunto elegido. Evaluamos ambas estrategias con una máquina de vectores de soporte lineal (SVM) y un perceptrón multicapa residual (ResMLP).
 
 Estudiamos después cuándo conviene calcular la concatenación. Fijamos $k=4$ tras examinar una curva de exactitud en prueba, por lo que esta elección es exploratoria. Siguiendo el principio de asignar cómputo según la confianza de una primera decisión \citep{wang2018idk}, usamos la diferencia entre las dos puntuaciones más altas de una SVM inicial. Si el margen es pequeño, la cascada calcula los bloques que faltan y consulta el mismo clasificador Top-4 que se usa en la ruta directa.
 
-El aporte del estudio consiste en medir por separado el efecto de elegir los descriptores y el de elegir las imágenes que requieren una segunda evaluación. Para lo primero igualamos el número de bloques de las dos estrategias de selección. Para lo segundo mantenemos fijos los clasificadores y comparamos el margen con un sorteo que consulta el cuarteto el mismo número de veces. Así podemos estimar cuánto aporta la elección de las imágenes. La comparación con el uso directo del cuarteto permite identificar qué errores introduce o evita una salida temprana y cuánto tiempo ahorra en la práctica.
+Una comparación entre la cascada y el uso directo permite medir el ahorro, pero deja abierta una pregunta. ¿Cuánto de la exactitud se debe a que el margen identifica las imágenes que se benefician de una segunda evaluación? Para responderla mantenemos fijos los clasificadores y sorteamos qué imágenes pasan a la segunda etapa, con tantas consultas como las que realiza la cascada. Este control permite separar el efecto de elegir las imágenes del efecto de consultar más veces el cuarteto. Por último, medimos el tiempo y la exactitud de ambas rutas sobre las mismas imágenes, desde la lectura del archivo hasta la predicción.
 
 \section{Trabajos relacionados}
 
@@ -631,19 +631,43 @@ x y v\\
 
 \section{Discusión y limitaciones}
 
-La utilidad de ordenar los bloques por separado depende de cuánto se complementan. En Outex, con ocho bloques para ambos selectores, la búsqueda secuencial obtuvo mayor exactitud con los dos clasificadores. Un descriptor de rendimiento individual modesto podría aportar indicios ausentes de los bloques ya elegidos. Para identificar ese aporte habría que retirar o sustituir cada bloque por separado. En KTH-TIPS2-b, el resultado también dependió de si las fotografías de una misma muestra permanecían juntas durante la validación. La comparación global entre selectores debe interpretarse a la luz de esa sensibilidad.
+\begin{table}[pos=htbp]
+\centering\small
+\caption{Qué permite concluir cada comparación con SVM. Las diferencias de exactitud se expresan en puntos porcentuales (pp) respecto de la segunda alternativa. Cada conjunto tiene el mismo peso.}
+\label{tab:sintesis}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{.32\linewidth}p{.22\linewidth}p{.41\linewidth}@{}}
+\toprule
+Comparación & Resultado medio & Alcance \\
+\midrule
+Cascada frente a uso directo (Tabla~\ref{tab:rgb-independiente}) & $-73{,}29$\,\% de tiempo y $-0{,}0023$ pp & Medición por imagen en el equipo evaluado, con dos reajustes en Soil.\\
+\addlinespace
+Margen frente a azar (Tabla~\ref{tab:contrastes-margen}) & $+1{,}66$ pp & Igual número de consultas en E1. Contraste exploratorio sin ajuste por multiplicidad.\\
+\addlinespace
+Top-4 frente a Completa-22 (Tabla~\ref{tab:top4}) & $-0{,}31$ pp & El cuarteto usa cerca del 15\,\% de las coordenadas de la concatenación completa.\\
+\addlinespace
+Top-$k$ frente a GFS (Tabla~\ref{tab:topk22variable}) & $+0{,}45$ pp & La diferencia baja a $+0{,}06$ pp al agrupar por muestra física en KTH-TIPS2-b.\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-En estas particiones, las decisiones con poca separación entre clases concentraron gran parte de los errores que Top-4 podía corregir. Una segunda evaluación también puede sustituir un acierto por un error. En Outex, por ejemplo, la cascada corrigió 28 errores iniciales e introdujo cinco. Ganó así 23 aciertos frente a la primera etapa sola. En cambio, frente al uso directo perdió dos aciertos, porque las salidas tempranas omitieron tres correcciones posibles y preservaron un acierto (Tabla~\ref{tab:e1-cambios}). La referencia elegida cambia la interpretación del beneficio.
+En ninguna de las 25.021 salidas tempranas la cascada tardó más que el uso directo. Al intervenir el cuarteto, sí tardó más en 3.797 de 6.963 pares. Una aplicación con más imágenes de margen pequeño podría ahorrar menos tiempo. Si cada consulta tiene un plazo, importa además la cola de la distribución. En un pliegue de CUReT aumentó el percentil 99 pese a la reducción del tiempo medio.
 
-La elección de cuatro bloques fue exploratoria. Reutilizamos particiones de estudios previos y elegimos el tamaño después de examinar la curva de prueba. Además, al generar las predicciones internas para elegir el umbral, ya habíamos fijado el ranking con todo el entrenamiento externo. Evaluar el procedimiento completo en datos nuevos exigiría repetir la selección dentro de cada pliegue interno y fijar de antemano la pérdida de exactitud admisible.
+Soil tuvo la ruta directa más rápida (89,76 ms) y el menor ahorro relativo (59,26\,\%). Para anticipar el ahorro conviene considerar tanto la frecuencia de activación como el costo del descriptor inicial en relación con el cuarteto. Aislar el aporte de cada extractor requeriría medirlo por separado en las mismas condiciones.
 
-El resultado temporal tiene dos implicaciones prácticas. Si importa el tiempo medio por consulta, la salida temprana redujo la media en los seis conjuntos con el equipo evaluado. Si una aplicación exige cumplir un plazo para casi todas las imágenes, conviene examinar la cola de la distribución. En CUReT, por ejemplo, el percentil 99 aumentó en un pliegue. El tamaño del lote, el equipo y la proporción de imágenes difíciles pueden alterar el ahorro. El Apéndice~\ref{app:reservas} detalla otras limitaciones y el Apéndice~\ref{app:publicados-otro} explica por qué los resultados de otros protocolos requieren una comparación separada.
+El margen permite dirigir las consultas hacia errores que el cuarteto puede corregir, aunque también puede reemplazar un acierto por un error. En Outex, la segunda etapa corrigió 28 errores e introdujo cinco en E1. Frente a la primera etapa sola, la cascada ganó así 23 aciertos. Frente al uso directo perdió dos, porque las salidas tempranas omitieron tres correcciones posibles y preservaron un acierto (Tabla~\ref{tab:e1-cambios}). Esta distinción explica por qué superar al azar a igual número de consultas no garantiza alcanzar la exactitud del cuarteto.
+
+En Outex, la búsqueda secuencial superó al ordenamiento individual con ambos clasificadores a ocho bloques. Un bloque de rendimiento modesto podría complementar a los mejor clasificados. Comprobarlo exigiría retirar o sustituir cada bloque por separado.
+
+Elegimos cuatro bloques tras examinar la curva de prueba y fijamos el orden con todo el entrenamiento externo antes de generar las predicciones internas para elegir el umbral. Una evaluación en datos nuevos debería fijar de antemano la regla para elegir el tamaño y repetir la selección en cada pliegue interno. Los apéndices~\ref{app:reservas} y~\ref{app:publicados-otro} detallan los límites de reproducción y las diferencias entre protocolos.
+
+\FloatBarrier
 
 \section{Conclusión}
 
-En los seis conjuntos estudiados, las dos estrategias de selección produjeron resultados medios próximos. La ventaja del ranking individual con SVM pasó de 0,45 a unos 0,06 puntos porcentuales cuando agrupamos las imágenes por muestra física en la validación de KTH-TIPS2-b. La evidencia disponible no establece una preferencia general entre los selectores.
+En las 27 condiciones evaluadas, consultar el cuarteto solo cuando el margen inicial era pequeño redujo el tiempo medio de clasificación. Al ponderar por igual los seis conjuntos, el ahorro fue del 73,29\,\% y la diferencia de exactitud fue de $-0{,}0023$ puntos porcentuales. La diferencia cambió de signo al retirar un conjunto por vez. Para decidir si la cascada es adecuada para una aplicación concreta queda por fijar la pérdida admisible de exactitud y comprobarla en datos nuevos con el equipo de destino.
 
-Una vez elegido el cuarteto, decidir qué imágenes enviarle sí tuvo una consecuencia práctica. Con una frecuencia media de consulta del 21,1\,\%, el margen aventajó al azar en 1,66 puntos porcentuales de exactitud en un contraste exploratorio sin ajuste por multiplicidad. En la campaña independiente, la latencia media bajó de 244,95 a 65,43 ms por imagen frente al uso directo. La diferencia de exactitud cambió de signo al retirar un conjunto por vez. Para determinar si esa pérdida potencial es aceptable en una aplicación concreta, habrá que fijar la tolerancia antes de evaluar la política en datos nuevos.
+A igual número de consultas, el margen aventajó al azar en los seis conjuntos de E1. La comparación entre selectores fue más sensible al protocolo. Al agrupar las muestras de KTH-TIPS2-b, la ventaja media del ordenamiento bajó a 0,06 puntos (Tabla~\ref{tab:sintesis}). La evidencia no permite recomendar un selector para todos los conjuntos.
 
 \appendix
 \section{Biblioteca de descriptores}
