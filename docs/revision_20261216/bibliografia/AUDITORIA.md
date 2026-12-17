@@ -1,11 +1,11 @@
-# Auditoría bibliográfica del 16 de diciembre de 2026
+# Auditoría bibliográfica del 17 de diciembre de 2026
 
-En los tres textos se encontraron 172 menciones de claves, 51 obras distintas y 17 fichas sin uso. Una cita agrupada cuenta una vez por obra. No faltan claves ni se repiten títulos normalizados o DOI.
+En los tres textos se encontraron 174 menciones de claves, 52 obras distintas y 17 fichas sin uso. Una cita agrupada cuenta una vez por obra. No faltan claves ni se repiten títulos normalizados o DOI.
 
 | Texto | Obras | Menciones |
 |---|---:|---:|
 | Tesis | 48 | 62 |
-| ES | 45 | 55 |
+| ES | 47 | 57 |
 | EN | 45 | 55 |
 
 La [matriz de citas](citas.csv) identifica línea, pasaje, alcance y enlace. El [catálogo](referencias.csv) cubre las fichas citadas y las de reserva. Se contrastaron datos editoriales con Crossref, actas, fichas, preprints y textos disponibles. Solo se revisa el apoyo textual para las obras citadas. Una ficha o un resumen permite confirmar el tema y la identidad, pero no acredita por sí solo cada detalle experimental. No se replicaron artículos externos ni se leyó íntegramente cada obra.
@@ -31,6 +31,7 @@ Las referencias de arquitecturas no identifican pesos históricos. Ningún artí
 - [cimpoi2016fisher](https://doi.org/10.1007/s11263-015-0872-3) — C: bancos de filtros profundos para textura. No constituye la receta de los bloques congelados.
 - [dalal2005hog](https://doi.org/10.1109/CVPR.2005.177) — D: histogramas de gradientes para detección humana. Aquí se usan como descriptor de textura con tamaño fijado.
 - [demsar2006statistical](https://www.jmlr.org/papers/v7/demsar06a.html) — Comparaciones entre conjuntos con Wilcoxon y Friedman. Los valores exactos dependen de los resultados propios.
+- [desa2026hipervit](https://arxiv.org/abs/2609.10917v1) — Preprint v1. Tabla 1, resultados de HiPerViT en DTD, FMD y KTH-TIPS2-b.
 - [dosovitskiy2021vit](https://arxiv.org/abs/2010.11929) — D: ViT por parches. El bloque usa google/vit-base-patch16-224; la procedencia del pooler histórico sigue abierta.
 - [fang2024eva02](https://doi.org/10.1016/j.imavis.2024.105171) — D: EVA-02. El bloque base usa la salida previa a clasificación y una transformación fijada por checkpoint.
 - [garcia2008extension](https://jmlr.org/papers/v9/garcia08a.html) — Extensión para comparaciones múltiples. El no rechazo no constituye una prueba de equivalencia.
@@ -54,7 +55,7 @@ Las referencias de arquitecturas no identifican pesos históricos. Ningún artí
 - [mallikarjuna2006kth](https://www.csc.kth.se/cvap/databases/kth-tips/kth-tips2.pdf) — Guía KTH-TIPS2. Muestras físicas, materiales y captura. La inversión de las particiones es local.
 - [mehta2016drlbp](https://doi.org/10.1016/j.patrec.2015.11.019) — D: DRLBP publicado. El bloque drlbp local usa rotaciones e histograma restringido, sin reproducir el operador completo.
 - [nan2017adaptive](https://proceedings.neurips.cc/paper_files/paper/2017/hash/d9ff90f4000eacd3a6c9cb27f78994cf-Abstract.html) — C: clasificación adaptativa bajo presupuesto. La compuerta local utiliza margen y costo de bloques.
-- [neshov2025aggregation](https://doi.org/10.3390/electronics14234779) — D: concatenación de capas y MLP. La adaptación local declara backbone, capas y protocolo propios.
+- [neshov2025aggregation](https://doi.org/10.3390/electronics14234779) — Agregación de capas. Tabla 3 y protocolos de FMD, DTD, KTH y Soil.
 - [ojala2002lbp](https://doi.org/10.1109/TPAMI.2002.1017623) — D: LBP multirresolución e invariancia. La biblioteca fija radios, vecinos y histogramas propios.
 - [ojala2002outex](https://doi.org/10.1109/ICPR.2002.1044854) — Marco Outex. El reparto TC-00013 se verifica con el manifiesto.
 - [oquab2024dinov2](https://arxiv.org/abs/2304.07193) — D: representación visual autosupervisada. Se usan DINOv2 Small, Base y Large congelados, con salida agrupada.
@@ -62,7 +63,7 @@ Las referencias de arquitecturas no identifican pesos históricos. Ningún artí
 - [peng2022beitv2](https://doi.org/10.48550/arXiv.2208.06366) — D: BEiT v2 y tokenizador visual. El bloque usa BEiT-v2-B ajustado previamente en ImageNet.
 - [puig2010selection](https://doi.org/10.1016/j.patcog.2010.05.005) — D: selección de métodos independiente de aplicación. Top-k ordena candidatos dentro de cada entrenamiento.
 - [scabini2023radam](https://doi.org/10.1016/j.patcog.2023.109802) — D: agregación multicapas y autoencoders aleatorios. La tesis no incorpora RADAM como bloque; el paper lo cita para el protocolo KTH.
-- [scabini2025survey](https://doi.org/10.3390/jimaging11090304) — C: comparación de extractores ViT y eficiencia. Los tiempos de lote del estudio local tienen alcance propio.
+- [scabini2025survey](https://doi.org/10.3390/jimaging11090304) — Evaluación de modelos congelados. Tabla 3, BEiTv2-B/16 ImageNet-21k.
 - [sharan2013fmd](https://doi.org/10.1007/s11263-013-0609-0) — FMD. Reconocimiento de materiales. Los pliegues y semillas son locales.
 - [sheth2025soil](https://doi.org/10.1016/j.engappai.2025.111425) — Contexto de clasificación y aumento de datos de suelos. No respalda por sí solo los grupos locales.
 - [simon2022deeplumina](https://doi.org/10.1155/2022/9510987) — D: RGB y luminancia con ResNet101 y SVM. Los ajustes locales A y B conservan reservas de convergencia y protocolo.

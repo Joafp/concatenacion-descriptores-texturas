@@ -380,27 +380,26 @@ El control E2 conserva los bloques y la etapa inicial, y cambia la regla que eli
 
 En E4 sustituimos la SVM por ResMLP sin cambiar las particiones ni los bloques elegidos para SVM. La exactitud pasó del 94,28\,\% en uso directo al 94,24\,\% con la cascada, que activó Top-4 en el 22,5\,\% de los casos (Tabla~\ref{tab:e4-datasets}). Al aplicar los perfiles de extracción de E1 a esa frecuencia, el costo proyectado pasó de 468,3 a 127,4 ms por imagen, un descenso del 72,8\,\%.
 
-\begin{table}[pos=htbp]
-\centering
-\caption{Top-4 directo y activación por margen con SVM. El cuarteto reúne los cuatro primeros descriptores del ranking SVM de 22 candidatos. $\Delta$ es la diferencia de exactitud en puntos porcentuales, calculada antes de redondear. Escaladas indica la proporción que activa Top-4. Los costos son proyecciones por componente. La última fila da el mismo peso a cada conjunto.}
+\begin{table}[pos=htbp]\centering
+\caption{E1 con SVM. Exactitud media y desviación estándar muestral entre condiciones. Outex tiene una sola partición. $\Delta$ expresa el cambio de exactitud en puntos porcentuales antes del redondeo. La activación indica qué porcentaje de imágenes requiere la segunda etapa. Los costos se proyectan por componente. La media pondera por igual los seis conjuntos.}
 \label{tab:cascada}
-\small
-\begin{tabular}{@{}lrrrrrrr@{}}
+\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
- & & \multicolumn{3}{c}{Exactitud} & & \multicolumn{2}{c}{Costo proyectado (ms/imagen)} \\
+ & & \multicolumn{3}{c}{Exactitud (\%)} & & \multicolumn{2}{c}{Costo (ms/imagen)} \\
 \cmidrule(lr){3-5}\cmidrule(l){7-8}
-Conjunto & Cond. & Directo (\%) & Margen (\%) & $\Delta$ (pp) & Escaladas (\%) & Directo & Margen \\
+Conjunto & Cond. & Directo & Margen & $\Delta$ (pp) & Activación (\%) & Directo & Margen \\
 \midrule
-DTD & 10 & 87,03 & 87,11 & $+0{,}09$ & 23,0 & 586,9 & 154,8 \\
-FMD & 5 & 98,20 & 98,30 & $+0{,}10$ & 20,7 & 586,9 & 142,2 \\
-CUReT & 2 & 99,86 & 99,79 & $-0{,}07$ & 20,0 & 625,6 & 148,2 \\
+DTD & 10 & $87{,}03\pm0{,}81$ & $87{,}11\pm0{,}75$ & $+0{,}09$ & 23,0 & 586,9 & 154,8 \\
+FMD & 5 & $98{,}20\pm1{,}68$ & $98{,}30\pm1{,}60$ & $+0{,}10$ & 20,7 & 586,9 & 142,2 \\
+CUReT & 2 & $99{,}86\pm0{,}05$ & $99{,}79\pm0{,}15$ & $-0{,}07$ & 20,0 & 625,6 & 148,2 \\
 Outex & 1 & 92,94 & 92,65 & $-0{,}29$ & 19,9 & 608,7 & 141,9 \\
-Soil & 5 & 92,89 & 93,07 & $+0{,}18$ & 23,6 & 130,0 & 50,7 \\
-KTH-TIPS2-b & 4 & 95,75 & 95,83 & $+0{,}08$ & 19,3 & 271,7 & 64,5 \\
+Soil & 5 & $92{,}89\pm1{,}77$ & $93{,}07\pm1{,}95$ & $+0{,}18$ & 23,6 & 130,0 & 50,7 \\
+KTH-TIPS2-b & 4 & $95{,}75\pm3{,}36$ & $95{,}83\pm3{,}45$ & $+0{,}08$ & 19,3 & 271,7 & 64,5 \\
 \midrule
 Media & 27 & 94,44 & 94,46 & $+0{,}01$ & 21,1 & 468,3 & 117,1 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 El costo proyectado disminuyó en los seis conjuntos. La exactitud aumentó en cuatro y disminuyó en CUReT y Outex (Figura~\ref{fig:e1-por-dataset}).
@@ -496,28 +495,29 @@ El primer intento de medir las rutas de E1 cubrió 24 condiciones y no cumplió 
 
 La activación por margen redujo el tiempo medio en las 27 condiciones. Al equiponderar los seis conjuntos, el promedio pasó de 244,95 a 65,43 ms por imagen, una diferencia de 179,52 ms y una reducción del 73,29\,\% respecto del uso directo (Tabla~\ref{tab:rgb-independiente}). La exactitud pasó del 94,4449\,\% al 94,4426\,\%, una diferencia de $-0{,}0023$ puntos porcentuales. Frente a E1 observamos ocho cambios de ruta y siete cambios de clase en cada modalidad de inferencia.
 
-\begin{table}[pos=htbp]
-\centering
-\caption{Campaña independiente por imagen. Exactitud y tiempo medio para las dos rutas SVM. La última fila da el mismo peso a cada conjunto.}
+\begin{table}[pos=htbp]\centering
+\caption{Campaña independiente desde imágenes. Cada par corresponde a una observación evaluada por ambas rutas SVM. La última fila suma los pares y promedia las métricas con igual peso por conjunto. El ahorro se calcula a partir de los tiempos medios de cada fila como $100(1-\bar t_{\mathrm{margen}}/\bar t_{\mathrm{directa}})$.}
 \label{tab:rgb-independiente}
-\small
-\begin{tabular}{lrrrr}
+\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
- & \multicolumn{2}{c}{Exactitud (\%)} & \multicolumn{2}{c}{Tiempo (ms)} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Conjunto & Directa & Margen & Directa & Margen \\
+ & & \multicolumn{2}{c}{Exactitud (\%)} & \multicolumn{2}{c}{Macro-F1 (\%)} & \multicolumn{2}{c}{Tiempo (ms/imagen)} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Conjunto & Pares & Directa & Margen & Directa & Margen & Directa & Margen & Ahorro (\%) \\
 \midrule
-CUReT & 99,8574 & 99,7862 & 273,12 & 69,53 \\
-DTD & 87,0266 & 87,1064 & 284,53 & 80,15 \\
-FMD & 98,2000 & 98,3000 & 279,34 & 73,30 \\
-KTH-TIPS2-b & 95,7492 & 95,8333 & 274,11 & 67,25 \\
-Outex & 92,9412 & 92,6471 & 268,83 & 65,77 \\
-Soil & 92,8947 & 92,9825 & 89,76 & 36,56 \\
+DTD & 18.800 & 87,03 & 87,11 & 86,89 & 86,94 & 284,53 & 80,15 & 71,83 \\
+FMD & 1.000 & 98,20 & 98,30 & 98,19 & 98,29 & 279,34 & 73,30 & 73,76 \\
+CUReT & 5.612 & 99,86 & 99,79 & 99,86 & 99,79 & 273,12 & 69,53 & 74,54 \\
+Outex & 680 & 92,94 & 92,65 & 92,88 & 92,58 & 268,83 & 65,77 & 75,54 \\
+Soil & 1.140 & 92,89 & 92,98 & 88,90 & 89,06 & 89,76 & 36,56 & 59,26 \\
+KTH-TIPS2-b & 4.752 & 95,75 & 95,83 & 95,44 & 95,51 & 274,11 & 67,25 & 75,47 \\
 \midrule
-Media & 94,4449 & 94,4426 & 244,95 & 65,43 \\
+Media & 31.984 & 94,44 & 94,44 & 93,69 & 93,70 & 244,95 & 65,43 & 73,29 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
+
+El ahorro de tiempo varió entre el 59,26\,\% en Soil y el 75,54\,\% en Outex. En Soil, la cascada alcanzó un 92,98\,\% de exactitud y un 89,06\,\% de macro-F1. La diferencia entre ambas métricas fue mayor en este conjunto, donde el macro-F1 permite apreciar el desempeño al dar el mismo peso a cada clase.
 
 Los recuentos por observación y las medias por conjunto responden a preguntas distintas. La cascada corrigió 167 errores del uso directo e introdujo 152. El saldo de 15 aciertos adicionales pondera cada una de las 31.984 observaciones por igual. DTD aporta 18.800 observaciones y Outex solo 680. Al dar el mismo peso a ambos conjuntos y a los otros cuatro, la diferencia media cambia de signo.
 
@@ -1024,7 +1024,9 @@ En las 15 condiciones de Soil del panel con ensamble, al extraer de nuevo los bl
 
 \section{Cifras publicadas con otro protocolo}\label{app:publicados-otro}
 
-La Tabla~\ref{tab:publicados-otro} reúne cifras de otros trabajos. Conserva los porcentajes que cada artículo comunicó y repite el Top-4 SVM propio solo como punto de lectura. Cada cifra publicada depende de la receta, la versión de los datos y el reparto de sus autores. La Tabla~\ref{tab:publicados} informa las políticas propias en las particiones propias. La diferencia de protocolos impide comparar las cifras mediante una resta directa. En FMD, Neshov publicó $96{,}7\pm1{,}9$. La adaptación local obtuvo 94,20\,\%.
+La Tabla~\ref{tab:publicados-otro} separa la comparación entre las dos rutas de E1 de los resultados publicados. Dentro de E1, ambas rutas clasifican las mismas observaciones. Entre trabajos cambian las particiones, el preentrenamiento y, en algunos casos, las imágenes disponibles. Por ello, la diferencia entre filas de distintos estudios no permite aislar el efecto del método.
+
+En FMD, la \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/f178b1b3db748593610fcea0c38ef230aef30ba7/results/analysis/neshov_paperlike_fmd_10x10_consolidated_20261103_v1}{adaptación local del método de Neshov} alcanzó un $94{,}22\pm0{,}40$\,\% (media y desviación estándar muestral de diez repeticiones de diez pliegues). Aunque coincide el número de repeticiones y pliegues, la implementación local no garantiza los mismos repartos ni los mismos pesos que en el artículo original.
 
 En FMD, Neshov usó diez repeticiones de validación cruzada de diez pliegues, AsTexNet promedió diez repartos 50/50 y DeepLumina usó un reparto 80/20. En KTH-TIPS2-b, AsTexNet entrenó con tres muestras físicas por clase y evaluó la cuarta. HyTexNet reservó para entrenamiento un tercio de las imágenes seleccionado por condiciones de adquisición. En DTD, Neshov utilizó las diez particiones oficiales, HyTexNet repartos aleatorios y DeepLumina un reparto 80/20. Para CUReT, RGB Pixel N-grams empleó imágenes en color y validación cruzada de diez pliegues. El panel propio usa imágenes grises y separa condiciones de captura. En Outex se comparte la partición oficial. El artículo informa 96,3\,\% tras elegir el mejor de tres clasificadores. Con su SVM lineal ($C=1$) y el histograma de frecuencias de la implementación 1, sin normalizar, la misma partición acierta 655 de 680 imágenes (96,32\,\%). El bloque de la biblioteca sigue siendo el vector de 256 dimensiones, con hash, SVD ajustada en el entrenamiento y norma por bloque. Esa reproducción no reemplaza las celdas de las tablas.
 
@@ -1034,28 +1036,32 @@ En DTD, quitar la norma por bloque al Top-4 SVM baja la media de los diez repart
 
 En Soil, Neshov utilizó un reparto 70/15/15 con aumento del entrenamiento y aquí se evaluaron imágenes originales deduplicadas.
 
-\begin{table}[pos=htbp]\centering\small
-\caption{Exactitud comunicada por los autores para los mismos conjuntos. La columna propia repite el Top-4 SVM del panel en línea (Tabla~\ref{tab:publicados}), no el archivo estático de la Tabla~\ref{tab:top4}. En Soil esa columna es 91,58 y el archivo estático es 92,72. Un guion indica que el artículo no consigna una cifra para ese conjunto. Cada publicación conserva su protocolo y su precisión decimal.}
+\begin{table}[pos=htbp]\centering
+\caption{Exactitud (\%) en seis conjuntos de texturas. El panel A reproduce la Tabla~\ref{tab:cascada}. El panel B conserva la precisión decimal y la dispersión que informan las fuentes. Un guion indica que no se consigna un resultado para ese conjunto.}
 \label{tab:publicados-otro}
-\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-& \multicolumn{1}{c}{Propio} & \multicolumn{5}{c}{Exactitud comunicada por los autores}\\
-\cmidrule(lr){2-2}\cmidrule(l){3-7}
-Conjunto & Top-4 SVM & Neshov & HyTexNet & DeepLumina & AsTexNet & RGB N-gramas\\
+Método & DTD & FMD & CUReT & Outex & Soil & KTH-TIPS2-b\\
 \midrule
-DTD & 87,03 & $82{,}0\pm0{,}9$ & 73,2 & 73,63 & -- & -- \\
-FMD & 98,23 & $96{,}7\pm1{,}9$ & -- & 90,15 & 78,71 & -- \\
-CUReT & 99,86 & -- & -- & -- & -- & 96,2 \\
-Outex & 92,94 & -- & -- & -- & -- & 96,3 \\
-Soil & 91,58 & 94,5 & -- & -- & -- & -- \\
-KTH-TIPS2-b & 95,75 & $96{,}8\pm2{,}5$ & 99,79 & -- & 90,60 & -- \\
+\multicolumn{7}{l}{\textit{A. Evaluación propia con las mismas particiones (E1)}}\\
+Top-4 directo & $87{,}03\pm0{,}81$ & $98{,}20\pm1{,}68$ & $99{,}86\pm0{,}05$ & 92,94 & $92{,}89\pm1{,}77$ & $95{,}75\pm3{,}36$ \\
+Cascada por margen & $87{,}11\pm0{,}75$ & $98{,}30\pm1{,}60$ & $99{,}79\pm0{,}15$ & 92,65 & $93{,}07\pm1{,}95$ & $95{,}83\pm3{,}45$ \\
+\midrule
+\multicolumn{7}{l}{\textit{B. Resultados publicados según el protocolo de cada trabajo}}\\
+HiPerViT (preprint) & 93,05 & 97,80 & -- & -- & -- & 98,42 \\
+AsTexNet & -- & 78,71 & -- & -- & -- & 90,6 \\
+HyTexNet & 73,2 & -- & -- & -- & -- & 99,79 \\
+Neshov (BEiTv2) & $82{,}0\pm0{,}9$ & $96{,}7\pm1{,}9$ & -- & -- & 94,5 & $96{,}8\pm2{,}5$ \\
+Scabini (BEiTv2-B/16) & $79{,}1\pm2{,}8$ & $90{,}9\pm4{,}6$ & -- & $91{,}6\pm1{,}8$ & -- & $93{,}7\pm1{,}2$ \\
+RGB Pixel N-grams & -- & -- & 96,2 & 96,3 & -- & -- \\
+DeepLumina & 73,63 & 90,15 & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular*}
 
 \smallskip
 \begin{minipage}{.99\linewidth}\footnotesize
-Neshov informa media y desviación estándar donde figura $\pm$ \citep[Tabla~4]{neshov2025aggregation}. Las demás fuentes son HyTexNet \citep[Tabla~1 y Sección~4.5]{gupta2026hytexnet}, DeepLumina \citep[Tablas~4--5]{simon2022deeplumina}, AsTexNet \citep[Tabla~4]{gupta2026astexnet} y RGB Pixel N-grams \citep[Tabla~5]{paiva2023rgb}.
+HiPerViT \citep[Tabla~1]{desa2026hipervit}, AsTexNet \citep[Tabla~4]{gupta2026astexnet} e HyTexNet \citep[Tabla~1 y Sección~4.5]{gupta2026hytexnet} emplean sus propios protocolos. Las filas de BEiTv2 corresponden a la agregación de capas \citep[Tabla~3]{neshov2025aggregation} y al modelo congelado con preentrenamiento en ImageNet-21k \citep[Tabla~3]{scabini2025survey}. Las dos últimas filas proceden de RGB Pixel N-grams \citep[Tabla~5]{paiva2023rgb} y DeepLumina \citep[Tablas~4--5]{simon2022deeplumina}.
 \end{minipage}
 \end{table}
 \FloatBarrier
