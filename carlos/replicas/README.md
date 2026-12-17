@@ -1,6 +1,6 @@
 # Auditoría de las adaptaciones de referencia · 17 de diciembre de 2026
 
-El [artículo en español](../main_topk_margen.pdf) separa tres comparaciones. La Tabla 21 contextualiza publicaciones. La 22 comprueba resultados agregados en ensayos que siguen componentes del protocolo original. La 23 usa las observaciones del panel en línea de 47 condiciones SVM. E1 y la medición de latencia de 27 condiciones son experimentos distintos.
+El [artículo en español](../main_topk_margen.pdf) separa tres comparaciones. La Tabla 19 contextualiza publicaciones. La 20 comprueba resultados agregados en ensayos que siguen componentes del protocolo original. La 21 usa las observaciones del panel en línea de 47 condiciones SVM. E1 y la medición de latencia de 27 condiciones son experimentos distintos.
 
 ## Recalcular las métricas
 
@@ -11,7 +11,7 @@ python3 carlos/replicas/auditar.py
 python3 carlos/revision_tablas/auditar.py
 ```
 
-El primer programa genera [panel.csv](panel.csv). Comprueba los hashes de las trazas disponibles, los índices y las etiquetas de prueba, recalcula métricas y coteja la Tabla 23. Las 328 combinaciones de política y condición corresponden a seis series de 47 y una de 46. El cotejo no garantiza identidad de preprocesamiento, entrenamiento ni hardware. La [auditoría de manifiestos](../../results/analysis/external_top4_manifest_hash_audit_20261117_v1/summary.json) distingue los hashes de los archivos esperados de los registrados por llamada.
+El primer programa genera [panel.csv](panel.csv). Comprueba los hashes de las trazas disponibles, los índices y las etiquetas de prueba, recalcula métricas y coteja la Tabla 21. Las 328 combinaciones de política y condición corresponden a seis series de 47 y una de 46. El cotejo no garantiza identidad de preprocesamiento, entrenamiento ni hardware. La [auditoría de manifiestos](../../results/analysis/external_top4_manifest_hash_audit_20261117_v1/summary.json) distingue los hashes de los archivos esperados de los registrados por llamada.
 
 DeepLumina B se verificó además con 36.264 llamadas locales y sus recibos. Para repetir ese paso se puede añadir al primer comando la opción `--b results/analysis/deeplumina_carlos_20261118_v1/online/B` en el entorno que conserva las trazas. El repositorio público utiliza los [registros de condición](../../results/analysis/deeplumina_carlos_online_audit_20261119_v1/conditions.csv) y [tiempos_b.csv](tiempos_b.csv). La media se comprueba por ponderación de llamadas. Recalcular el percentil 95 de B requiere las trazas locales.
 

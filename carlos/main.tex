@@ -897,106 +897,53 @@ En el panel en línea, la referencia Top-4 con SVM usa los cuatro primeros bloqu
 Medimos el tiempo de las cinco políticas del panel en línea. En esta variante la segunda etapa combina las decisiones de varios clasificadores. Para cada imagen de prueba, el ejecutor aplica en orden aleatorio las cinco políticas ya fijadas. Usa dos imágenes de calentamiento por política. El cronómetro se inicia después de sincronizar la GPU y se detiene tras obtener la clase predicha y sincronizar de nuevo. Incluye apertura y decodificación del archivo, conversión a RGB, preprocesamiento, extracción y transferencia a CPU, normalización, construcción del vector, clasificación y decisión de ruta o votación. El intervalo medido excluye la carga de pesos, el ajuste de las cabezas, el calentamiento y el guardado de las trazas. La exactitud y el tiempo de cada política provienen de las mismas llamadas.
 
 El panel con ensamble reúne 362.640 llamadas en 94 condiciones con una repetición medida por política e imagen. La observación adicional de DTD contiene 9.400 llamadas y se conserva por separado. El equipo era compartido y una interrupción registrada afecta la media de DTD. Para estimar el percentil 95 se reúnen las llamadas por conjunto, cabeza y política. Para la exactitud y la latencia media de la tabla principal, primero calculamos el valor por partición y luego promediamos dentro de cada conjunto de datos.
-\subsection{Latencia de la variante con ensamble}
-
-En el panel en línea (Tabla~\ref{tab:panel}), el rescate por margen con ensamble redujo la latencia media de Top-4 en las doce combinaciones. Con SVM, pasó de 245,06 a 39,93 ms y la exactitud de 94,23\,\% a 93,96\,\%. Con ResMLP, pasó de 232,76 a 36,10 ms y la exactitud de 94,02\,\% a 94,39\,\%. La variación de exactitud dependió del conjunto. En KTH-TIPS2-b disminuyó 1,60 y 1,51 puntos con SVM y ResMLP, respectivamente, mientras que en Outex aumentó 3,24 puntos con ResMLP. En Soil, pese a la reducción de la media, el percentil 95 aumentó de 117,6 a 136,7 ms con SVM y de 128,4 a 145,4 ms con ResMLP. Estos percentiles, ausentes de la tabla, agrupan las llamadas de cada conjunto, cabeza y política. Las imágenes que requieren rescate pueden acumular el costo de ambas etapas.
-
-\begin{table}[pos=htbp]
-\centering
-\caption{Panel en línea. Con SVM, Top-4 es el cuarteto de los 22 descriptores. Se incluyen 94 condiciones (\texttt{batch=1}, RTX 4060): exactitud media entre particiones y latencia media en ms por imagen, medidas en las mismas llamadas. La política por margen rescata con subconjuntos de cuatro bloques de un ensamble por diversidad (Sección~\ref{sec:variante-panel}). La Tabla~\ref{tab:panel-ensembles} completa los controles de ensamble.}
-\label{tab:panel}
-\small
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}llrrrrrr@{}}
-\toprule
- & & \multicolumn{2}{c}{Top-4} & \multicolumn{2}{c}{Política por margen} & \multicolumn{2}{c}{Completa-22} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
-Conjunto & Clasif. & Acc. & ms & Acc. & ms & Acc. & ms \\
-\midrule
-DTD$^{\dagger}$ & SVM & \textbf{0,8703} & 333,98 & 0,8686 & 54,35 & 0,8651 & 1.611,57 \\
- & ResMLP & 0,8624 & 267,50 & \textbf{0,8675} & 47,61 & 0,8634 & 1.551,34 \\
-FMD & SVM & \textbf{0,9823} & 268,96 & 0,9777 & 38,63 & 0,9650 & 1.759,50 \\
- & ResMLP & \textbf{0,9800} & 258,56 & 0,9760 & 36,35 & 0,9577 & 1.759,70 \\
-CUReT & SVM & 0,9986 & 270,69 & 0,9984 & 36,83 & \textbf{0,9989} & 1.712,57 \\
- & ResMLP & 0,9984 & 268,42 & 0,9989 & 30,47 & \textbf{0,9991} & 1.618,51 \\
-Outex & SVM & 0,9294 & 265,38 & 0,9294 & 40,33 & \textbf{0,9574} & 1.574,19 \\
- & ResMLP & 0,9294 & 263,77 & \textbf{0,9618} & 21,65 & 0,9485 & 1.563,18 \\
-Soil & SVM & 0,9158 & 70,99 & 0,9222 & 38,49 & \textbf{0,9275} & 1.651,20 \\
- & ResMLP & 0,9152 & 78,21 & 0,9184 & 48,33 & \textbf{0,9219} & 1.823,24 \\
-KTH-TIPS2-b & SVM & 0,9575 & 260,38 & 0,9415 & 30,95 & \textbf{0,9606} & 1.579,08 \\
- & ResMLP & \textbf{0,9558} & 260,11 & 0,9407 & 32,16 & 0,9472 & 1.626,70 \\
-\midrule
-Media & SVM & 0,9423 & 245,06 & 0,9396 & 39,93 & \textbf{0,9457} & 1.648,02 \\
- & ResMLP & 0,9402 & 232,76 & \textbf{0,9439} & 36,10 & 0,9396 & 1.657,11 \\
-\bottomrule
-\end{tabular}
-
-\vspace{0.35em}
-\noindent\begin{minipage}{0.98\linewidth}\footnotesize
-$^{\dagger}$En DTD con SVM se conserva una reserva sobre la medición de tiempos por una pausa durante una ventana nocturna. La mediana de la política por margen es 14,10 ms con SVM y 14,77 ms con ResMLP. Por esa pausa, la media de Top-4 con SVM (333,98 ms) supera a su percentil 95 (291,77 ms).
-\end{minipage}
-\end{table}
-
-Frente a Top-4 directo, cada ensamble de uso directo mejoró la exactitud en nueve de las doce comparaciones por conjunto y cabeza, con mayor latencia media en las doce (Tabla~\ref{tab:panel-ensembles}). Ambos ensambles lograron su mayor mejora en Outex con ResMLP. Diversidad y tómbola ganaron 2,35 y 2,94 puntos porcentuales y añadieron 85,66 y 73,76 ms por imagen, respectivamente. Estas diferencias reflejan el costo de combinar varias concatenaciones por imagen.
-
-\FloatBarrier
-\subsection{Exactitud del panel por conjunto}
-
-La Tabla~\ref{tab:publicados} presenta el porcentaje de imágenes correctamente clasificadas por nuestras políticas en las particiones de la Tabla~\ref{tab:panel}. El Apéndice~\ref{app:adaptaciones} contrasta estas políticas con adaptaciones locales de métodos de referencia. El Apéndice~\ref{app:publicados-otro} compara las cifras publicadas según el protocolo de cada trabajo.
-
-\begin{table}[pos=htbp]\centering\small
-\caption{Exactitud (\%) de nuestras políticas en las particiones del panel en línea (Tabla~\ref{tab:panel}), no en el archivo estático de la Tabla~\ref{tab:top4}. Con SVM, Top-4 es el cuarteto de los 22 descriptores medido en esas llamadas. En Outex, el Top-4 ResMLP del panel es 92,94, igual que el Top-4 SVM, y distinto del 93,68 estático. En Soil, el Top-4 SVM del panel es 91,58 y el del archivo estático es 92,72. Ens.\ es la política medida en línea que rescata con un ensamble, distinta de la cascada de cuarteto fijo. Las cifras publicadas por otros autores no están en esta tabla.}
-\label{tab:publicados}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
-& \multicolumn{2}{c}{Propio, SVM} & \multicolumn{2}{c}{Propio, ResMLP}\\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Conjunto & Top-4 & Ens. & Top-4 & Ens.\\
-\midrule
-DTD & 87,03 & 86,86 & 86,24 & 86,75 \\
-FMD & 98,23 & 97,77 & 98,00 & 97,60 \\
-CUReT & 99,86 & 99,84 & 99,84 & 99,89 \\
-Outex & 92,94 & 92,94 & 92,94 & 96,18 \\
-Soil & 91,58 & 92,22 & 91,52 & 91,84 \\
-KTH-TIPS2-b & 95,75 & 94,15 & 95,58 & 94,07 \\
-\bottomrule\end{tabular*}
-\end{table}
-\FloatBarrier
-
-Con ResMLP, el rescate por margen elevó la exactitud de 92,94 a 96,18\,\% en Outex y la redujo de 95,58 a 94,07\,\% en KTH-TIPS2-b. Ambos resultados corresponden a nuestra política con ensamble.
 \subsection{Controles de ensamble de uso directo}\label{app:ensambles}
 
 El panel incluye dos ensambles de uso directo. Ambos aplican 15 cabezas sobre subconjuntos de cuatro bloques sorteados sin reposición según el ranking individual, solo con datos de entrenamiento. Un candidato que ocupa el puesto $r$ entre $n$ candidatos se selecciona con probabilidad proporcional a $(n-r+1)^{\beta}$, con $\beta=8$. El ensamble por tómbola ordena los bloques por macro-F1 interno. El ensamble por diversidad sortea un bloque por vez y ordena a los candidatos restantes por su macro-F1 interno, reescalado a $[0,1]$, menos $\lambda=0{,}25$ veces su CKA lineal media con los bloques ya sorteados \citep{kornblith2019similarity}. En cada llamada, cada descriptor se extrae como máximo una vez. Las puntuaciones de cada cabeza se dividen por su desviación estándar en entrenamiento antes de promediar y elegir la clase con mayor puntuación. Esa escala se fija antes de inferir una imagen por vez.
 
-El ensamble se ejecuta en cada imagen, incluso cuando la primera etapa habría aceptado la predicción. Estos controles cuantifican la exactitud y la latencia de esa decisión con las mismas imágenes y el mismo equipo del panel principal.
+Los dos ensambles de uso directo evalúan las 15 cabezas en cada imagen. La política por margen solo consulta el ensamble si la primera etapa lo requiere y usa hasta tres cabezas.
 
-\begin{table}[pos=htbp]
-\centering
-\caption{Exactitud y latencia media de los dos ensambles de uso directo en el panel de 94 condiciones. Cada ensamble se evalúa sobre las mismas imágenes que las políticas de la Tabla~\ref{tab:panel}. Sus predicciones y tiempos provienen de las mismas llamadas. Se conserva la reserva de tiempo de DTD con SVM.}
-\label{tab:panel-ensembles}
-\small
-\begin{tabular}{@{}llrrrr@{}}
+\subsection{Exactitud y tiempo de las cinco políticas}
+
+\begin{table}[pos=htbp]\centering
+\caption{Panel de 94 condiciones con una RTX 4060 y una imagen por llamada. Cada par de columnas muestra la exactitud (\%) y el tiempo medio por imagen (ms) en las mismas llamadas. Margen designa la variante con ensamble. Diversidad y Tómbola evalúan siempre el ensamble completo. La media da igual peso a los seis conjuntos.}
+\label{tab:panel}
+\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{5}{rr}@{}}
 \toprule
- & & \multicolumn{2}{c}{Ensamble por diversidad} & \multicolumn{2}{c}{Ensamble por tómbola} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-Conjunto & Cabeza & Acc. (\%) & ms/imagen & Acc. (\%) & ms/imagen \\
+& & \multicolumn{2}{c}{Top-4} & \multicolumn{2}{c}{Margen} & \multicolumn{2}{c}{Completa-22} & \multicolumn{2}{c}{Diversidad} & \multicolumn{2}{c}{Tómbola}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-12}
+Conjunto & Cabeza & \% & ms & \% & ms & \% & ms & \% & ms & \% & ms\\
 \midrule
-DTD & SVM & 87,48 & 411,43 & 87,38 & 424,63 \\
- & ResMLP & 87,86 & 366,45 & 87,60 & 356,18 \\
-FMD & SVM & 97,83 & 364,54 & 97,93 & 356,76 \\
- & ResMLP & 97,73 & 373,45 & 97,70 & 367,84 \\
-CUReT & SVM & 99,88 & 404,02 & 99,89 & 348,36 \\
- & ResMLP & 99,89 & 395,12 & 99,91 & 365,79 \\
-Outex & SVM & 94,56 & 358,17 & 94,12 & 362,65 \\
- & ResMLP & 95,29 & 349,43 & 95,88 & 337,53 \\
-Soil & SVM & 92,60 & 204,97 & 92,08 & 200,32 \\
- & ResMLP & 92,43 & 208,15 & 92,43 & 183,51 \\
-KTH-TIPS2-b & SVM & 95,75 & 367,46 & 95,73 & 345,56 \\
- & ResMLP & 95,83 & 366,38 & 95,71 & 354,33 \\
+DTD & SVM & 87,03 & 333,98 & 86,86 & 54,35 & 86,51 & 1.611,57 & 87,48 & 411,43 & 87,38 & 424,63 \\
+ & ResMLP & 86,24 & 267,50 & 86,75 & 47,61 & 86,34 & 1.551,34 & 87,86 & 366,45 & 87,60 & 356,18 \\
+FMD & SVM & 98,23 & 268,96 & 97,77 & 38,63 & 96,50 & 1.759,50 & 97,83 & 364,54 & 97,93 & 356,76 \\
+ & ResMLP & 98,00 & 258,56 & 97,60 & 36,35 & 95,77 & 1.759,70 & 97,73 & 373,45 & 97,70 & 367,84 \\
+CUReT & SVM & 99,86 & 270,69 & 99,84 & 36,83 & 99,89 & 1.712,57 & 99,88 & 404,02 & 99,89 & 348,36 \\
+ & ResMLP & 99,84 & 268,42 & 99,89 & 30,47 & 99,91 & 1.618,51 & 99,89 & 395,12 & 99,91 & 365,79 \\
+Outex & SVM & 92,94 & 265,38 & 92,94 & 40,33 & 95,74 & 1.574,19 & 94,56 & 358,17 & 94,12 & 362,65 \\
+ & ResMLP & 92,94 & 263,77 & 96,18 & 21,65 & 94,85 & 1.563,18 & 95,29 & 349,43 & 95,88 & 337,53 \\
+Soil & SVM & 91,58 & 70,99 & 92,22 & 38,49 & 92,75 & 1.651,20 & 92,60 & 204,97 & 92,08 & 200,32 \\
+ & ResMLP & 91,52 & 78,21 & 91,84 & 48,33 & 92,19 & 1.823,24 & 92,43 & 208,15 & 92,43 & 183,51 \\
+KTH-TIPS2-b & SVM & 95,75 & 260,38 & 94,15 & 30,95 & 96,06 & 1.579,08 & 95,75 & 367,46 & 95,73 & 345,56 \\
+ & ResMLP & 95,58 & 260,11 & 94,07 & 32,16 & 94,72 & 1.626,70 & 95,83 & 366,38 & 95,71 & 354,33 \\
+\midrule
+Media & SVM & 94,23 & 245,06 & 93,96 & 39,93 & 94,57 & 1.648,02 & 94,68 & 351,76 & 94,52 & 339,71 \\
+ & ResMLP & 94,02 & 232,76 & 94,39 & 36,10 & 93,96 & 1.657,11 & 94,84 & 343,16 & 94,87 & 327,53 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Una pausa registrada en DTD con SVM elevó la media de Top-4 (333,98 ms) por encima de su percentil 95 (291,77 ms). Las medianas de la política por margen en DTD fueron 14,10 ms con SVM y 14,77 ms con ResMLP.
+\end{minipage}
 \end{table}
+
+La política por margen con ensamble redujo el tiempo medio frente a Top-4 en las doce combinaciones de conjunto y clasificador (Tabla~\ref{tab:panel}). Con SVM, la media pasó de 245,06 a 39,93 ms y la exactitud de 94,23 a 93,96\,\%. Con ResMLP, pasó de 232,76 a 36,10 ms y la exactitud de 94,02 a 94,39\,\%. En Outex con ResMLP ganó 3,24 puntos porcentuales. En KTH-TIPS2-b perdió 1,60 puntos con SVM y 1,51 con ResMLP. En Soil el percentil 95 subió de 117,6 a 136,7 ms con SVM y de 128,4 a 145,4 ms con ResMLP.
+
+Cada ensamble de uso directo mejoró la exactitud de Top-4 en nueve de las doce comparaciones y tardó más en las doce. En Outex con ResMLP, Diversidad y Tómbola ganaron 2,35 y 2,94 puntos porcentuales a cambio de 85,66 y 73,76 ms adicionales por imagen, respectivamente.
+
+Las comparaciones dentro del panel usan las mismas observaciones. En Outex, Top-4 con ResMLP obtuvo 92,94\,\% en el panel y 93,68\,\% en la evaluación estática (Tabla~\ref{tab:top4}). En Soil con SVM obtuvo 91,58 y 92,72\,\%, respectivamente. Los apéndices~\ref{app:publicados-otro} y~\ref{app:adaptaciones} distinguen las cifras publicadas de las adaptaciones locales.
 \FloatBarrier
 
 \section{Mediciones iniciales y reproducción de E1}\label{app:replica}
@@ -1131,7 +1078,7 @@ Sobre las mismas 3.168 imágenes, el ajuste del último bloque de DenseNet-121 y
 \subsection{Comparación sobre las mismas observaciones de prueba}
 
 \begin{table}[pos=htbp]\centering\small
-\caption{Exactitud media (\%) por conjunto en el panel en línea. Cada condición pesa lo mismo dentro de su conjunto. Las dos primeras políticas usan SVM. El ensamble por margen corresponde a la Tabla~\ref{tab:publicados} y difiere de la cascada de E1. Lumina A y B son variantes de DeepLumina. El guion indica cobertura parcial (9/10).}
+\caption{Exactitud media (\%) por conjunto en el panel en línea. Cada condición pesa lo mismo dentro de su conjunto. Las dos primeras políticas usan SVM. El ensamble por margen corresponde a la Tabla~\ref{tab:panel} y difiere de la cascada de E1. Lumina A y B son variantes de DeepLumina. El guion indica cobertura parcial (9/10).}
 \label{tab:adaptaciones}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}

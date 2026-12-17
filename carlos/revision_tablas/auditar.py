@@ -37,7 +37,7 @@ for d,n in zip(ds+[None],['DTD','FMD','CUReT','Outex','Soil','KTH-TIPS2-b','Medi
  macro.append(row(n,*[fmt(100*avg(E,d,k+'_'+metric)) for k in ['direct','cascade'] for metric in ['precision_macro','recall_macro','macro_f1']]))
  stat.append(row(n,*[fmt(100*avg(v,d,k)) for v in static for k in ['Individual','Completa-22','Top-4']]))
  for cl in ['svm','resmlp']:
-  online.append(row(n if cl=='svm' else '',cl,*[fmt(avg([x for x in o if x['classifier']==cl and x['policy']==policy],d,k),j) for policy in ['Top-4','Adaptive-selection-margin','Completa-22'] for k,j in [('accuracy',4),('mean_ms',2)]]))
+  online.append(row(n if cl=='svm' else '',cl,*[fmt((100 if k=='accuracy' else 1)*avg([x for x in o if x['classifier']==cl and x['policy']==policy],d,k),j) for policy in ['Top-4','Adaptive-selection-margin','Completa-22','Ens-diversidad','Ens-tombola'] for k,j in [('accuracy',2),('mean_ms',2)]]))
 def numbers(line):return [float(x.replace('.','').replace(',','.')) for x in re.findall(r'[-+]?\d+(?:\.\d{3})*,\d+',line.replace('{,}',','))]
 def check(s,lab,v):
  a=[x for x in s.split(r'\label{tab:'+lab+'}',1)[1].split(r'\bottomrule')[0].split(r'\midrule',1)[1].splitlines() if '&' in x]

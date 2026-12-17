@@ -25,4 +25,4 @@ assert (len(changed),sum(n>1 for n in changed.values()))==(221,82)
 for r in first.values():
  f=Path('carlos/figures/dtd')/Path(r['source_path']).name
  assert f.name in s and hashlib.sha256(f.read_bytes()).hexdigest()==r['sha256']
-print('Tabla 24, barrido de k y fotografías de la Figura 8 verificados.')
+print('Tabla 22, barrido de k y fotografías de la Figura 8 verificados.')
