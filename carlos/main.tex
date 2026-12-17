@@ -542,7 +542,7 @@ En una comprobación posterior reconstruimos el orden de las imágenes y los tam
 
 En FMD y KTH-TIPS2-b podemos examinar los errores por clase sin contar dos veces una misma imagen (Figura~\ref{fig:confusion}). Los cinco pliegues de FMD reúnen 1.000 observaciones de prueba y las cuatro particiones de KTH-TIPS2-b reúnen 4.752. Las matrices de Top-4 directo difieren de las de la cascada en 2 celdas en FMD y en 8 en KTH-TIPS2-b, con diferencias de hasta cuatro imágenes por celda.
 
-En FMD, la sensibilidad de cada clase es al menos 0,96. En KTH-TIPS2-b, el error se concentra en el algodón: el 23\,\% de sus imágenes se asigna a lino y el 6\,\% a pana, y su sensibilidad es 0,655 con ambas rutas. La sensibilidad de las otras diez clases es al menos 0,94. HyTexNet señala la misma confusión entre lino y algodón \citep{gupta2026hytexnet}.
+En FMD, la sensibilidad de cada clase es al menos 0,96. En KTH-TIPS2-b, el error se concentra en el algodón: el 23\,\% de sus imágenes se asigna a lino y el 6\,\% a pana, y su sensibilidad es 0,655 con ambas rutas. La sensibilidad de las otras diez clases es al menos 0,94. En su análisis cualitativo, \citet{gupta2026hytexnet} también mencionan la semejanza entre el lino y el algodón.
 
 En nuestras particiones, el error se concentra en una muestra física. De las 100 imágenes de algodón que la cascada asigna a lino, 81 pertenecen a la muestra b, reservada para la prueba de una sola partición. En la Figura~\ref{fig:errores-kth}, su trama abierta y sus hilos visibles se asemejan al lino, mientras que las muestras a, c y d presentan un tejido más cerrado y otro color. Esta concentración del error es compatible con diferencias entre muestras físicas. Las imágenes por sí solas no permiten atribuir el error al color o a la trama.
 
@@ -1083,7 +1083,7 @@ DeepLumina & $73{,}63\pm0{,}5$ & $90{,}15\pm1{,}2$ & -- & -- & -- & -- \\
 
 \smallskip
 \begin{minipage}{.99\linewidth}\footnotesize
-HiPerViT \citep[Tabla~1]{desa2026hipervit}, AsTexNet \citep[Tabla~4]{gupta2026astexnet} e HyTexNet \citep[Tabla~1 y Sección~4.5]{gupta2026hytexnet} emplean sus propios protocolos. Las filas de BEiTv2 corresponden a la agregación de capas \citep[Tabla~3]{neshov2025aggregation} y al modelo congelado con preentrenamiento en ImageNet-21k \citep[Tabla~3]{scabini2025survey}. Las dos últimas filas proceden de RGB Pixel N-grams \citep[Tabla~5]{paiva2023rgb} y DeepLumina \citep[Tablas~4--5 y 9--10]{simon2022deeplumina}.
+HiPerViT \citep[Tabla~1]{desa2026hipervit}, AsTexNet \citep[Tabla~4]{gupta2026astexnet} e HyTexNet \citep[Sección~4.5, Tablas~2 y 6]{gupta2026hytexnet} emplean sus propios protocolos. Las filas de BEiTv2 corresponden a la agregación de capas \citep[Tabla~3]{neshov2025aggregation} y al modelo congelado con preentrenamiento en ImageNet-21k \citep[Tabla~3]{scabini2025survey}. Las dos últimas filas proceden de RGB Pixel N-grams \citep[Tabla~5]{paiva2023rgb} y DeepLumina \citep[Tablas~4--5 y 9--10]{simon2022deeplumina}.
 \end{minipage}
 \end{table}
 \FloatBarrier
@@ -1093,10 +1093,10 @@ HiPerViT \citep[Tabla~1]{desa2026hipervit}, AsTexNet \citep[Tabla~4]{gupta2026as
 
 \subsection{Qué resultados se pudieron recuperar}
 
-En Outex, los dos histogramas RGB Pixel N-grams alcanzan la exactitud publicada al redondear a un decimal (Tabla~\ref{tab:aproximaciones}). La fuente informa valores agregados \citep[Tabla~4]{paiva2023rgb}, lo que impide cotejar las predicciones imagen por imagen.
+En Outex, ambos histogramas de la Tabla~\ref{tab:aproximaciones} coinciden a un decimal con la fuente \citep[Tabla~4]{paiva2023rgb}.
 
 \begin{table}[pos=htbp]\centering\small
-\caption{Exactitud publicada y obtenida localmente (\%). En Outex se usaron histogramas sin normalizar y una SVM lineal con $C=1$. En FMD la dispersión local es la desviación estándar muestral entre diez repeticiones. Las diferencias de protocolo impiden atribuir las brechas al método.}
+\caption{Exactitud publicada y local (\%). En Outex usamos histogramas sin normalizar y SVM lineal con $C=1$. En FMD informamos la desviación estándar muestral entre repeticiones. El guion identifica un control propio.}
 \label{tab:aproximaciones}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrl@{}}
@@ -1106,14 +1106,18 @@ Método & Conjunto & Publicada & Local & Evaluación local\\
 RGB N-gramas 1 & Outex & 96,3 & 96,32 & 655 aciertos de 680\\
 RGB N-gramas 2 & Outex & 95,3 & 95,29 & 648 aciertos de 680\\
 Neshov & FMD & $96{,}7\pm1{,}9$ & $94{,}22\pm0{,}40$ & 10 repeticiones de 10 pliegues\\
-HyTexNet & KTH-TIPS2-b & 99,79 & 93,91 & 3.168 imágenes de prueba\\
+HyTexNet & KTH-TIPS2-b & 94,65 & 93,91 & Red congelada (2.975/3.168)\\
+HyTexNet & KTH-TIPS2-b & 99,79 & 94,07 & Último bloque (2.980/3.168)\\
+Top-4 SVM & KTH-TIPS2-b & -- & 98,93 & 21 candidatos (3.134/3.168)\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-En FMD usamos las semillas de \citet{neshov2025aggregation}, de 42 a 420 en pasos de 42. Cada repetición promedia diez pliegues sobre las mismas 1.000 imágenes. Faltan los índices originales para confirmar los repartos.
+En FMD usamos las semillas de \citet{neshov2025aggregation}, de 42 a 420 en pasos de 42. La desviación estándar es de 0,40 puntos entre diez medias de repetición y de 2,47 entre los cien pliegues. Ambas describen las mismas 1.000 imágenes.
 
-En KTH-TIPS2-b entrenamos con dos poses, tres iluminaciones y seis escalas \citep{gupta2026hytexnet}. Elegimos localmente las poses y escalas. Las 44 muestras físicas aparecen en entrenamiento y prueba. Al separar las muestras en el panel común, HyTex obtuvo un 83,92\,\% de exactitud. La diferencia entre protocolos no permite aislar el efecto de compartir muestras.
+En KTH-TIPS2-b, \citet[Tabla~6]{gupta2026hytexnet} distinguen la red congelada del ajuste del último bloque y reportan además $99{,}14\pm0{,}11$\,\% en cinco ejecuciones del modelo final. Cada fila local de KTH resume una ejecución con 1.584 imágenes de entrenamiento. Elegimos dos poses, tres iluminaciones y seis escalas. Las 44 muestras físicas aparecen en entrenamiento y prueba.
+
+Sobre las mismas 3.168 imágenes, el ajuste del último bloque de DenseNet-121 y su normalización final corrigió 76 errores e introdujo 71. El control Top-4 usó 21 candidatos. Estos resultados describen vistas nuevas de muestras conocidas. El panel siguiente separa las muestras físicas de KTH.
 
 \subsection{Comparación sobre las mismas observaciones de prueba}
 
@@ -1137,11 +1141,11 @@ KTH-TIPS2-b & 4 & 95,75 & 94,15 & 92,82 & 83,92 & 60,73 & 87,98 & 88,28 \\
 \end{tabular*}
 \end{table}
 
-Verificamos que los índices y etiquetas de prueba coinciden con los de Top-4 en cada condición disponible. Cada método completo cubre 47 condiciones y 36.264 observaciones. Las sesiones y el entrenamiento difieren entre métodos.
+Verificamos índices y etiquetas de prueba frente a Top-4. Cada método completo cubre 47 condiciones y 36.264 observaciones. El entrenamiento y las sesiones varían entre métodos.
 
-Neshov combina cuatro capas de BEiTv2 congelado (3.072 rasgos) con un perceptrón multicapa. El 94,20\,\% en FMD resume 15 condiciones, frente a las 100 de la Tabla~\ref{tab:aproximaciones}. HyTex reúne 514 rasgos locales y 1.024 de DenseNet-121 congelada. La adaptación de \citet{chang2024cellnn} reúne seis escalas de patrones binarios locales y contornos de dCellNN (768 rasgos).
+Neshov combina cuatro capas de BEiTv2 congelado y un perceptrón multicapa. En FMD, el 94,20\,\% resume 15 condiciones. HyTex reúne 514 rasgos locales y 1.024 de DenseNet-121 congelada. La adaptación de \citet{chang2024cellnn} combina seis escalas de patrones binarios locales y contornos de dCellNN.
 
-DeepLumina combina rasgos de ResNet-101 de la imagen RGB y su luminancia \citep{simon2022deeplumina}. En A, 1.653 de 2.441 SVM binarias alcanzaron el límite de 10.000 iteraciones. B estandarizó los rasgos a partir del entrenamiento y elevó el límite a 100.000. Ninguna de sus 2.525 SVM lo alcanzó. Ambos cambios se aplicaron juntos. En FMD informamos las 15 condiciones de cada variante para evitar que un pliegue favorable sugiera una concordancia artificial con el 90,15\,\% publicado.
+DeepLumina combina RGB y luminancia con ResNet-101 \citep{simon2022deeplumina}. En A, 1.653 de 2.441 SVM alcanzaron el límite de 10.000 iteraciones. B estandarizó los rasgos con datos de entrenamiento y elevó el límite a 100.000. Ninguna de sus 2.525 SVM lo alcanzó. En FMD, B corrigió 57 errores de A e introdujo 54 en 3.000 observaciones. Ambos cambios se aplicaron juntos.
 
 \FloatBarrier
 
