@@ -131,7 +131,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-¿Cuánto tiempo se ahorra si se calculan descriptores adicionales de textura solo cuando la primera clasificación es incierta? Evaluamos una cascada de máquinas de vectores de soporte lineales en seis conjuntos de datos. La primera etapa usa un descriptor. Si la diferencia entre las dos puntuaciones más altas no supera un umbral, la segunda clasifica la imagen con cuatro descriptores concatenados. A igual número de consultas, la selección por margen aventajó a la aleatoria en 1,66 puntos porcentuales de exactitud media ($p=0{,}125$ tras ajustar cuatro contrastes). Frente al uso directo de los cuatro descriptores, la cascada redujo el tiempo medio en las 27 condiciones. En una RTX 4060, desde la lectura hasta la predicción, el promedio con igual peso por conjunto pasó de 244,95 a 65,43 ms por imagen (73,29\,\% de ahorro). Ambas rutas alcanzaron un 94,44\,\% de exactitud al redondear, aunque discreparon en 367 de 31.984 observaciones. Elegimos cuatro descriptores tras explorar resultados de prueba. La medición reutilizó las particiones y requirió reajustar dos clasificadores en Soil.
+Concatenar descriptores de textura exige decidir cuáles combinar y si conviene calcularlos para cada imagen. Estudiamos ambas decisiones en seis conjuntos de datos con una biblioteca de 22 descriptores clásicos y preentrenados. Para la primera, comparamos el ordenamiento por desempeño individual (Top-$k$) con una búsqueda secuencial hacia adelante del mismo tamaño. Con máquinas de vectores de soporte lineales, la ventaja media del ordenamiento bajó de 0,45 a 0,06 puntos porcentuales al agrupar por muestra física la validación interna de KTH-TIPS2-b, por lo que la evidencia sobre qué combinar no es concluyente. Los cuatro primeros descriptores (Top-4) quedaron a 0,31 puntos de la concatenación completa con cerca del 15\,\% de sus coordenadas. Para la segunda, una cascada clasifica primero con un descriptor y calcula el cuarteto solo si la diferencia entre las dos puntuaciones más altas no supera un umbral. A igual número de consultas, esta selección por margen aventajó a la aleatoria en 1,66 puntos ($p=0{,}125$ tras ajustar cuatro contrastes). En una RTX 4060, desde la lectura hasta la predicción, el tiempo medio con igual peso por conjunto pasó de 244,95 a 65,43 ms por imagen (73,29\,\% de ahorro). Ambas rutas alcanzaron un 94,44\,\% de exactitud al redondear y discreparon en 367 de 31.984 observaciones. Elegimos cuatro descriptores tras explorar resultados de prueba y, para la medición, reajustamos dos clasificadores en Soil.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -153,6 +153,13 @@ Distinguimos dos decisiones. La primera es qué descriptores combinar. Comparamo
 La segunda decisión es cuándo calcular la representación conjunta. Elegimos $k=4$ tras explorar la curva de exactitud en prueba. Siguiendo el principio de asignar cómputo según la confianza de una primera decisión \citep{wang2018idk}, usamos como margen la diferencia entre las dos puntuaciones más altas de una SVM inicial. Si el margen es pequeño, la cascada completa el cuarteto y consulta la misma SVM que la ruta directa.
 
 Para evaluar la regla de activación separamos dos preguntas. ¿Qué se gana al elegir las imágenes por margen? Lo medimos frente a una asignación aleatoria con igual número de consultas. ¿Cuánto tiempo se ahorra al omitir extracciones? Cronometramos ambas rutas sobre las mismas imágenes, desde la lectura del archivo hasta la predicción.
+
+La regla de activación no es nueva. Adopta el criterio de las cascadas IDK \citep{wang2018idk} y usa como incertidumbre la diferencia entre las dos clases más puntuadas. Nuestro aporte es empírico y tiene tres partes:
+\begin{itemize}
+\item Comparamos el ordenamiento individual con la búsqueda secuencial a igual número de bloques. Mostramos que la ventaja del ordenamiento depende de agrupar por muestra física la validación interna de KTH-TIPS2-b.
+\item Hacemos que la cascada y el uso directo compartan el clasificador final. Así, la diferencia de exactitud se descompone exactamente en las correcciones y las pérdidas de las salidas tempranas.
+\item Medimos el tiempo por imagen de ambas rutas en 27 condiciones, desde la lectura del archivo hasta la predicción. Separamos el efecto de elegir las imágenes por margen del efecto de omitir extracciones.
+\end{itemize}
 
 \section{Trabajos relacionados}
 
