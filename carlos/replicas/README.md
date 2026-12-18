@@ -52,3 +52,9 @@ La opción `--local /ruta/al/repositorio_con_trazas` regenera los archivos de co
 - En [DeepLumina](https://pmc.ncbi.nlm.nih.gov/articles/PMC9023203/) la versión local utiliza una matriz ternaria generada con NumPy y clasificadores LinearSVC. La identidad con el generador y el optimizador de MATLAB queda sin verificar. Mantener fija la matriz y cambiar por separado el escalado y el límite de iteraciones permitiría distinguir ambos efectos.
 
 En la revisión de los artículos y recursos públicos se localizaron modelos base y conjuntos de datos. No se identificó un paquete de los autores que incluya para cada método la receta, las particiones exactas y los pesos finales necesarios para reconstruir las evaluaciones. La ausencia de ese material en las fuentes consultadas no demuestra que no exista.
+
+## Aciertos exclusivos frente a Top-4 directo con SVM
+
+El mismo programa genera [aciertos_pareados.csv](aciertos_pareados.csv) al emparejar las predicciones por condición e índice y verificar la etiqueta de prueba. Cada fila indica el número de casos donde solo acertó Top-4 y donde solo acertó la adaptación. La diferencia de esos recuentos dividida por el total de observaciones de la condición, multiplicada por cien, es el cambio de exactitud en puntos porcentuales.
+
+Se incluyen 47 condiciones de Neshov, 47 de HyTex, 47 de 6LBP+dCellNN y 46 de DeepLumina A. En el CSV, CellNN identifica 6LBP+dCellNN y DeepLumina identifica A. Para B se conservan métricas agregadas en el repositorio público. El recuento de 42 condiciones favorables a Top-4 frente a Neshov corresponde al panel en línea de la Tabla 21. Las cinco restantes son de Soil. Se trata de una comparación descriptiva de implementaciones locales sobre observaciones que pueden repetirse entre particiones.

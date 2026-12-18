@@ -29,6 +29,7 @@ cases=paths(load(E/'provenance.json')['source_sha256'])
 B={r['case']:r for r in read(A/'deeplumina_carlos_online_audit_20261119_v1/conditions.csv')}
 assert len(cases)==187 and len(B)==47
 groups=defaultdict(list)
+pareadas=[]
 btimes=defaultdict(list)
 br=Path(sys.argv[sys.argv.index('--b')+1]) if '--b' in sys.argv else None
 for r in read(A/'consultas_joaquin_20261114_v1/canonical_panel_calls_94.csv'):
@@ -36,6 +37,7 @@ for r in read(A/'consultas_joaquin_20261114_v1/canonical_panel_calls_94.csv'):
  d=r['dataset'];key=r['id'].replace('_svm_','_')
  p=Path(r['calls_csv']);assert digest(p)==r['sha256']
  rows=read(p);ref={int(x['row_index']):int(x['label']) for x in rows if x['policy']=='Top-4'}
+ top={int(x['row_index']):int(x['prediction']) for x in rows if x['policy']=='Top-4'}
  for pol in ('Top-4','Adaptive-selection-margin'):
   data=[dict(x,truth=x['label'],elapsed_ns=float(x['ms'])*1e6) for x in rows if x['policy']==pol]
   groups[d,pol].append(measure(data,ref))
@@ -43,7 +45,17 @@ for r in read(A/'consultas_joaquin_20261114_v1/canonical_panel_calls_94.csv'):
   ident=name+'_'+key
   if ident not in cases:
    assert ident=='DeepLumina_DTD_s42_f3',ident
-  else:groups[d,name].append(measure(trace(*cases[ident]),ref))
+  else:
+   obs=trace(*cases[ident])
+   am,fm,tm=measure(obs,ref)
+   groups[d,name].append((am,fm,tm))
+   other={int(x['row_index']):int(x['prediction']) for x in obs}
+   only_top=sum(top[i]==y and other[i]!=y for i,y in ref.items())
+   only_other=sum(top[i]!=y and other[i]==y for i,y in ref.items())
+   delta=100*(only_top-only_other)/len(ref)
+   same(delta,100*(groups[d,'Top-4'][-1][0]-am))
+   pareadas.append([d,r['id'],name,len(ref),only_top,only_other,delta])
+
  b=B[ident];assert len(ref)==int(b['calls'])
  acc,f1=float(b['b_accuracy']),float(b['b_macro_f1'])
  if br:
@@ -109,3 +121,27 @@ for d,n in zip(['DTD','FMD','CUReT','Outex13Official1360','SoilOriginal','KTHTIP
  vals=['--' if d=='DTD' and m=='DeepLumina' else ('%.2f'%out[d,m][2]).replace('.',',') for m in ['Top-4','Adaptive-selection-margin','Neshov','HyTex','CellNN','DeepLumina','DeepLumina B']]
  assert ' & '.join([n,str(out[d,'Top-4'][0]),*vals])+r' \\' in section
 print('Tabla de adaptaciones cotejada con el manuscrito.')
+
+# Diferencias dentro de cada condición, sin asumir independencia entre particiones.
+assert len(pareadas)==187
+assert len({(r[1],r[2]) for r in pareadas})==187
+for name in ['Neshov','HyTex','CellNN','DeepLumina']:
+ for ds in sorted({r[0] for r in pareadas}):
+  subset=[r for r in pareadas if r[0]==ds and r[2]==name]
+  diffs=[r[-1] for r in subset]
+  if len(subset)==out[ds,'Top-4'][0]:
+   same(st.mean(diffs),out[ds,'Top-4'][2]-out[ds,name][2])
+  print(name,ds,'mayor/igual/menor',sum(x>0 for x in diffs),diffs.count(0),sum(x<0 for x in diffs),
+        'aciertos exclusivos',sum(r[4] for r in subset),sum(r[5] for r in subset),
+        'media (pp)',round(st.mean(diffs),4))
+with (D/'aciertos_pareados.csv').open('w',newline='') as stream:
+ w=csv.writer(stream,lineterminator='\n')
+ w.writerow(['dataset','id','adaptacion','n','solo_top4','solo_adaptacion','top4_menos_adaptacion_pp'])
+ w.writerows(sorted(pareadas))
+ns=[r for r in pareadas if r[2]=='Neshov']
+soil=[r for r in ns if r[0]=='SoilOriginal']
+assert len(ns)==47 and sum(r[3] for r in ns)==36264
+assert sum(r[-1]>0 for r in ns)==42
+assert len(soil)==15 and sum(r[-1]<0 for r in soil)==5
+assert (sum(r[4] for r in soil),sum(r[5] for r in soil))==(139,113)
+assert all(out[d,'Neshov'][2]>out[d,m][2] for d,m in out if m in ('HyTex','CellNN','DeepLumina','DeepLumina B') and out[d,m][0]==out[d,'Top-4'][0])

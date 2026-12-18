@@ -660,17 +660,19 @@ Top-$k$ frente a GFS (Tabla~\ref{tab:topk22variable}) & $+0{,}45$ pp & La media 
 \end{tabular}
 \end{table}
 
-La cascada fue más lenta en 3.797 de las 6.963 consultas al cuarteto y en ninguna de las 25.021 salidas tempranas. Con más imágenes de margen pequeño cabría esperar un ahorro menor. Si hay un plazo por consulta, también importa el percentil 99, que aumentó en un pliegue de CUReT pese al descenso de la media.
+El ahorro dependió de cuántas imágenes salieron en la primera etapa y del costo de esa etapa respecto del cuarteto. La cascada tardó más que el uso directo en 3.797 de las 6.963 consultas al cuarteto y en ninguna de las 25.021 salidas tempranas. En Soil, donde la ruta directa fue más rápida (89,76 ms), el ahorro relativo fue el menor (59,26\,\%). En un pliegue de CUReT bajó la media, pero subió el percentil 99.
 
-Soil tuvo la ruta directa más rápida (89,76 ms) y el menor ahorro relativo (59,26\,\%). El ahorro depende tanto de la frecuencia de activación como del costo inicial en relación con el cuarteto. Aislar el tiempo de cada extractor requeriría medirlo por separado.
 
-¿Por qué funcionó el margen? En los seis conjuntos, la primera etapa cometió más errores en el cuartil de menor margen y Top-4 redujo el error en ese grupo. En DTD, por ejemplo, la tasa bajó del 44,85 al 34,89\,\%, pero en el cuartil siguiente Top-4 cometió 27 errores más (Apéndice~\ref{app:margen-errores}). Los cuartiles describen los resultados de prueba. El umbral se eligió en entrenamiento.
 
-En Outex, consultar el cuarteto corrigió 28 errores e introdujo cinco. La cascada ganó 23 aciertos frente a la primera etapa y perdió dos frente al uso directo, porque las salidas tempranas omitieron tres correcciones y preservaron un acierto (Tabla~\ref{tab:e1-cambios}).
+En los seis conjuntos, el cuartil de menor margen concentró la mayor tasa de error inicial. Top-4 redujo el error en ese grupo. En DTD bajó del 44,85 al 34,89\,\%, aunque en el cuartil siguiente Top-4 cometió 27 errores más (Apéndice~\ref{app:margen-errores}). Estos cuartiles se calcularon en prueba y el umbral se eligió en entrenamiento.
 
-La posición en el ordenamiento individual no mide cuánto depende la SVM de cada bloque. En DTD, anular el cuarto bloque redujo la exactitud media en 2,99 puntos, frente a 0,85 al anular el primero. En Outex, al retirar BEiTv2-B, la dirección del cambio dependió de si reajustamos la SVM (Apéndice~\ref{app:retirar}). Estos controles se limitan al cuarteto de E1. La ventaja de la búsqueda secuencial con ocho bloques en Outex requiere un análisis propio.
+En Outex, la segunda etapa corrigió 28 errores e introdujo cinco. La cascada ganó así 23 aciertos frente a la etapa inicial y perdió dos frente al uso directo al omitir tres correcciones y preservar un acierto (Tabla~\ref{tab:e1-cambios}).
 
-Elegimos cuatro bloques tras examinar la curva de prueba y fijamos el orden con todo el entrenamiento externo antes de generar las predicciones internas para elegir el umbral. Una evaluación en datos nuevos debería fijar de antemano la regla para elegir el tamaño y repetir la selección en cada pliegue interno. Los apéndices~\ref{app:reservas} y~\ref{app:publicados-otro} detallan los límites de reproducción y las diferencias entre protocolos.
+La posición de un descriptor en el ordenamiento individual tampoco indica cuánto depende de él la SVM. En DTD, anular el cuarto bloque redujo la exactitud en 2,99 puntos y anular el primero, en 0,85. En Outex, al retirar BEiTv2-B, el signo del cambio dependió de si reajustamos la SVM (Apéndice~\ref{app:retirar}).
+
+Entre las adaptaciones locales, la de Neshov obtuvo la mayor exactitud media en cada conjunto (Tabla~\ref{tab:adaptaciones}). Top-4 directo con SVM la superó en 42 de las 47 condiciones del panel en línea. Las cinco excepciones se dieron en Soil. En ese conjunto, solo Top-4 acertó en 139 observaciones y solo la adaptación acertó en 113. Las 15 condiciones de Soil reutilizan imágenes con tres semillas, por lo que estos recuentos son descriptivos. La comparación mantiene las imágenes de prueba, pero cambian los extractores y el clasificador. La diferencia no permite aislar el aporte de concatenar los bloques.
+
+Elegimos cuatro bloques tras examinar resultados de prueba y fijamos el orden con todo el entrenamiento externo antes de seleccionar el umbral. Para estimar el desempeño en datos nuevos conviene predefinir la regla de elección de $k$ y repetir la selección en cada pliegue interno (apéndices~\ref{app:reservas} y~\ref{app:publicados-otro}).
 
 \FloatBarrier
 
@@ -680,6 +682,7 @@ La cascada redujo el tiempo medio de clasificación en las 27 condiciones evalua
 
 La evidencia sobre qué descriptores combinar es menos concluyente. Al agrupar por muestra física en la validación interna de KTH-TIPS2-b, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos (Tabla~\ref{tab:sintesis}). Además, elegimos $k=4$ tras examinar resultados de prueba. Para evaluar la cascada en una aplicación concreta proponemos fijar de antemano la pérdida de exactitud admisible y el plazo por imagen, y comprobar ambos en datos nuevos con el equipo de destino.
 
+\clearpage
 \appendix
 \section{Biblioteca de descriptores}
 
@@ -1080,7 +1083,7 @@ Sobre las mismas 3.168 imágenes, el ajuste del último bloque de DenseNet-121 y
 \subsection{Comparación sobre las mismas observaciones de prueba}
 
 \begin{table}[pos=htbp]\centering\small
-\caption{Exactitud media (\%) por conjunto en el panel en línea. Cada condición pesa lo mismo dentro de su conjunto. Las dos primeras políticas usan SVM. El ensamble por margen corresponde a la Tabla~\ref{tab:panel} y difiere de la cascada de E1. Lumina A y B son variantes de DeepLumina. El guion indica cobertura parcial (9/10).}
+\caption{Exactitud media (\%) con igual peso por condición. Las dos primeras columnas de resultados corresponden a las SVM del panel en línea (Tabla~\ref{tab:panel}). El ensamble difiere de la cascada de E1. El guion indica cobertura parcial de DeepLumina A (9/10).}
 \label{tab:adaptaciones}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
@@ -1099,11 +1102,11 @@ KTH-TIPS2-b & 4 & 95,75 & 94,15 & 92,82 & 83,92 & 60,73 & 87,98 & 88,28 \\
 \end{tabular*}
 \end{table}
 
-Verificamos índices y etiquetas de prueba frente a Top-4. Cada método completo cubre 47 condiciones y 36.264 observaciones. El entrenamiento y las sesiones varían entre métodos.
+Verificamos índices y etiquetas frente a Top-4. Cada método completo cubrió 47 condiciones y 36.264 observaciones en sesiones distintas.
 
-Neshov combina cuatro capas de BEiTv2 congelado y un perceptrón multicapa. En FMD, el 94,20\,\% resume 15 condiciones. HyTex reúne 514 rasgos locales y 1.024 de DenseNet-121 congelada. La adaptación de \citet{chang2024cellnn} combina seis escalas de patrones binarios locales y contornos de dCellNN.
+La adaptación de Neshov combina cuatro capas de BEiTv2 congelado y un perceptrón multicapa. En FMD obtuvo 94,20\,\% en 15 condiciones y 94,22\,\% en diez repeticiones de diez pliegues. HyTex combina 514 rasgos locales y 1.024 de DenseNet-121 congelada. La adaptación de \citet{chang2024cellnn} usa seis escalas de patrones binarios locales y contornos de dCellNN.
 
-DeepLumina combina RGB y luminancia con ResNet-101 \citep{simon2022deeplumina}. En A, 1.653 de 2.441 SVM alcanzaron el límite de 10.000 iteraciones. B estandarizó los rasgos con datos de entrenamiento y elevó el límite a 100.000. Ninguna de sus 2.525 SVM lo alcanzó. En FMD, B corrigió 57 errores de A e introdujo 54 en 3.000 observaciones. Ambos cambios se aplicaron juntos.
+DeepLumina combina RGB y luminancia con ResNet-101 \citep{simon2022deeplumina}. En A, 1.653 de 2.441 SVM agotaron las 10.000 iteraciones. B estandarizó los rasgos con el entrenamiento y elevó el límite a 100.000. Ninguna de sus 2.525 SVM lo alcanzó. En FMD, ambos cambios juntos corrigieron 57 errores e introdujeron 54 en 3.000 observaciones.
 
 \FloatBarrier
 
@@ -1211,6 +1214,8 @@ La mayor pérdida con la SVM fija se produjo al anular BEiTv2-B (16 aciertos men
 \FloatBarrier
 
 \section*{Disponibilidad de datos y código}
+
+Los \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/main/carlos/replicas/aciertos_pareados.csv}{aciertos exclusivos por condición} permiten contrastar Top-4 con las adaptaciones de Neshov, HyTex, 6LBP+dCellNN y DeepLumina A.
 
 El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/carlos/retirada}{archivo de retirada de bloques} permite recalcular las Tablas~\ref{tab:anular} y~\ref{tab:reajuste} a partir de las predicciones por observación.
 
