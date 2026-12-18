@@ -1,4 +1,4 @@
-# Concatenación Top-k de descriptores para clasificar texturas: comparación del uso directo y la activación por margen
+# Concatenación Top-k de descriptores para clasificar texturas: uso directo y activación por margen
 
 Tesis de grado de Carlos Ayala y Joaquín Delgado, Facultad Politécnica de la
 Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
