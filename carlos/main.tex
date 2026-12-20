@@ -131,7 +131,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-¿Cuántos descriptores conviene combinar para clasificar una textura y en qué imágenes hace falta calcularlos todos? Estudiamos ambas decisiones en seis conjuntos de datos. Con 22 candidatos y una SVM lineal, la ventaja del ordenamiento individual (Top-$k$) frente a la búsqueda secuencial de igual tamaño bajó de 0,45 a 0,06 puntos porcentuales al agrupar por muestra física la validación interna de KTH-TIPS2-b. Para elegir el tamaño, comparamos 21 prefijos por macro-F1 de validación interna en cada una de 27 particiones externas. Se eligieron entre uno y quince bloques. Con igual peso por conjunto, el macro-F1 externo fue del 93,32\,\%, frente al 93,67\,\% con cuatro bloques fijos, elegidos tras examinar resultados de prueba. Con $k$ elegido internamente, la activación por margen redujo de 6,38 a 2,09 el número medio de bloques por imagen, con una exactitud del 94,15\,\% frente al 94,16\,\% del uso directo. Cronometramos por separado el cuarteto fijo. En una RTX 4060, el tiempo medio por imagen bajó de 244,95 a 65,43 ms (73,29\,\% de ahorro) al consultar el cuarteto solo cuando el margen entre las dos clases iniciales más puntuadas era pequeño. Ambas rutas alcanzaron un 94,44\,\% de exactitud al redondear, aunque discreparon en 367 de 31.984 observaciones. La medición incluyó dos reajustes en Soil. Los resultados son exploratorios.
+Clasificar texturas con una exactitud alta es difícil cuando cambian el material, la iluminación o la escala, porque cada descriptor resume solo una parte de la imagen. Concatenar varios descriptores reúne esa información, pero calcularlos todos encarece cada predicción en tareas como la inspección industrial o el análisis de suelos. Proponemos una concatenación Top-$k$ que ordena 22 descriptores por su desempeño individual en entrenamiento y une los $k$ primeros. La representación puede usarse de forma directa en todas las imágenes o mediante activación por margen. En esta última, un clasificador inicial usa un solo descriptor y los demás se calculan únicamente si sus dos clases más puntuadas quedan próximas. En seis conjuntos de datos, con una máquina de vectores de soporte lineal, Top-4 alcanzó una exactitud media del 94,42\,\% y superó en todos ellos al descriptor individual elegido en entrenamiento (92,81\,\%). También superó en cada conjunto a nuestras adaptaciones de cuatro métodos de fusión publicados. La concatenación de los 22 descriptores llegó al 94,73\,\%, aunque Top-4 la aventajó en DTD y FMD con cerca del 15\,\% de sus coordenadas. En 27 particiones, la activación por margen redujo el tiempo medio por imagen de 244,95 a 65,43 ms (73,29\,\%) y ambas rutas alcanzaron un 94,44\,\% de exactitud. Concluimos que conviene concatenar cuando el margen inicial es pequeño y conservar la primera predicción en los demás casos. Los resultados son exploratorios. Fijamos $k=4$ tras examinar resultados de prueba, y elegirlo por validación interna redujo el macro-F1 del 93,67 al 93,32\,\%.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -143,37 +143,34 @@ clasificación de texturas \sep fusión de descriptores \sep Top-$k$ \sep infere
 \hfuzz=0.1pt
 
 \section{Introducción}
+\label{sec:introduccion}
 
-La orientación de las fibras, el color y la trama de un tejido ayudan a distinguir unos materiales de otros. Los patrones binarios locales describen diferencias de intensidad y los filtros de Gabor captan variaciones a distintas escalas y orientaciones \citep{ojala2002lbp,jain1991gabor}. Las activaciones de redes preentrenadas también permiten reconocer texturas \citep{cimpoi2016fisher}. Concatenar estas representaciones permite combinar indicios complementarios, pero exige calcular cada una de ellas.
+La textura ayuda a distinguir unos materiales de otros a partir de la orientación de las fibras, el color o la trama de una superficie. Reconocerla de forma automática es útil en el diagnóstico médico, la inspección industrial y la agricultura, donde permite, por ejemplo, estimar el tipo de suelo \citep{neshov2025aggregation,gupta2026hytexnet}.
 
-Comprimir un vector después de extraerlo reduce la dimensión de la entrada al clasificador. Seleccionar de antemano los descriptores permite ahorrar, además, el costo de obtener los descartados \citep{puig2010selection,khan2015compact}. ¿Hace falta calcular todos los descriptores seleccionados para cada imagen?
+El problema consiste en asignar a cada imagen la clase de su textura con la mayor exactitud posible. Los cambios de escala, iluminación y punto de vista lo dificultan, porque modifican el aspecto de un mismo material \citep{khan2015compact}. Además, cada descriptor resume una parte distinta de la imagen. Los patrones binarios locales describen diferencias de intensidad y los filtros de Gabor captan variaciones a distintas escalas y orientaciones \citep{ojala2002lbp,jain1991gabor}. Las activaciones de redes preentrenadas también permiten reconocer texturas \citep{cimpoi2016fisher}. Un solo descriptor puede omitir indicios que otro sí recoge. Concatenarlos permite reunir esos indicios, pero exige calcular cada uno de ellos para cada imagen.
 
-Distinguimos dos decisiones. La primera es qué descriptores combinar. Comparamos el ordenamiento por macro-F1 individual en validación interna (Top-$k$) con una búsqueda que añade en cada paso el descriptor que más mejora el subconjunto elegido. Igualamos el número de descriptores y evaluamos ambas estrategias con una máquina de vectores de soporte lineal (SVM) y un perceptrón multicapa residual (ResMLP).
+Varios trabajos combinan descriptores para mejorar la clasificación. Khan et al. mostraron que unir descriptores de color y textura supera al mejor de ellos por separado, a costa de una representación de mayor dimensión que después comprimen \citep{khan2015compact}. Chang et al. fusionan patrones binarios locales multiescala con contornos y advierten que añadir escalas aumenta la dimensión y el cómputo \citep{chang2024cellnn}. HyTexNet combina la codificación local por percentiles con características de DenseNet-121 \citep{gupta2026hytexnet}. Neshov et al. concatenan activaciones de varias capas de una misma red, entre ellas las de BEiTv2 \citep{neshov2025aggregation}. DeepLumina incorpora información de luminancia a las características profundas de color \citep{simon2022deeplumina}. AsTexNet pondera la contribución de cada escala de un descriptor manual y reduce mediante PCA la representación profunda que interviene en la fusión \citep{gupta2026astexnet}. Estas propuestas parten de una combinación definida de antemano. Comprimir el vector resultante reduce la entrada del clasificador, pero no evita el costo de haber extraído cada componente.
 
-¿Cuántos bloques conviene conservar? Para responder, elegimos $k$ dentro de cada entrenamiento externo y contrastamos el resultado con el cuarteto fijo que surgió al explorar la curva de exactitud en prueba (Sección~\ref{sec:k-interno}).
+Seleccionar los descriptores antes de extraerlos sí evita el costo de los descartados. Puig et al. eligen métodos de textura con la intención de reutilizar un subconjunto en distintas aplicaciones \citep{puig2010selection}. La búsqueda secuencial hacia adelante evalúa el aporte de cada candidato al subconjunto ya elegido, lo que obliga a entrenar un clasificador por candidato en cada paso. El ordenamiento individual solo puntúa cada descriptor una vez por pliegue, aunque puede omitir complementariedades \citep{kohavi1997wrappers,guyon2003feature}. Queda además por decidir cuántos descriptores conservar, una elección que las búsquedas secuenciales suelen dejar al usuario \citep{puig2010selection}. Una vez fijado el subconjunto, todos sus descriptores se calculan también para las imágenes que uno solo habría clasificado bien.
 
-La segunda decisión es cuándo calcular la representación conjunta. En el estudio de tiempos mantuvimos el cuarteto original. Siguiendo el principio de asignar cómputo según la confianza de una primera decisión \citep{wang2018idk}, usamos como margen la diferencia entre las dos puntuaciones más altas de una SVM inicial. Si el margen es pequeño, la cascada completa el cuarteto y consulta la misma SVM que la ruta directa.
+Las cascadas y las salidas tempranas abordan este último inconveniente, pues asignan cómputo según la entrada \citep{viola2001rapid,teerapittayanon2016branchynet,han2021dynamic}. En las cascadas IDK, la confianza o la entropía del primer modelo permiten decidir si se consulta un modelo más costoso \citep{wang2018idk}. Los trabajos sobre adquisición de características asignan un costo a obtener cada entrada \citep{xu2012greedy,ma2019eddi}. Por ejemplo, \citet{nan2017adaptive} ajustan conjuntamente un clasificador de bajo costo y una compuerta para aproximar un modelo más costoso. En clasificación selectiva, el riesgo se estudia sobre las predicciones aceptadas a distintos niveles de cobertura \citep{geifman2017selective}. Sin embargo, las evaluaciones de estos trabajos no se centran en la concatenación de descriptores de textura.
 
-Para evaluar la regla de activación separamos dos preguntas. ¿Qué se gana al elegir las imágenes por margen? Lo medimos frente a una asignación aleatoria con igual número de consultas. ¿Cuánto tiempo se ahorra al omitir extracciones? Cronometramos ambas rutas sobre las mismas imágenes, desde la lectura del archivo hasta la predicción.
+Para comparar las alternativas usamos tres medidas. La exactitud, que es la fracción de imágenes bien clasificadas, es la métrica principal y la que informan los trabajos de fusión citados. El macro-F1 promedia el desempeño de cada clase con igual peso, de modo que las clases numerosas no dominen el resultado. El tiempo por imagen, desde la lectura del archivo hasta la predicción, indica cuánto cuesta obtener esa exactitud.
 
-La regla de activación no es nueva. Adopta el criterio de las cascadas IDK \citep{wang2018idk} y usa como incertidumbre la diferencia entre las dos clases más puntuadas. Nuestro aporte es empírico y tiene tres partes:
-\begin{itemize}
-\item Comparamos el ordenamiento individual con la búsqueda secuencial a igual número de bloques. Mostramos que la ventaja del ordenamiento depende de agrupar por muestra física la validación interna de KTH-TIPS2-b.
-\item Hacemos que la cascada y el uso directo compartan el clasificador final. Así, la diferencia de exactitud se descompone exactamente en las correcciones y las pérdidas de las salidas tempranas.
-\item Medimos el tiempo por imagen de ambas rutas en 27 condiciones, desde la lectura del archivo hasta la predicción. Separamos el efecto de elegir las imágenes por margen del efecto de omitir extracciones.
-\end{itemize}
+En este trabajo proponemos una concatenación Top-$k$ de descriptores con dos modos de uso. Tomamos 22 descriptores existentes, seis clásicos y dieciséis obtenidos de redes preentrenadas, los ordenamos por su macro-F1 individual en validación interna y concatenamos los $k$ primeros. En el uso directo, todas las imágenes se clasifican con esa concatenación. En la activación por margen, un clasificador inicial evalúa un solo descriptor y se calcula la diferencia entre sus dos puntuaciones más altas. Si esa diferencia es pequeña, se extraen los descriptores faltantes y se consulta el mismo clasificador que en el uso directo. En caso contrario, se conserva la primera predicción. Evaluamos la concatenación con una máquina de vectores de soporte lineal (SVM) y con un perceptrón multicapa residual (ResMLP).
 
-\section{Trabajos relacionados}
+El criterio de activación procede de las cascadas IDK \citep{wang2018idk}. Lo que aportamos es su integración con una concatenación ordenada de descriptores de textura y la medición de cuándo conviene calcularla. Las contribuciones de este trabajo son:
+\begin{enumerate}
+\item Una concatenación Top-$k$ con activación por margen en la que ambos modos comparten el clasificador final. Así, la diferencia de exactitud entre ellos se descompone exactamente en las correcciones y las pérdidas de las salidas tempranas.
+\item Una comparación del ordenamiento individual con la búsqueda secuencial a igual número de descriptores. Mostramos que la ventaja del ordenamiento depende de agrupar por muestra física la validación interna de KTH-TIPS2-b.
+\item Un análisis del número de descriptores, que contrasta el cuarteto fijado al explorar la curva de exactitud en prueba con un $k$ elegido dentro de cada entrenamiento externo.
+\item Una medición del tiempo por imagen de ambos modos en 27 condiciones, con un control aleatorio de igual número de consultas. El control separa el efecto de elegir las imágenes por margen del efecto de omitir extracciones.
+\end{enumerate}
 
-La integración de descriptores tiene antecedentes directos en texturas. Puig et al. seleccionan métodos de textura con la intención de reutilizar un subconjunto en distintas aplicaciones \citep{puig2010selection}. Khan et al. combinan descriptores de color y textura y comprimen la representación resultante \citep{khan2015compact}. En nuestro estudio, cada descriptor aporta un bloque que se conserva o se descarta íntegramente. La búsqueda secuencial hacia adelante evalúa el aporte de cada candidato al subconjunto que ya se eligió. El ranking individual requiere puntuar cada bloque una vez por pliegue para ordenar la biblioteca y puede omitir complementariedades \citep{kohavi1997wrappers,guyon2003feature}.
-
-Los métodos recientes difieren en qué señales reúnen y en el trabajo necesario para obtenerlas. Neshov et al. concatenan activaciones de varias capas de una misma red, entre ellas las de BEiTv2 \citep{neshov2025aggregation}. HyTexNet combina la codificación local por percentiles con características de DenseNet-121 \citep{gupta2026hytexnet}. DeepLumina incorpora información de luminancia a las características profundas de color \citep{simon2022deeplumina}. AsTexNet pondera la contribución de cada escala de un descriptor manual y reduce mediante PCA la representación profunda que interviene en la fusión \citep{gupta2026astexnet}. Compartir capas, añadir un extractor o comprimir una salida son operaciones con costos de adquisición diferentes.
-
-Las cascadas y las salidas tempranas asignan cómputo según la entrada \citep{viola2001rapid,teerapittayanon2016branchynet,han2021dynamic}. En las cascadas IDK, la confianza o la entropía del primer modelo permiten decidir si se consulta un modelo más costoso \citep{wang2018idk}. Los trabajos sobre adquisición de características asignan un costo a obtener cada entrada \citep{xu2012greedy,ma2019eddi}. Por ejemplo, \citet{nan2017adaptive} ajustan conjuntamente un clasificador de bajo costo y una compuerta para aproximar un modelo más costoso. En clasificación selectiva, el riesgo se estudia sobre las predicciones aceptadas a distintos niveles de cobertura \citep{geifman2017selective}.
-
-En esta comparación, las dos rutas comparten el clasificador final. Por tanto, sus predicciones solo pueden diferir cuando la cascada termina en la primera etapa. Al disponer de la predicción conjunta para cada imagen, podemos contar tanto los errores que habría corregido una segunda evaluación como los aciertos que habría perdido.
+El resto del artículo se organiza así. La Sección~\ref{sec:metodo} describe la concatenación y la regla de activación. La Sección~\ref{sec:diseno} presenta los conjuntos de datos, los clasificadores y el protocolo de evaluación. La Sección~\ref{sec:resultados} expone los resultados y la Sección~\ref{sec:discusion} discute su alcance y sus limitaciones. La Sección~\ref{sec:conclusion} resume las conclusiones.
 
 \section{Método de concatenación y activación por margen}
+\label{sec:metodo}
 
 Llamamos \emph{bloque} al vector que produce un descriptor y \emph{cabeza} al clasificador que recibe uno o más bloques. La Figura~\ref{fig:pipeline} ilustra la construcción del vector de entrada. La Figura~\ref{fig:cascada} muestra cómo decidimos si una imagen requiere la representación conjunta.
 
@@ -255,6 +252,7 @@ En el experimento de referencia (E1) ambas rutas usan los cuatro primeros bloque
 La comparación de tiempos se limita aquí al cuarteto fijo. Como control adicional estudiamos una variante en la que la segunda etapa combina varios clasificadores. Describimos su selección y sus tiempos por separado en el Apéndice~\ref{app:panel-completo}.
 
 \section{Diseño experimental}
+\label{sec:diseno}
 
 \subsection{Conjuntos de datos y particiones}
 
@@ -318,6 +316,7 @@ En la campaña independiente del 16 de diciembre de 2026 utilizamos una RTX 4060
 Fijamos los cuartetos, los clasificadores iniciales y los umbrales de E1. En los pliegues 1 y 4 de Soil, la representación de ViT-B/16 disponible al medir difería de la archivada. Por ello reajustamos únicamente el clasificador conjunto de cada pliegue con sus propios datos de entrenamiento, sin repetir la selección. Las otras 25 condiciones conservaron los clasificadores originales. El término \emph{independiente} identifica una nueva campaña de medición sobre las mismas particiones, sin implicar una validación en datos inéditos.
 
 \section{Resultados}
+\label{sec:resultados}
 
 \subsection{Selección de bloques con la biblioteca de 22 descriptores}
 
@@ -729,6 +728,7 @@ La política por margen superó la exactitud esperada al azar en los seis conjun
 \FloatBarrier
 
 \section{Discusión y limitaciones}
+\label{sec:discusion}
 
 \begin{table}[pos=htbp]
 \centering\small
@@ -767,6 +767,7 @@ Compartir el clasificador final permite atribuir cada desacuerdo a una salida te
 \FloatBarrier
 
 \section{Conclusión}
+\label{sec:conclusion}
 
 La validación interna eligió tamaños distintos de cuatro en 25 de las 27 condiciones. En uso directo, su macro-F1 medio por conjunto fue del 93,32\,\%. La política por margen utilizó 2,09 bloques por imagen en promedio y aventajó al azar en 1,25 puntos de exactitud a igual número de consultas. La latencia de esta variante queda por medir.
 
