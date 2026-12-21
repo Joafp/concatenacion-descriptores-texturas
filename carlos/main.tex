@@ -131,7 +131,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-Clasificar texturas con una exactitud alta es difícil cuando cambian el material, la iluminación o la escala, porque cada descriptor resume solo una parte de la imagen. Concatenar varios descriptores reúne esa información, pero calcularlos todos encarece cada predicción en tareas como la inspección industrial o el análisis de suelos. Proponemos una concatenación Top-$k$ que ordena 22 descriptores por su desempeño individual en entrenamiento y une los $k$ primeros. La representación puede usarse de forma directa en todas las imágenes o mediante activación por margen. En esta última, un clasificador inicial usa un solo descriptor y los demás se calculan únicamente si sus dos clases más puntuadas quedan próximas. En seis conjuntos de datos, con una máquina de vectores de soporte lineal, Top-4 alcanzó una exactitud media del 94,42\,\% y superó en todos ellos al descriptor individual elegido en entrenamiento (92,81\,\%). También superó en cada conjunto a nuestras adaptaciones de cuatro métodos de fusión publicados. La concatenación de los 22 descriptores llegó al 94,73\,\%, aunque Top-4 la aventajó en DTD y FMD con cerca del 15\,\% de sus coordenadas. En 27 particiones, la activación por margen redujo el tiempo medio por imagen de 244,95 a 65,43 ms (73,29\,\%) y ambas rutas alcanzaron un 94,44\,\% de exactitud. Concluimos que conviene concatenar cuando el margen inicial es pequeño y conservar la primera predicción en los demás casos. Los resultados son exploratorios. Fijamos $k=4$ tras examinar resultados de prueba, y elegirlo por validación interna redujo el macro-F1 del 93,67 al 93,32\,\%.
+La clasificación de texturas con alta exactitud es difícil ante cambios de material, iluminación o escala. Cada descriptor resume solo una parte de la imagen. La concatenación de varios descriptores reúne esa información. Sin embargo, el cálculo de todos ellos encarece cada predicción en tareas como la inspección industrial o el análisis de suelos. Este trabajo propone una concatenación Top-$k$ de descriptores. El método ordena 22 descriptores por su desempeño individual en entrenamiento. La representación final une los $k$ primeros. Esta representación admite dos modos de uso: directo en todas las imágenes o mediante activación por margen. En la activación por margen, un clasificador inicial usa un solo descriptor. Los demás descriptores se calculan solo ante una diferencia pequeña entre sus dos clases más puntuadas. En seis conjuntos de datos, con una máquina de vectores de soporte lineal, Top-4 alcanzó una exactitud media del 94,42\,\%. Este valor superó en todos los conjuntos al descriptor individual elegido en entrenamiento (92,81\,\%). Top-4 también superó en cada conjunto a nuestras adaptaciones de cuatro métodos de fusión publicados. La concatenación de los 22 descriptores llegó al 94,73\,\%. No obstante, Top-4 la aventajó en DTD y FMD con cerca del 15\,\% de sus coordenadas. En 27 particiones, la activación por margen redujo el tiempo medio por imagen de 244,95 a 65,43 ms (73,29\,\%). Ambas rutas alcanzaron un 94,44\,\% de exactitud. La concatenación conviene, por tanto, solo ante un margen inicial pequeño. En los demás casos, la primera predicción es suficiente. Estos resultados tienen carácter exploratorio. El valor $k=4$ se fijó tras examinar resultados de prueba. La elección de $k$ por validación interna redujo el macro-F1 del 93,67 al 93,32\,\%.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -145,43 +145,47 @@ clasificación de texturas \sep fusión de descriptores \sep Top-$k$ \sep infere
 \section{Introducción}
 \label{sec:introduccion}
 
-La textura ayuda a distinguir unos materiales de otros a partir de la orientación de las fibras, el color o la trama de una superficie. Reconocerla de forma automática es útil en el diagnóstico médico, la inspección industrial y la agricultura, donde permite, por ejemplo, estimar el tipo de suelo \citep{neshov2025aggregation,gupta2026hytexnet}.
+La textura ayuda a distinguir unos materiales de otros. Esta propiedad se observa en la orientación de las fibras, el color o la trama de una superficie. Su reconocimiento automático es útil en el diagnóstico médico, la inspección industrial y la agricultura. En la agricultura, por ejemplo, la textura permite estimar el tipo de suelo \citep{neshov2025aggregation,gupta2026hytexnet}.
 
-El problema consiste en asignar a cada imagen la clase de su textura con la mayor exactitud posible. Los cambios de escala, iluminación y punto de vista lo dificultan, porque modifican el aspecto de un mismo material \citep{khan2015compact}. Además, cada descriptor resume una parte distinta de la imagen. Los patrones binarios locales describen diferencias de intensidad y los filtros de Gabor captan variaciones a distintas escalas y orientaciones \citep{ojala2002lbp,jain1991gabor}. Las activaciones de redes preentrenadas también permiten reconocer texturas \citep{cimpoi2016fisher}. Un solo descriptor puede omitir indicios que otro sí recoge. Concatenarlos permite reunir esos indicios, pero exige calcular cada uno de ellos para cada imagen.
+El problema consiste en asignar a cada imagen la clase de su textura con la mayor exactitud posible. Los cambios de escala, iluminación y punto de vista dificultan esta tarea. Estos cambios modifican el aspecto de un mismo material \citep{khan2015compact}.
 
-Varios trabajos combinan descriptores para mejorar la clasificación. Khan et al. mostraron que unir descriptores de color y textura supera al mejor de ellos por separado, a costa de una representación de mayor dimensión que después comprimen \citep{khan2015compact}. Chang et al. fusionan patrones binarios locales multiescala con contornos y advierten que añadir escalas aumenta la dimensión y el cómputo \citep{chang2024cellnn}. HyTexNet combina la codificación local por percentiles con características de DenseNet-121 \citep{gupta2026hytexnet}. Neshov et al. concatenan activaciones de varias capas de una misma red, entre ellas las de BEiTv2 \citep{neshov2025aggregation}. DeepLumina incorpora información de luminancia a las características profundas de color \citep{simon2022deeplumina}. AsTexNet pondera la contribución de cada escala de un descriptor manual y reduce mediante PCA la representación profunda que interviene en la fusión \citep{gupta2026astexnet}. Estas propuestas parten de una combinación definida de antemano. Comprimir el vector resultante reduce la entrada del clasificador, pero no evita el costo de haber extraído cada componente.
+Cada descriptor resume una parte distinta de la imagen. Los patrones binarios locales describen diferencias de intensidad \citep{ojala2002lbp}. Los filtros de Gabor captan variaciones a distintas escalas y orientaciones \citep{jain1991gabor}. Las activaciones de redes preentrenadas también permiten reconocer texturas \citep{cimpoi2016fisher}. Un solo descriptor puede omitir indicios presentes en otro. La concatenación de descriptores reúne esos indicios. Sin embargo, esta concatenación exige el cálculo de cada descriptor en cada imagen.
 
-Seleccionar los descriptores antes de extraerlos sí evita el costo de los descartados. Puig et al. eligen métodos de textura con la intención de reutilizar un subconjunto en distintas aplicaciones \citep{puig2010selection}. La búsqueda secuencial hacia adelante evalúa el aporte de cada candidato al subconjunto ya elegido, lo que obliga a entrenar un clasificador por candidato en cada paso. El ordenamiento individual solo puntúa cada descriptor una vez por pliegue, aunque puede omitir complementariedades \citep{kohavi1997wrappers,guyon2003feature}. Queda además por decidir cuántos descriptores conservar, una elección que las búsquedas secuenciales suelen dejar al usuario \citep{puig2010selection}. Una vez fijado el subconjunto, todos sus descriptores se calculan también para las imágenes que uno solo habría clasificado bien.
+Varios trabajos combinan descriptores para mejorar la clasificación. Khan et al. unieron descriptores de color y textura \citep{khan2015compact}. Esa unión superó al mejor descriptor por separado. A cambio, la representación aumentó de dimensión. Los autores la comprimieron después. Chang et al. fusionan patrones binarios locales multiescala con contornos \citep{chang2024cellnn}. Según estos autores, cada escala adicional aumenta la dimensión y el cómputo. HyTexNet combina la codificación local por percentiles con características de DenseNet-121 \citep{gupta2026hytexnet}. Neshov et al. concatenan activaciones de varias capas de una misma red, entre ellas BEiTv2 \citep{neshov2025aggregation}. DeepLumina incorpora información de luminancia a las características profundas de color \citep{simon2022deeplumina}. AsTexNet pondera la contribución de cada escala de un descriptor manual \citep{gupta2026astexnet}. Este método también reduce mediante PCA la representación profunda de la fusión.
 
-Las cascadas y las salidas tempranas abordan este último inconveniente, pues asignan cómputo según la entrada \citep{viola2001rapid,teerapittayanon2016branchynet,han2021dynamic}. En las cascadas IDK, la confianza o la entropía del primer modelo permiten decidir si se consulta un modelo más costoso \citep{wang2018idk}. Los trabajos sobre adquisición de características asignan un costo a obtener cada entrada \citep{xu2012greedy,ma2019eddi}. Por ejemplo, \citet{nan2017adaptive} ajustan conjuntamente un clasificador de bajo costo y una compuerta para aproximar un modelo más costoso. En clasificación selectiva, el riesgo se estudia sobre las predicciones aceptadas a distintos niveles de cobertura \citep{geifman2017selective}. Sin embargo, las evaluaciones de estos trabajos no se centran en la concatenación de descriptores de textura.
+Estas propuestas parten de una combinación definida de antemano. La compresión del vector resultante reduce la entrada del clasificador. Sin embargo, esa compresión no evita el costo de extracción de cada componente.
 
-Para comparar las alternativas usamos tres medidas. La exactitud, que es la fracción de imágenes bien clasificadas, es la métrica principal y la que informan los trabajos de fusión citados. El macro-F1 promedia el desempeño de cada clase con igual peso, de modo que las clases numerosas no dominen el resultado. El tiempo por imagen, desde la lectura del archivo hasta la predicción, indica cuánto cuesta obtener esa exactitud.
+La selección previa de descriptores sí evita el costo de los descartados. Puig et al. eligen métodos de textura para reutilizar un subconjunto en distintas aplicaciones \citep{puig2010selection}. La búsqueda secuencial hacia adelante evalúa el aporte de cada candidato al subconjunto ya elegido. Esta evaluación exige un clasificador por candidato en cada paso. El ordenamiento individual, en cambio, puntúa cada descriptor una sola vez por pliegue. Este ordenamiento puede omitir complementariedades entre descriptores \citep{kohavi1997wrappers,guyon2003feature}. La cantidad de descriptores también queda por decidir. Las búsquedas secuenciales suelen dejar esa elección al usuario \citep{puig2010selection}.
 
-En este trabajo proponemos una concatenación Top-$k$ de descriptores con dos modos de uso. Tomamos 22 descriptores existentes, seis clásicos y dieciséis obtenidos de redes preentrenadas, los ordenamos por su macro-F1 individual en validación interna y concatenamos los $k$ primeros. En el uso directo, todas las imágenes se clasifican con esa concatenación. En la activación por margen, un clasificador inicial evalúa un solo descriptor y se calcula la diferencia entre sus dos puntuaciones más altas. Si esa diferencia es pequeña, se extraen los descriptores faltantes y se consulta el mismo clasificador que en el uso directo. En caso contrario, se conserva la primera predicción. Evaluamos la concatenación con una máquina de vectores de soporte lineal (SVM) y con un perceptrón multicapa residual (ResMLP).
+Todo subconjunto elegido se calcula completo en cada imagen. Muchas de esas imágenes serían bien clasificadas con un solo descriptor. Las cascadas y las salidas tempranas abordan este inconveniente. Estos métodos asignan el cómputo según la entrada \citep{viola2001rapid,teerapittayanon2016branchynet,han2021dynamic}. En las cascadas IDK, la confianza o la entropía del primer modelo decide la consulta a un modelo más costoso \citep{wang2018idk}. Los trabajos sobre adquisición de características asignan un costo a la obtención de cada entrada \citep{xu2012greedy,ma2019eddi}. Por ejemplo, \citet{nan2017adaptive} ajustan conjuntamente un clasificador de bajo costo y una compuerta. Esta combinación aproxima un modelo más costoso. En clasificación selectiva, el riesgo se estudia sobre las predicciones aceptadas a distintos niveles de cobertura \citep{geifman2017selective}. Sin embargo, las evaluaciones de estos trabajos no se centran en la concatenación de descriptores de textura.
 
-El criterio de activación procede de las cascadas IDK \citep{wang2018idk}. Lo que aportamos es su integración con una concatenación ordenada de descriptores de textura y la medición de cuándo conviene calcularla. Las contribuciones de este trabajo son:
+Este trabajo compara las alternativas con tres medidas. La exactitud es la fracción de imágenes bien clasificadas. Esta medida es la métrica principal y la informada por los trabajos de fusión citados. El macro-F1 promedia el desempeño de cada clase con igual peso. Así, las clases numerosas no dominan el resultado. El tiempo por imagen abarca desde la lectura del archivo hasta la predicción. Esta medida indica el costo de cada predicción.
+
+Este trabajo propone una concatenación Top-$k$ de descriptores con dos modos de uso. La biblioteca contiene 22 descriptores existentes: seis clásicos y dieciséis obtenidos de redes preentrenadas. El método ordena estos descriptores por su macro-F1 individual en validación interna. La representación final concatena los $k$ primeros. En el uso directo, esa concatenación clasifica todas las imágenes. En la activación por margen, un clasificador inicial evalúa un solo descriptor. El margen es la diferencia entre sus dos puntuaciones más altas. Ante un margen pequeño, el método extrae los descriptores faltantes. Después, el mismo clasificador del uso directo emite la predicción. Ante un margen grande, la primera predicción se conserva. La evaluación emplea una máquina de vectores de soporte lineal (SVM) y un perceptrón multicapa residual (ResMLP).
+
+El criterio de activación procede de las cascadas IDK \citep{wang2018idk}. Nuestro aporte es su integración con una concatenación ordenada de descriptores de textura. El trabajo también mide cuándo conviene calcular esa concatenación. Las contribuciones de este trabajo son:
 \begin{enumerate}
-\item Una concatenación Top-$k$ con activación por margen en la que ambos modos comparten el clasificador final. Así, la diferencia de exactitud entre ellos se descompone exactamente en las correcciones y las pérdidas de las salidas tempranas.
-\item Una comparación del ordenamiento individual con la búsqueda secuencial a igual número de descriptores. Mostramos que la ventaja del ordenamiento depende de agrupar por muestra física la validación interna de KTH-TIPS2-b.
-\item Un análisis del número de descriptores, que contrasta el cuarteto fijado al explorar la curva de exactitud en prueba con un $k$ elegido dentro de cada entrenamiento externo.
-\item Una medición del tiempo por imagen de ambos modos en 27 condiciones, con un control aleatorio de igual número de consultas. El control separa el efecto de elegir las imágenes por margen del efecto de omitir extracciones.
+\item Una concatenación Top-$k$ con activación por margen. Ambos modos comparten el clasificador final. La diferencia de exactitud entre ellos se descompone exactamente en correcciones y pérdidas de las salidas tempranas.
+\item Una comparación del ordenamiento individual con la búsqueda secuencial a igual número de descriptores. La ventaja del ordenamiento depende de agrupar por muestra física la validación interna de KTH-TIPS2-b.
+\item Un análisis del número de descriptores. Este análisis contrasta dos elecciones de $k$. El cuarteto se fijó tras explorar la curva de exactitud en prueba. La alternativa elige $k$ dentro de cada entrenamiento externo.
+\item Una medición del tiempo por imagen de ambos modos en 27 condiciones, con un control aleatorio de igual número de consultas. Este control separa el efecto de la elección por margen del efecto de omitir extracciones.
 \end{enumerate}
 
-El resto del artículo se organiza así. La Sección~\ref{sec:metodo} describe la concatenación y la regla de activación. La Sección~\ref{sec:diseno} presenta los conjuntos de datos, los clasificadores y el protocolo de evaluación. La Sección~\ref{sec:resultados} expone los resultados y la Sección~\ref{sec:discusion} discute su alcance y sus limitaciones. La Sección~\ref{sec:conclusion} resume las conclusiones.
+El resto del artículo se organiza así. La Sección~\ref{sec:metodo} describe la concatenación y la regla de activación. La Sección~\ref{sec:diseno} presenta los conjuntos de datos, los clasificadores y el protocolo de evaluación. La Sección~\ref{sec:resultados} expone los resultados. La Sección~\ref{sec:discusion} discute su alcance y sus limitaciones. La Sección~\ref{sec:conclusion} resume las conclusiones.
 
 \section{Método de concatenación y activación por margen}
 \label{sec:metodo}
 
-Llamamos \emph{bloque} al vector que produce un descriptor y \emph{cabeza} al clasificador que recibe uno o más bloques. La Figura~\ref{fig:pipeline} ilustra la construcción del vector de entrada. La Figura~\ref{fig:cascada} muestra cómo decidimos si una imagen requiere la representación conjunta.
+En este trabajo, un \emph{bloque} es el vector que produce un descriptor. Una \emph{cabeza} es el clasificador que recibe uno o más bloques. La Figura~\ref{fig:pipeline} ilustra la construcción del vector de entrada. La Figura~\ref{fig:cascada} muestra la decisión sobre el uso de la representación conjunta en cada imagen.
 
 \subsection{Representación y normalización por bloques}
 
-Sea $z_j(x)\in\mathbb{R}^{d_j}$ el descriptor $j$ de la imagen $x$. Normalizamos cada bloque por su propia norma antes de concatenarlo para evitar que su escala de entrada domine la representación. Para un conjunto ordenado $S$,
+El vector $z_j(x)\in\mathbb{R}^{d_j}$ denota el descriptor $j$ de la imagen $x$. Cada bloque se normaliza por su propia norma antes de la concatenación. Esta normalización evita el predominio de la escala de entrada de un bloque. Para un conjunto ordenado $S$, la representación conjunta es
 \begin{equation}
  v_S(x)=\mathop{\Vert}_{j\in S}\frac{z_j(x)}{\max(\lVert z_j(x)\rVert_2,10^{-12})},
  \qquad d_S=\sum_{j\in S}d_j,
 \end{equation}
-donde $\Vert$ concatena los bloques normalizados en el orden de $S$. La cabeza $h_S$ recibe el vector de longitud fija y produce una puntuación por clase. La Figura~\ref{fig:pipeline} ilustra las coordenadas de entrada de cada cabeza. Con un solo bloque se obtiene el clasificador individual correspondiente. La biblioteca reúne seis descriptores clásicos y dieciséis representaciones aprendidas con pesos congelados. Las Tablas~\ref{tab:extractores-clasicos} y~\ref{tab:extractores-aprendidos} detallan la configuración de cada bloque.
+donde $\Vert$ concatena los bloques normalizados en el orden de $S$. La cabeza $h_S$ recibe el vector de longitud fija. Esta cabeza produce una puntuación por clase. La Figura~\ref{fig:pipeline} ilustra las coordenadas de entrada de cada cabeza. Un solo bloque da lugar al clasificador individual correspondiente. La biblioteca reúne seis descriptores clásicos y dieciséis representaciones aprendidas con pesos congelados. Las Tablas~\ref{tab:extractores-clasicos} y~\ref{tab:extractores-aprendidos} detallan la configuración de cada bloque.
 
 \begin{figure}[pos=htbp]
 \centering
@@ -192,13 +196,13 @@ donde $\Vert$ concatena los bloques normalizados en el orden de $S$. La cabeza $
 
 \subsection{Ranking y concatenación directa}
 
-El ranking se calcula por separado para cada partición externa y tipo de cabeza. En el estudio de la biblioteca completa evaluamos por separado los 22 bloques en los pliegues internos del entrenamiento, incluidos los histogramas locales, las representaciones profundas y los n-gramas RGB proyectados mediante SVD. Ajustamos las transformaciones aprendidas con las imágenes de entrenamiento de cada pliegue. Ordenamos los bloques por macro-F1 individual medio decreciente, $\pi_1,\ldots,\pi_{22}$. Para un tamaño $k$, la cabeza conjunta recibe la concatenación $v_{S_k}$ de los bloques $S_k=(\pi_1,\ldots,\pi_k)$. En la ruta directa, la cabeza conjunta clasifica cada imagen a partir de ese vector.
+El ranking se calcula por separado para cada partición externa y tipo de cabeza. En el estudio de la biblioteca completa, cada uno de los 22 bloques se evalúa por separado en los pliegues internos del entrenamiento. Estos bloques incluyen los histogramas locales, las representaciones profundas y los n-gramas RGB proyectados mediante SVD. Las transformaciones aprendidas se ajustan con las imágenes de entrenamiento de cada pliegue. El orden de los bloques, $\pi_1,\ldots,\pi_{22}$, sigue su macro-F1 individual medio de forma decreciente. Para un tamaño $k$, la cabeza conjunta recibe la concatenación $v_{S_k}$ de los bloques $S_k=(\pi_1,\ldots,\pi_k)$. En la ruta directa, la cabeza conjunta clasifica cada imagen a partir de ese vector.
 
-Completa-22 usa todos los bloques e Individual selecciona uno según el macro-F1 interno. Para comparar criterios de selección a igual tamaño, tomamos como $k$ el número de bloques que conservó la búsqueda secuencial hacia adelante (GFS) en esa condición. GFS evalúa qué candidato mejora más el subconjunto elegido. Top-$k$ incorpora los primeros del ranking individual. El valor de $k$ puede variar entre particiones y clasificadores.
+Completa-22 usa todos los bloques. Individual selecciona uno según el macro-F1 interno. La comparación de criterios de selección exige un mismo tamaño. Por ello, $k$ toma el número de bloques que conservó la búsqueda secuencial hacia adelante (GFS) en esa condición. GFS evalúa qué candidato mejora más el subconjunto elegido. Top-$k$ incorpora los primeros del ranking individual. El valor de $k$ puede variar entre particiones y clasificadores.
 
 \subsection{Activación de Top-$k$ por margen}
 
-Para cada imagen se evalúa primero una cabeza $h_b$ que recibe solo el bloque $b$. Si $s_{(1)}(x)$ y $s_{(2)}(x)$ son sus dos mayores puntuaciones, usamos
+En cada imagen, una cabeza $h_b$ con solo el bloque $b$ se evalúa primero. Sus dos mayores puntuaciones son $s_{(1)}(x)$ y $s_{(2)}(x)$. La regla de decisión es
 \begin{equation}
  m(x)=s_{(1)}(x)-s_{(2)}(x), \qquad
  \hat{y}(x)=
@@ -208,7 +212,7 @@ Para cada imagen se evalúa primero una cabeza $h_b$ que recibe solo el bloque $
  \end{cases}
  \label{eq:regla}
 \end{equation}
-En SVM se usan las funciones de decisión uno contra el resto. En ResMLP usamos las puntuaciones anteriores a la normalización \emph{softmax}. Un margen pequeño indica que las dos primeras clases están próximas en la escala de la cabeza. Cuando el margen es menor o igual al umbral, la cascada calcula los bloques faltantes y reemplaza la predicción inicial por la de Top-$k$. Si $b\in S_k$, el bloque ya calculado se reutiliza. La Figura~\ref{fig:cascada} muestra las dos salidas posibles.
+En SVM, las puntuaciones son las funciones de decisión uno contra el resto. En ResMLP, las puntuaciones son las salidas anteriores a la normalización \emph{softmax}. Un margen pequeño indica la proximidad de las dos primeras clases en la escala de la cabeza. Ante un margen menor o igual al umbral, la cascada calcula los bloques faltantes. La predicción de Top-$k$ reemplaza entonces a la inicial. Si $b\in S_k$, el bloque ya calculado se reutiliza. La Figura~\ref{fig:cascada} muestra las dos salidas posibles.
 
 \begin{figure}[pos=htbp]
 \centering
@@ -235,34 +239,34 @@ En SVM se usan las funciones de decisión uno contra el resto. En ResMLP usamos 
 \draw[arr,draw=figteal] (split) |- (top.west);
 \fill[figink!72] (split) circle (1.1pt);
 \end{tikzpicture}
-\caption{Decisión de inferencia para una imagen. La cabeza inicial calcula el margen $m$ entre sus dos mayores puntajes. Con $m>\tau_q$ se conserva su predicción. Con $m\leq\tau_q$ se extraen los bloques faltantes y se aplica la cabeza Top-$k$. El umbral $\tau_q$ se fija con datos de entrenamiento.}
+\caption{Decisión de inferencia para una imagen. La cabeza inicial calcula el margen $m$ entre sus dos mayores puntajes. Con $m>\tau_q$ se conserva su predicción. Con $m\leq\tau_q$, la cascada extrae los bloques faltantes. Después, la cabeza Top-$k$ clasifica la imagen. El umbral $\tau_q$ se fija con datos de entrenamiento.}
 \label{fig:cascada}
 \end{figure}
 
-Dentro del entrenamiento externo, ajustamos el clasificador inicial en todos los pliegues menos uno y calculamos los márgenes en el pliegue excluido. Repetimos el procedimiento hasta obtener una predicción por imagen. Fijamos el umbral $\tau_q$ en el cuantil $q$ de esos márgenes antes de evaluar el conjunto de prueba. La proporción observada de imágenes escaladas, $\rho_q$, puede diferir de $q$. Con los tiempos de extracción por bloque $C_j$ fijados para la condición, proyectamos el costo de adquisición mediante
+Dentro del entrenamiento externo, el clasificador inicial se ajusta en todos los pliegues menos uno. Los márgenes se calculan en el pliegue excluido. Este procedimiento se repite hasta obtener una predicción por imagen. El umbral $\tau_q$ corresponde al cuantil $q$ de esos márgenes. Este umbral se fija antes de evaluar el conjunto de prueba. La proporción observada de imágenes escaladas, $\rho_q$, puede diferir de $q$. Los tiempos de extracción por bloque $C_j$ quedan fijados para cada condición. Con ellos, el costo de adquisición proyectado es
 \begin{equation}
  C_{\mathrm{directo}}=\sum_{j\in S_k} C_j,\qquad
  C_{\mathrm{margen}}= C_b + \rho_q \sum_{j\in S_k\setminus\{b\}}C_j.
  \label{eq:costos}
 \end{equation}
-Para elegir la ruta se usa la fracción de imágenes escaladas en el entrenamiento. Para informar el costo proyectado se usa la fracción observada en la prueba. Si el bloque inicial pertenece a Top-$k$, el ahorro proyectado corresponde a los bloques faltantes que se omiten en la fracción $1-\rho_q$ de las imágenes. Si el bloque inicial queda fuera de Top-$k$, el ahorro proyectado requiere $(1-\rho_q)C_{\mathrm{directo}}>C_b$. La proyección excluye la apertura del archivo, la construcción del vector, la clasificación y la decisión de escalamiento. Medimos el tiempo completo por imagen en una campaña independiente y, por separado, en la variante con ensamble (Sección~\ref{sec:variante-panel}).
+La elección de la ruta usa la fracción de imágenes escaladas en el entrenamiento. El costo proyectado informado usa la fracción observada en la prueba. Si el bloque inicial pertenece a Top-$k$, el ahorro proyectado corresponde a los bloques faltantes omitidos en la fracción $1-\rho_q$ de las imágenes. Si el bloque inicial queda fuera de Top-$k$, el ahorro proyectado requiere $(1-\rho_q)C_{\mathrm{directo}}>C_b$. La proyección excluye la apertura del archivo, la construcción del vector, la clasificación y la decisión de escalamiento. El tiempo completo por imagen se midió en una campaña independiente. La variante con ensamble tiene una medición propia (Sección~\ref{sec:variante-panel}).
 
-En el experimento de referencia (E1) ambas rutas usan los cuatro primeros bloques del ranking SVM de 22 descriptores. Evaluamos los cuantiles $0{,}25$, $0{,}50$ y $0{,}75$. Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. En KTH-TIPS2-b se consideran ResNet-50 y BEiTv2-B. Elegimos la ruta de menor costo proyectado cuyo macro-F1 fuera de pliegue queda a lo sumo 0,005 por debajo del de Top-4. Si ninguna candidata cumple este requisito y reduce el costo, mantenemos el uso directo. Como referencia adicional, la \emph{cascada restringida a ResNet-50} aplica la misma selección con ResNet-50 como única etapa inicial candidata. Para obtener los márgenes se reajustan las cabezas dentro de los pliegues. En ese paso, los cuatro bloques ya están fijados por el ranking del entrenamiento externo. Las estimaciones fuera de pliegue están condicionadas al ranking previo. Reutilizar las predicciones para elegir el bloque inicial y el umbral puede producir una estimación interna optimista.
+En el experimento de referencia (E1), ambas rutas usan los cuatro primeros bloques del ranking SVM de 22 descriptores. La evaluación abarca los cuantiles $0{,}25$, $0{,}50$ y $0{,}75$. Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. En KTH-TIPS2-b, las candidatas son ResNet-50 y BEiTv2-B. La ruta elegida es la de menor costo proyectado con un macro-F1 fuera de pliegue a lo sumo 0,005 por debajo del de Top-4. Si ninguna candidata cumple este requisito y reduce el costo, el uso directo se mantiene. Como referencia adicional, la \emph{cascada restringida a ResNet-50} aplica la misma selección con ResNet-50 como única etapa inicial candidata. Los márgenes provienen de cabezas reajustadas dentro de los pliegues. En ese paso, los cuatro bloques ya están fijados por el ranking del entrenamiento externo. Las estimaciones fuera de pliegue están condicionadas a ese ranking previo. La reutilización de las predicciones para elegir el bloque inicial y el umbral puede producir una estimación interna optimista.
 
-La comparación de tiempos se limita aquí al cuarteto fijo. Como control adicional estudiamos una variante en la que la segunda etapa combina varios clasificadores. Describimos su selección y sus tiempos por separado en el Apéndice~\ref{app:panel-completo}.
+La comparación de tiempos se limita aquí al cuarteto fijo. Una variante adicional combina varios clasificadores en la segunda etapa. El Apéndice~\ref{app:panel-completo} describe su selección y sus tiempos.
 
 \section{Diseño experimental}
 \label{sec:diseno}
 
 \subsection{Conjuntos de datos y particiones}
 
-Cada condición combina una partición externa y una configuración de evaluación. En las diez particiones oficiales de DTD reunimos las imágenes de entrenamiento y validación para la selección interna y retiramos de ese grupo los duplicados de las imágenes de prueba \citep{cimpoi2014dtd}. FMD \citep{sharan2013fmd} y Soil usan cinco pliegues estratificados y agrupados con cada una de las semillas 42, 123 y 2026. Para Soil usamos 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}. Excluimos las imágenes generadas con CycleGAN, eliminamos duplicados exactos y agrupamos las familias de archivos. Para CUReT \citep{varma2003filter} se usa un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. Al alternar los identificadores de captura se obtienen dos mitades complementarias de 46 condiciones. Outex es un marco de evaluación de textura \citep{ojala2002outex}. En el protocolo TC 00013 usamos 680 imágenes para entrenamiento y otras 680 para prueba. En KTH-TIPS2-b evaluamos cuatro particiones que reservan una muestra física por clase para prueba y usan las otras tres para entrenamiento \citep{mallikarjuna2006kth,scabini2023radam}.
+Cada condición combina una partición externa y una configuración de evaluación. DTD tiene diez particiones oficiales \citep{cimpoi2014dtd}. En ellas, las imágenes de entrenamiento y validación forman el grupo de selección interna. Ese grupo excluye los duplicados de las imágenes de prueba. FMD \citep{sharan2013fmd} y Soil usan cinco pliegues estratificados y agrupados con cada una de las semillas 42, 123 y 2026. Soil comprende 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}. Este conjunto excluye las imágenes generadas con CycleGAN y los duplicados exactos. Las familias de archivos se agrupan en las particiones. CUReT \citep{varma2003filter} aporta un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones. Outex es un marco de evaluación de textura \citep{ojala2002outex}. Su protocolo TC 00013 usa 680 imágenes para entrenamiento y otras 680 para prueba. KTH-TIPS2-b se evalúa con cuatro particiones \citep{mallikarjuna2006kth,scabini2023radam}. Cada partición reserva una muestra física por clase para prueba. Las otras tres muestras forman el entrenamiento.
 
 \subsection{Clasificadores, comparadores y métricas}
 
-La SVM lineal usa $C=1$, ponderación balanceada, pérdida cuadrática \emph{hinge}, regularización $L_2$, tolerancia $10^{-4}$ y hasta 10.000 iteraciones. ResMLP proyecta el vector de entrada a 256 dimensiones y aplica tres bloques residuales con normalización de capa, activación GELU y \emph{dropout} 0,1. Se ajusta con AdamW, tasa $10^{-3}$, decaimiento $10^{-4}$, lotes de 256 y hasta 100 épocas. El criterio de parada restaura el mejor estado según la pérdida de entrenamiento, con paciencia de diez épocas y cambio mínimo de $10^{-4}$.
+La SVM lineal usa $C=1$, ponderación balanceada, pérdida cuadrática \emph{hinge}, regularización $L_2$, tolerancia $10^{-4}$ y hasta 10.000 iteraciones. ResMLP proyecta el vector de entrada a 256 dimensiones. Su arquitectura continúa con tres bloques residuales con normalización de capa, activación GELU y \emph{dropout} 0,1. Su ajuste emplea AdamW, tasa $10^{-3}$, decaimiento $10^{-4}$, lotes de 256 y hasta 100 épocas. El criterio de parada restaura el mejor estado según la pérdida de entrenamiento. Este criterio usa una paciencia de diez épocas y un cambio mínimo de $10^{-4}$.
 
-Ordenamos los bloques por macro-F1 en entrenamiento. En E1 fijamos el tamaño a partir de la exploración previa de la prueba y seleccionamos la ruta en entrenamiento. En prueba informamos la exactitud como métrica principal, definida como la fracción de imágenes clasificadas correctamente. Para cada clase, la precisión es la fracción de predicciones de esa clase que aciertan, y la sensibilidad es la fracción de sus ejemplos que el modelo recupera. Calculamos el F1 de cada clase a partir de ambas medidas y promediamos cada métrica con igual peso para todas las clases.
+El orden de los bloques sigue su macro-F1 en entrenamiento. En E1, el tamaño proviene de la exploración previa de la prueba. La ruta, en cambio, se selecciona en entrenamiento. La exactitud es la métrica principal en prueba. Esta métrica es la fracción de imágenes clasificadas correctamente. Para cada clase, la precisión es la fracción de predicciones correctas de esa clase. La sensibilidad es la fracción de sus ejemplos recuperada por el modelo. El F1 de cada clase combina ambas medidas. Cada métrica se promedia con igual peso para todas las clases.
 
 \begin{table}[pos=htbp]
 \centering
@@ -286,49 +290,49 @@ Panel con margen y ensamble & 94 condiciones, cinco políticas & Exactitud y lat
 \end{tabular}
 \end{table}
 
-En cada partición externa usamos el entrenamiento para ordenar los bloques y seleccionar la ruta dado el tamaño. Para la cascada SVM empleamos cuatro pliegues internos, salvo en KTH-TIPS2-b, donde los tres pliegues corresponden a las tres muestras físicas disponibles por clase. FMD y Soil aportan 15 condiciones cada uno al estudio de selección (cinco pliegues por tres semillas) y cinco cada uno a la comparación de rutas (solo la semilla 42). Así se pasa de 47 a 27 condiciones por clasificador (Tabla~\ref{tab:protocolo}).
+En cada partición externa, el entrenamiento sirve para ordenar los bloques y seleccionar la ruta dado el tamaño. La cascada SVM emplea cuatro pliegues internos. La excepción es KTH-TIPS2-b, donde los tres pliegues corresponden a las tres muestras físicas por clase. FMD y Soil aportan 15 condiciones cada uno al estudio de selección (cinco pliegues por tres semillas). En la comparación de rutas, cada uno aporta cinco condiciones (solo la semilla 42). Así, el total pasa de 47 a 27 condiciones por clasificador (Tabla~\ref{tab:protocolo}).
 
-En E1 comparamos la cascada con el uso directo de Top-4. En E2 cambiamos la regla de activación y en E4 sustituimos la SVM por ResMLP sin volver a seleccionar los bloques. El panel con ensamble evalúa otra segunda etapa en las 47 condiciones con ambos clasificadores. Los tiempos corresponden a la inferencia con modelos ya preparados. No disponemos de tiempos de preparación comparables.
+E1 compara la cascada con el uso directo de Top-4. E2 cambia la regla de activación. E4 sustituye la SVM por ResMLP sin volver a seleccionar los bloques. El panel con ensamble evalúa otra segunda etapa en las 47 condiciones con ambos clasificadores. Los tiempos corresponden a la inferencia con modelos ya preparados. Los tiempos de preparación carecen de una medición comparable.
 
 \subsection{Selección del número de bloques en entrenamiento}
 \label{sec:metodo-k-interno}
 
-Usamos las curvas internas del barrido de 47 condiciones, que excluye los n-gramas RGB con SVD. Para contrastar las dos rutas de inferencia presentamos por separado las 27 condiciones de la semilla 42. En cada partición ordenamos los 21 descriptores según su macro-F1 individual dentro del entrenamiento. Para cada $k$ de 1 a 21 tomamos los primeros $k$ descriptores, entrenamos una SVM conjunta y comparamos las medias de macro-F1 de validación interna. Elegimos la mayor y, en caso de empate, el menor $k$. Recuperamos la evaluación externa del prefijo elegido y la comparamos con los prefijos de cuatro y de 21 bloques en la misma partición.
+El análisis usa las curvas internas del barrido de 47 condiciones. Ese barrido excluye los n-gramas RGB con SVD. Las 27 condiciones de la semilla 42 se presentan por separado para contrastar las dos rutas de inferencia. En cada partición, los 21 descriptores se ordenan según su macro-F1 individual dentro del entrenamiento. Para cada $k$ de 1 a 21, una SVM conjunta recibe los primeros $k$ descriptores. La comparación usa las medias de macro-F1 de validación interna. La regla elige la mayor media y, en caso de empate, el menor $k$. La evaluación externa del prefijo elegido se compara con los prefijos de cuatro y de 21 bloques en la misma partición.
 
-Para generar los pliegues del barrido se utilizó la semilla 42 en las condiciones compartidas con E1. El orden se estimó una vez con el entrenamiento externo de cada condición. Por tanto, la validación interna evalúa prefijos de un orden ya estimado. Las puntuaciones externas no intervienen en la regla que elige $k$, aunque conocíamos los resultados del barrido al plantear este análisis retrospectivo.
+Los pliegues del barrido usan la semilla 42 en las condiciones compartidas con E1. El orden se estimó una vez con el entrenamiento externo de cada condición. Por tanto, la validación interna evalúa prefijos de un orden ya estimado. Las puntuaciones externas no intervienen en la regla de elección de $k$. Sin embargo, los resultados del barrido eran conocidos al plantear este análisis retrospectivo.
 
-Con $k$ ya elegido, calculamos las predicciones fuera de pliegue de la SVM conjunta en las particiones internas de E1 (semilla 43 para formar los pliegues). Reutilizamos las puntuaciones de E1 para los clasificadores coincidentes. Conservamos las etapas iniciales candidatas, los tres cuantiles y la tolerancia de 0,005 en macro-F1 calculado sobre las predicciones internas reunidas. En cinco condiciones faltaban tiempos de al menos un extractor. Por eso, para las 27 minimizamos el número medio de bloques en lugar del tiempo proyectado. Aplicamos también este criterio al cuarteto fijo como control.
+Con $k$ ya elegido, la SVM conjunta produce predicciones fuera de pliegue en las particiones internas de E1. Estos pliegues usan la semilla 43. Los clasificadores coincidentes reutilizan las puntuaciones de E1. El análisis conserva las etapas iniciales candidatas, los tres cuantiles y la tolerancia de 0,005 en macro-F1. Ese macro-F1 se calcula sobre las predicciones internas reunidas. En cinco condiciones faltaban tiempos de al menos un extractor. Por eso, en las 27 condiciones el criterio minimiza el número medio de bloques en lugar del tiempo proyectado. El cuarteto fijo usa también este criterio como control.
 
-Para la ruta directa contamos $k$ bloques. Para la cascada contamos $1+\rho_q(k-\mathbf{1}\{b\in S_k\})$, pues el bloque inicial se reutiliza si pertenece al conjunto elegido. En caso de empate preferimos la ruta directa y, entre cascadas, el mayor macro-F1 interno y después el orden de evaluación. Fijamos la política antes de evaluar sus decisiones externas. Si se conserva la ruta directa, todas las imágenes usan la SVM conjunta y el control aleatorio coincide con ella.
+La ruta directa cuenta $k$ bloques. La cascada cuenta $1+\rho_q(k-\mathbf{1}\{b\in S_k\})$. El bloque inicial se reutiliza si pertenece al conjunto elegido. En caso de empate, la ruta directa tiene preferencia. Entre cascadas, el desempate usa el mayor macro-F1 interno y después el orden de evaluación. La política quedó fijada antes de evaluar sus decisiones externas. Si se conserva la ruta directa, todas las imágenes usan la SVM conjunta. En ese caso, el control aleatorio coincide con ella.
 
 \subsection{Agregación y contrastes estadísticos}
 
-Promediamos primero las condiciones de cada conjunto y luego las seis medias. Así, Outex con una partición pesa tanto como FMD con quince en la comparación estática. Como las particiones pueden compartir imágenes, usamos el conjunto como unidad de comparación \citep{demsar2006statistical}. Aplicamos Wilcoxon exacto de rangos con signo para dos políticas, Friedman para tres métodos y McNemar dentro de cada condición. Ajustamos cada familia de contrastes con Holm \citep{holm1979}. En E1 también evaluamos la inclusión del control aleatorio en la familia original de tres contrastes.
+El promedio se calcula primero dentro de cada conjunto y luego sobre las seis medias. Así, Outex con una partición pesa tanto como FMD con quince en la comparación estática. Las particiones pueden compartir imágenes. Por ello, la unidad de comparación es el conjunto \citep{demsar2006statistical}. La comparación de dos políticas usa la prueba exacta de Wilcoxon de rangos con signo. La comparación de tres métodos usa la prueba de Friedman. La prueba de McNemar compara las predicciones dentro de cada condición. El ajuste de Holm corrige cada familia de contrastes \citep{holm1979}. En E1, un análisis adicional incluye el control aleatorio en la familia original de tres contrastes.
 
-Calculamos los intervalos y las cotas de no inferioridad sobre seis diferencias, con la distribución $t$ de Student y cinco grados de libertad. Elegimos $k=4$, la exactitud como métrica principal y la tolerancia de un punto porcentual tras examinar resultados previos. Por ello, los contrastes son exploratorios.
+Los intervalos y las cotas de no inferioridad se calculan sobre seis diferencias. El cálculo usa la distribución $t$ de Student con cinco grados de libertad. La elección de $k=4$, de la exactitud como métrica principal y de la tolerancia de un punto porcentual siguió al examen de resultados previos. Por ello, los contrastes son exploratorios.
 
 \FloatBarrier
 
 \subsection{Medición por imagen de la cascada Top-4}
 
-En la campaña independiente del 16 de diciembre de 2026 utilizamos una RTX 4060 y dos hilos de CPU. Mantuvimos en memoria los modelos de cada condición y usamos cinco imágenes de entrenamiento para el calentamiento de ambas rutas. Cada par de llamadas procesó la misma imagen de prueba, con un orden reproducible determinado por la condición, la posición y la semilla. Cada ruta volvió a leer y decodificar la imagen sin compartir vectores con la otra. Sincronizamos la GPU para medir desde la lectura hasta la predicción, incluidos el preprocesamiento, las transferencias y la decisión de ruta. Excluimos la verificación de integridad y la escritura de los registros. Conservamos los tiempos atípicos.
+La campaña independiente del 16 de diciembre de 2026 utilizó una RTX 4060 y dos hilos de CPU. Los modelos de cada condición permanecieron en memoria. Cinco imágenes de entrenamiento sirvieron para el calentamiento de ambas rutas. Cada par de llamadas procesó la misma imagen de prueba. El orden de las llamadas es reproducible y depende de la condición, la posición y la semilla. Cada ruta volvió a leer y decodificar la imagen sin compartir vectores con la otra. La GPU se sincronizó para medir desde la lectura hasta la predicción. Esta medición incluye el preprocesamiento, las transferencias y la decisión de ruta. La medición excluye la verificación de integridad y la escritura de los registros. Los tiempos atípicos se conservaron.
 
-Fijamos los cuartetos, los clasificadores iniciales y los umbrales de E1. En los pliegues 1 y 4 de Soil, la representación de ViT-B/16 disponible al medir difería de la archivada. Por ello reajustamos únicamente el clasificador conjunto de cada pliegue con sus propios datos de entrenamiento, sin repetir la selección. Las otras 25 condiciones conservaron los clasificadores originales. El término \emph{independiente} identifica una nueva campaña de medición sobre las mismas particiones, sin implicar una validación en datos inéditos.
+Los cuartetos, los clasificadores iniciales y los umbrales provienen de E1. En los pliegues 1 y 4 de Soil, la representación de ViT-B/16 disponible al medir difería de la archivada. Por ello, solo el clasificador conjunto de cada pliegue se reajustó con sus propios datos de entrenamiento. La selección no se repitió. Las otras 25 condiciones conservaron los clasificadores originales. El término \emph{independiente} identifica una nueva campaña de medición sobre las mismas particiones. Este término no implica una validación en datos inéditos.
 
 \section{Resultados}
 \label{sec:resultados}
 
 \subsection{Selección de bloques con la biblioteca de 22 descriptores}
 
-Con SVM, la exactitud media fue del 94,35\,\% con el ranking individual y del 93,90\,\% con la búsqueda secuencial (GFS). Con ResMLP, las respectivas medias fueron del 94,27\,\% y del 94,22\,\% (Tabla~\ref{tab:topk22variable}). Al igualar el número de bloques comparamos la composición de los subconjuntos. Dos subconjuntos del mismo tamaño pueden diferir tanto en dimensión como en costo de extracción.
+Con SVM, la exactitud media fue del 94,35\,\% con el ranking individual y del 93,90\,\% con la búsqueda secuencial (GFS). Con ResMLP, las respectivas medias fueron del 94,27\,\% y del 94,22\,\% (Tabla~\ref{tab:topk22variable}). La igualdad en el número de bloques permite comparar la composición de los subconjuntos. Dos subconjuntos del mismo tamaño pueden diferir tanto en dimensión como en costo de extracción.
 
-La comparación con SVM fue especialmente sensible al protocolo de KTH-TIPS2-b. Al agrupar la validación interna por muestra física, la ventaja media del ranking sobre la búsqueda secuencial (GFS) bajó de 3,07 a 0,72 puntos porcentuales y el tamaño medio pasó de 1,50 a 5,50 bloques. Según la muestra reservada, las diferencias fueron $+0{,}17$ (\textit{a}), $-0{,}25$ (\textit{b}), $+2{,}95$ (\textit{c}) y $0{,}00$ (\textit{d}). En Outex, GFS alcanzó el 96,03\,\% y el ranking el 94,41\,\% con ocho bloques.
+La comparación con SVM fue especialmente sensible al protocolo de KTH-TIPS2-b. En este conjunto, la validación interna agrupada por muestra física redujo la ventaja media del ranking sobre la búsqueda secuencial (GFS) de 3,07 a 0,72 puntos porcentuales. El tamaño medio pasó de 1,50 a 5,50 bloques. Según la muestra reservada, las diferencias fueron $+0{,}17$ (\textit{a}), $-0{,}25$ (\textit{b}), $+2{,}95$ (\textit{c}) y $0{,}00$ (\textit{d}). En Outex, GFS alcanzó el 96,03\,\% y el ranking el 94,41\,\% con ocho bloques.
 
-Al sustituir solo la fila de KTH-TIPS2-b por el control agrupado de la Tabla~\ref{tab:topk22variable}, la ventaja media del ordenamiento con SVM pasó de 0,45 a 0,06 puntos porcentuales en los seis conjuntos.
+La Tabla~\ref{tab:topk22variable} incluye además un control agrupado para KTH-TIPS2-b. Con esa fila en lugar de la original, la ventaja media del ordenamiento con SVM pasó de 0,45 a 0,06 puntos porcentuales en los seis conjuntos.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Top-$k$ y GFS con los mismos 22 candidatos. Se informa la exactitud externa (\%) y el número medio de bloques. En cada condición ambos selectores usan exactamente el mismo $k$. La media pondera por igual los seis conjuntos del panel principal. La última fila reutiliza las cuatro particiones externas de KTH con agrupamiento interno por muestra física. Los guiones indican que no se dispone del control ResMLP completo.}
+\caption{Top-$k$ y GFS con los mismos 22 candidatos. La tabla informa la exactitud externa (\%) y el número medio de bloques. En cada condición ambos selectores usan exactamente el mismo $k$. La media pondera por igual los seis conjuntos del panel principal. La última fila reutiliza las cuatro particiones externas de KTH con agrupamiento interno por muestra física. Los guiones indican la ausencia del control ResMLP completo.}
 \label{tab:topk22variable}
 \small
 \begin{tabular}{@{}llrrr rrr@{}}
@@ -354,11 +358,11 @@ KTH-TIPS2-b & 4 & 5,50 & 94,76 & 94,04 & -- & -- & -- \\
 
 \subsection{Elección del tamaño de la concatenación}
 
-En las 47 condiciones del barrido exploratorio de 21 descriptores sin n-gramas, la exactitud media de la SVM fue del 92,72\,\% con un bloque, del 93,81\,\% con dos y del 94,25\,\% con tres. Con cuatro llegó al 94,42\,\% y con cinco bajó al 94,33\,\%. El máximo fue del 94,51\,\% con diez bloques. Con los 21, la media volvió al 94,42\,\%. En Outex, en cambio, el máximo se alcanzó a partir de dieciocho. Elegimos cuatro bloques por su cercanía al máximo medio y aplicamos ese tamaño a la biblioteca de 22 candidatos. En esta biblioteca, Top-4 utiliza en promedio 3.144 coordenadas con SVM y 3.170 con ResMLP, alrededor del 15\,\% de las 20.652 de la concatenación completa.
+En las 47 condiciones del barrido exploratorio de 21 descriptores sin n-gramas, la exactitud media de la SVM fue del 92,72\,\% con un bloque, del 93,81\,\% con dos y del 94,25\,\% con tres. Con cuatro bloques, la media llegó al 94,42\,\%. Con cinco, bajó al 94,33\,\%. El máximo fue del 94,51\,\% con diez bloques. Con los 21, la media volvió al 94,42\,\%. En Outex, en cambio, el máximo se alcanzó a partir de dieciocho. El tamaño de cuatro bloques se eligió por su cercanía al máximo medio. Ese tamaño se aplicó después a la biblioteca de 22 candidatos. En esta biblioteca, Top-4 utiliza en promedio 3.144 coordenadas con SVM y 3.170 con ResMLP. Esta cifra equivale a alrededor del 15\,\% de las 20.652 de la concatenación completa.
 
 El cuarteto se eligió después de observar la prueba. Sus comparaciones son exploratorias. La Sección~\ref{sec:k-interno} contrasta esa elección con la selección interna en las mismas 47 condiciones y en las 27 que comparte con E1.
 
-La Tabla~\ref{tab:top4} sitúa el Top-4 de cada cabeza frente al mejor bloque y a la concatenación completa. Top-4 superó al mejor descriptor individual en once de las doce combinaciones de conjunto y clasificador. Frente a Completa-22, pierde 0,31 puntos en la media con SVM y gana 0,32 con ResMLP. El mayor retroceso se observa con SVM en Outex (3,68 puntos). La prueba exacta de Friedman para los tres métodos da $p=0{,}0521$ con SVM y $p=0{,}4297$ con ResMLP. Ningún par alcanza el nivel nominal tras ajustar por comparaciones múltiples. Para una tolerancia exploratoria de un punto, la cota inferior unilateral del 95\,\% para Top-4 frente a Completa-22 es de $-1{,}80$ puntos con SVM y $-0{,}64$ con ResMLP. Solo la segunda queda dentro de la tolerancia.
+La Tabla~\ref{tab:top4} sitúa el Top-4 de cada cabeza frente al mejor bloque y a la concatenación completa. Top-4 superó al mejor descriptor individual en once de las doce combinaciones de conjunto y clasificador. Frente a Completa-22, Top-4 pierde 0,31 puntos en la media con SVM. Con ResMLP, en cambio, gana 0,32 puntos. El mayor retroceso se observa con SVM en Outex (3,68 puntos). La prueba exacta de Friedman para los tres métodos da $p=0{,}0521$ con SVM y $p=0{,}4297$ con ResMLP. Ningún par alcanza el nivel nominal tras el ajuste por comparaciones múltiples. Para una tolerancia exploratoria de un punto, la cota inferior unilateral del 95\,\% para Top-4 frente a Completa-22 es de $-1{,}80$ puntos con SVM y $-0{,}64$ con ResMLP. Solo la segunda queda dentro de la tolerancia.
 
 \begin{table}[pos=htbp]
 \centering
@@ -384,21 +388,21 @@ Dimensión media & 873 & 20.652 & 3.144 & 656 & 20.652 & 3.170 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\linewidth}\footnotesize
-$^{\ddagger}$En Outex con ResMLP, el cuarteto evaluado (93,68\,\%) excluyó los n-gramas, aunque figuraban entre los cuatro primeros del ranking de 22. No disponemos de la exactitud del cuarteto que los incluye.
+$^{\ddagger}$En Outex con ResMLP, el cuarteto evaluado (93,68\,\%) excluyó los n-gramas. Estos n-gramas figuraban entre los cuatro primeros del ranking de 22. La exactitud del cuarteto con n-gramas no está disponible.
 \end{minipage}
 \end{table}
 
 \subsection{Top-4 directo frente a la cascada por margen}
 
-En E1 comparamos ambas rutas en 31.984 observaciones de prueba. Conservamos el cuarteto de cada partición en E2 y E4. En 26 de las 27 condiciones se podía reutilizar el descriptor inicial y calcular tres más. En el pliegue 0 de CUReT, ResNet-50 quedó fuera del cuarteto. Las 630 consultas de ese pliegue requirieron cuatro descriptores adicionales.
+E1 compara ambas rutas en 31.984 observaciones de prueba. E2 y E4 conservan el cuarteto de cada partición. En 26 de las 27 condiciones, el descriptor inicial pertenecía al cuarteto. En ellas, la segunda etapa solo calculaba tres descriptores más. En el pliegue 0 de CUReT, ResNet-50 quedó fuera del cuarteto. Las 630 consultas de ese pliegue requirieron cuatro descriptores adicionales.
 
-La validación interna seleccionó el cuantil $q=0{,}25$ en las 27 condiciones. En prueba, la segunda etapa se activó en el 21,1\,\% de los casos al equiponderar los conjuntos. La exactitud media pasó del 94,44\,\% al 94,46\,\% (Tabla~\ref{tab:cascada}). La mayor ganancia correspondió a Soil ($+0{,}18$ puntos porcentuales) y la mayor pérdida a Outex ($-0{,}29$). Las Tablas~\ref{tab:e1-macro} y~\ref{tab:e1-dispersion} detallan las métricas macro, la dispersión y el coeficiente kappa de Cohen. La Figura~\ref{fig:confusion} muestra las matrices de confusión.
+La validación interna seleccionó el cuantil $q=0{,}25$ en las 27 condiciones. En prueba, la segunda etapa se activó en el 21,1\,\% de los casos con igual peso por conjunto. La exactitud media pasó del 94,44\,\% al 94,46\,\% (Tabla~\ref{tab:cascada}). La mayor ganancia correspondió a Soil ($+0{,}18$ puntos porcentuales). La mayor pérdida correspondió a Outex ($-0{,}29$). Las Tablas~\ref{tab:e1-macro} y~\ref{tab:e1-dispersion} detallan las métricas macro, la dispersión y el coeficiente kappa de Cohen. La Figura~\ref{fig:confusion} muestra las matrices de confusión.
 
-La suma de los costos de extracción pasó de 468,3 a 117,1 ms por imagen, una reducción proyectada del 75,0\,\%. Esta suma excluye la lectura de la imagen, la construcción del vector y la clasificación. Más adelante presentamos la medición de extremo a extremo (Tabla~\ref{tab:rgb-independiente}).
+La suma de los costos de extracción pasó de 468,3 a 117,1 ms por imagen, una reducción proyectada del 75,0\,\%. Esta suma excluye la lectura de la imagen, la construcción del vector y la clasificación. La Tabla~\ref{tab:rgb-independiente} presenta más adelante la medición de extremo a extremo.
 
-El control E2 conserva los bloques y la etapa inicial, y cambia la regla que elige qué imágenes enviar al cuarteto. Con el mismo número de activaciones por condición, el margen obtiene 94,46\,\% de exactitud, el puntaje máximo 94,25\,\% y la entropía 93,98\,\%. Las diferencias frente al margen tienen $p$ ajustados de 1,0000 y 0,8438, respectivamente (Tabla~\ref{tab:e2-compuertas}).
+El control E2 conserva los bloques y la etapa inicial. Este control solo cambia la regla de envío de imágenes al cuarteto. Con el mismo número de activaciones por condición, el margen obtiene 94,46\,\% de exactitud, el puntaje máximo 94,25\,\% y la entropía 93,98\,\%. Las diferencias frente al margen tienen $p$ ajustados de 1,0000 y 0,8438, respectivamente (Tabla~\ref{tab:e2-compuertas}).
 
-En E4 sustituimos la SVM por ResMLP sin cambiar las particiones ni los bloques elegidos para SVM. La exactitud pasó del 94,28\,\% en uso directo al 94,24\,\% con la cascada, que activó Top-4 en el 22,5\,\% de los casos (Tabla~\ref{tab:e4-datasets}). Al aplicar los perfiles de extracción de E1 a esa frecuencia, el costo proyectado pasó de 468,3 a 127,4 ms por imagen, un descenso del 72,8\,\%.
+E4 sustituye la SVM por ResMLP sin cambiar las particiones ni los bloques elegidos para SVM. La exactitud pasó del 94,28\,\% en uso directo al 94,24\,\% con la cascada (Tabla~\ref{tab:e4-datasets}). La cascada activó Top-4 en el 22,5\,\% de los casos. Con los perfiles de extracción de E1 y esa frecuencia, el costo proyectado pasó de 468,3 a 127,4 ms por imagen. Este descenso equivale al 72,8\,\%.
 
 \begin{table}[pos=htbp]\centering
 \caption{E1 con SVM. Exactitud media y desviación estándar muestral entre condiciones. Outex tiene una sola partición. $\Delta$ expresa el cambio de exactitud en puntos porcentuales antes del redondeo. La activación indica qué porcentaje de imágenes requiere la segunda etapa. Los costos se proyectan por componente. La media pondera por igual los seis conjuntos.}
@@ -422,7 +426,7 @@ Media & 27 & 94,44 & 94,46 & $+0{,}01$ & 21,1 & 468,3 & 117,1 \\
 \end{tabular*}
 \end{table}
 
-El costo proyectado disminuyó en los seis conjuntos. La exactitud aumentó en cuatro y disminuyó en CUReT y Outex (Figura~\ref{fig:e1-por-dataset}).
+El costo proyectado disminuyó en los seis conjuntos. La exactitud aumentó en cuatro conjuntos. En CUReT y Outex, la exactitud disminuyó (Figura~\ref{fig:e1-por-dataset}).
 
 \begin{figure}[pos=htbp]
 \centering
@@ -433,7 +437,7 @@ El costo proyectado disminuyó en los seis conjuntos. La exactitud aumentó en c
 
 \subsection{¿Qué aporta el margen frente a una selección aleatoria?}
 
-Para aislar el efecto de la regla de selección, sorteamos en cada condición tantas imágenes como había enviado el margen a Top-4. Conservamos los mismos clasificadores y repetimos el sorteo 100 veces. Solo el control necesita conocer el total de consultas en prueba. El margen superó tanto la media de los sorteos como la esperanza exacta del control aleatorio en las 27 condiciones (Figura~\ref{fig:consultas-e1}).
+El control aleatorio aísla el efecto de la regla de selección. En cada condición, este control sortea tantas imágenes como envió el margen a Top-4. Los clasificadores son los mismos. El sorteo se repite 100 veces. Solo el control necesita conocer el total de consultas en prueba. El margen superó tanto la media de los sorteos como la esperanza exacta del control aleatorio en las 27 condiciones (Figura~\ref{fig:consultas-e1}).
 
 \begin{figure}[pos=htbp]
 \centering
@@ -442,11 +446,11 @@ Para aislar el efecto de la regla de selección, sorteamos en cada condición ta
 \label{fig:consultas-e1}
 \end{figure}
 
-La primera etapa por sí sola acertó en el 92,34\,\% de los casos al equiponderar los conjuntos. La exactitud subió al 92,80\,\% al consultar el cuarteto al azar y al 94,46\,\% al elegir las imágenes por margen. La esperanza exacta del control también redondea al 92,80\,\% (Apéndice~\ref{app:margen-errores}). Igualar el número de consultas no garantiza tiempos idénticos.
+La primera etapa por sí sola acertó en el 92,34\,\% de los casos con igual peso por conjunto. Con consultas al azar, la exactitud subió al 92,80\,\%. Con la elección por margen, subió al 94,46\,\%. La esperanza exacta del control también redondea al 92,80\,\% (Apéndice~\ref{app:margen-errores}). Un mismo número de consultas no garantiza tiempos idénticos.
 
-Al sumar las observaciones sin ponderarlas por conjunto, la cascada envió a Top-4 un total de 6.963 de las 31.984 imágenes evaluadas (21,8\,\%). Este 21,8\,\% de las observaciones concentró el 72,9\,\% de los errores iniciales (2.538 de 3.483). El cuarteto podía corregir 1.327 de esos errores. La cascada recuperó 1.176 de esas correcciones (88,6\,\%), pero también sustituyó 472 aciertos por errores (Tabla~\ref{tab:e1-cambios}). En CUReT corrigió 135 errores e introdujo uno. En DTD corrigió 865 e introdujo 411.
+Sin ponderación por conjunto, la cascada envió a Top-4 un total de 6.963 de las 31.984 imágenes evaluadas (21,8\,\%). Este 21,8\,\% de las observaciones concentró el 72,9\,\% de los errores iniciales (2.538 de 3.483). El cuarteto podía corregir 1.327 de esos errores. La cascada recuperó 1.176 de esas correcciones (88,6\,\%). Sin embargo, la cascada también sustituyó 472 aciertos por errores (Tabla~\ref{tab:e1-cambios}). En CUReT, las correcciones fueron 135 y los errores nuevos, uno. En DTD, las correcciones fueron 865 y los errores nuevos, 411.
 
-La cascada y Top-4 directo solo pueden discrepar cuando la cascada conserva la predicción inicial. En 168 de esas llamadas la etapa inicial acierta donde Top-4 falla. En otras 151, Top-4 habría corregido el error de la etapa inicial. Estas diferencias de acierto se cuentan por llamada. Las particiones pueden reutilizar imágenes y ningún contraste exacto de McNemar por condición alcanza significación.
+La cascada y Top-4 directo solo pueden discrepar en las llamadas con predicción inicial conservada. En 168 de esas llamadas, la etapa inicial acierta donde Top-4 falla. En otras 151, Top-4 habría corregido el error de la etapa inicial. Estas diferencias de acierto se cuentan por llamada. Las particiones pueden reutilizar imágenes. Además, ningún contraste exacto de McNemar por condición alcanza significación.
 
 \begin{table}[pos=htbp]
 \centering
@@ -471,15 +475,15 @@ Total & 6.963 & 1.327 & 1.176 & 472 & 168 \\
 \end{tabular}
 \end{table}
 
-La ventaja media sobre el azar fue de 1,87 puntos tanto en DTD como en CUReT. En DTD varió de 1,26 a 2,71 puntos entre diez particiones. En CUReT fue de 0,68 y 3,05 puntos en sus dos pliegues. Outex tuvo la mayor ventaja media (2,62 puntos), con una sola partición.
+La ventaja media sobre el azar fue de 1,87 puntos tanto en DTD como en CUReT. En DTD, la ventaja varió de 1,26 a 2,71 puntos entre diez particiones. En CUReT, la ventaja fue de 0,68 y 3,05 puntos en sus dos pliegues. Outex tuvo la mayor ventaja media (2,62 puntos), con una sola partición.
 
-El margen ganó en los seis conjuntos, con una ventaja media de 1,66 puntos. El valor bilateral exacto de Wilcoxon fue $2/64=0{,}03125$. Al incluir el azar como cuarto contraste, el ajuste de Holm dio $p=0{,}125$ (Tabla~\ref{tab:contrastes-margen}).
+El margen ganó en los seis conjuntos, con una ventaja media de 1,66 puntos. El valor bilateral exacto de Wilcoxon fue $2/64=0{,}03125$. Con el azar como cuarto contraste, el ajuste de Holm dio $p=0{,}125$ (Tabla~\ref{tab:contrastes-margen}).
 
-Frente al uso directo, la diferencia media fue de $+0{,}01$ puntos antes de redondear las medias (intervalo bilateral del 95\,\% de $-0{,}17$ a $+0{,}19$). Ningún contraste ajustado alcanzó significación al 5\,\%. Las cotas inferiores unilaterales superaron $-1$ punto con ambas cabezas. Elegimos esa tolerancia después de observar E1 y solo contamos con seis diferencias. Los resultados no demuestran equivalencia.
+Frente al uso directo, la diferencia media fue de $+0{,}01$ puntos antes del redondeo de las medias (intervalo bilateral del 95\,\% de $-0{,}17$ a $+0{,}19$). Ningún contraste ajustado alcanzó significación al 5\,\%. Las cotas inferiores unilaterales superaron $-1$ punto con ambas cabezas. Esa tolerancia se eligió después de observar E1. Además, el análisis solo cuenta con seis diferencias. Los resultados no demuestran equivalencia.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Contrastes de exactitud entre seis pares de medias por conjunto. $\Delta$ indica margen menos comparador. Holm se aplicó inicialmente a las tres primeras filas. La cuarta fila muestra el ajuste al ampliar la familia para incluir el azar. Los tres valores ajustados anteriores se mantienen. Las dos cotas son retrospectivas.}
+\caption{Contrastes de exactitud entre seis pares de medias por conjunto. $\Delta$ indica margen menos comparador. Holm se aplicó inicialmente a las tres primeras filas. La cuarta fila muestra el ajuste con la familia ampliada al azar. Los tres valores ajustados anteriores se mantienen. Las dos cotas son retrospectivas.}
 \label{tab:contrastes-margen}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -504,18 +508,18 @@ Margen vs.\ directo (E4, ResMLP) & $-0{,}03$ & Cota retrospectiva & Límite infe
 \FloatBarrier
 
 \paragraph{¿Qué predicciones cambian al activar el cuarteto?}
-Para $n$ llamadas pareadas, sean $A_i$ y $T_i$ los indicadores de acierto de la primera etapa y de Top-4 directo, y $G_i$ el indicador de escalamiento. El acierto de la cascada es $A_i+G_i(T_i-A_i)$. Las diferencias de exactitud frente a la primera etapa y al uso directo son
+Para $n$ llamadas pareadas, $A_i$ y $T_i$ denotan los indicadores de acierto de la primera etapa y de Top-4 directo. $G_i$ denota el indicador de escalamiento. El acierto de la cascada es $A_i+G_i(T_i-A_i)$. Las diferencias de exactitud frente a la primera etapa y al uso directo son
 \begin{align}
  \Delta_{\mathrm{primera}} &= n^{-1}\sum_{i=1}^{n}G_i(T_i-A_i),\\
  \Delta_{\mathrm{directa}} &= n^{-1}\sum_{i=1}^{n}(1-G_i)(A_i-T_i).
 \end{align}
-Al sumar las observaciones de E1, la cascada obtuvo 704 aciertos adicionales frente a la etapa inicial y 17 frente al uso directo. Estos saldos dan el mismo peso a cada observación. El análisis principal da el mismo peso a cada conjunto.
+En la suma de las observaciones de E1, la cascada obtuvo 704 aciertos adicionales frente a la etapa inicial. Frente al uso directo, la ganancia fue de 17 aciertos. Estos saldos dan el mismo peso a cada observación. El análisis principal da el mismo peso a cada conjunto.
 
 \subsection{Tiempo y exactitud por imagen en las 27 condiciones}
 
-El primer intento de medir las rutas de E1 cubrió 24 condiciones y no cumplió el criterio de igualdad exacta de puntuaciones (Apéndice~\ref{app:replica}). Por ello presentamos por separado la campaña completa, en la que cada llamada proporcionó tanto la predicción como el tiempo de ejecución.
+El primer intento de medición de las rutas de E1 cubrió 24 condiciones. Ese intento no cumplió el criterio de igualdad exacta de puntuaciones (Apéndice~\ref{app:replica}). Por ello, la campaña completa se presenta por separado. En esa campaña, cada llamada proporcionó tanto la predicción como el tiempo de ejecución.
 
-La activación por margen redujo el tiempo medio en las 27 condiciones. Al equiponderar los seis conjuntos, el promedio pasó de 244,95 a 65,43 ms por imagen, una diferencia de 179,52 ms y una reducción del 73,29\,\% respecto del uso directo (Tabla~\ref{tab:rgb-independiente}). La exactitud pasó del 94,4449\,\% al 94,4426\,\%, una diferencia de $-0{,}0023$ puntos porcentuales. Frente a E1 observamos ocho cambios de ruta y siete cambios de clase en cada modalidad de inferencia.
+La activación por margen redujo el tiempo medio en las 27 condiciones. Con igual peso por conjunto, el promedio pasó de 244,95 a 65,43 ms por imagen (Tabla~\ref{tab:rgb-independiente}). Esta diferencia de 179,52 ms equivale a una reducción del 73,29\,\% respecto del uso directo. La exactitud pasó del 94,4449\,\% al 94,4426\,\%, una diferencia de $-0{,}0023$ puntos porcentuales. Frente a E1, la campaña registró ocho cambios de ruta y siete cambios de clase en cada modalidad de inferencia.
 
 \begin{table}[pos=htbp]\centering
 \caption{Campaña independiente desde imágenes. Cada par corresponde a una observación evaluada por ambas rutas SVM. La última fila suma los pares y promedia las métricas con igual peso por conjunto. El ahorro se calcula a partir de los tiempos medios de cada fila como $100(1-\bar t_{\mathrm{margen}}/\bar t_{\mathrm{directa}})$.}
@@ -539,42 +543,42 @@ Media & 31.984 & 94,44 & 94,44 & 93,69 & 93,70 & 244,95 & 65,43 & 73,29 \\
 \end{tabular*}
 \end{table}
 
-El ahorro varió del 59,26\,\% en Soil al 75,54\,\% en Outex. Soil presentó la mayor distancia entre la exactitud de la cascada (92,98\,\%) y el macro-F1 (89,06\,\%), que pondera por igual las clases.
+El ahorro varió del 59,26\,\% en Soil al 75,54\,\% en Outex. Soil presentó la mayor distancia entre la exactitud de la cascada (92,98\,\%) y el macro-F1 (89,06\,\%). Esta segunda métrica pondera por igual las clases.
 
 \paragraph{¿Importa qué ruta se ejecuta primero?}
-Al promediar por condición y conjunto, el ahorro fue del 73,78\,\% cuando se ejecutó primero la ruta directa (16.012 pares) y del 72,81\,\% cuando empezó la cascada (15.972 pares). En ambos grupos disminuyó el tiempo medio en las 27 condiciones. Los grupos contienen imágenes distintas, lo que impide aislar el efecto del orden.
+Con el promedio por condición y conjunto, el ahorro fue del 73,78\,\% con la ruta directa en primer lugar (16.012 pares). Con la cascada en primer lugar, el ahorro fue del 72,81\,\% (15.972 pares). En ambos grupos, el tiempo medio disminuyó en las 27 condiciones. Los grupos contienen imágenes distintas. Esta diferencia impide aislar el efecto del orden.
 
 \paragraph{¿Qué ocurre en las consultas lentas?}
-A los 100 ms, la cascada había completado el 82,07\,\% de las predicciones y la ruta directa el 12,65\,\% (Figura~\ref{fig:latencia-rgb}a). Elegimos ese punto de referencia después de medir. La media de los percentiles 95 por condición pasó de 283,96 a 255,18 ms y la de los percentiles 99, de 302,57 a 285,09 ms. En el pliegue 0 de CUReT, el percentil 99 subió de 295,73 a 312,17 ms. La cascada tardó más en el 11,87\,\% de los pares, o el 11,51\,\% al equiponderar los conjuntos.
+A los 100 ms, la cascada había completado el 82,07\,\% de las predicciones y la ruta directa el 12,65\,\% (Figura~\ref{fig:latencia-rgb}a). Ese punto de referencia se eligió después de la medición. La media de los percentiles 95 por condición pasó de 283,96 a 255,18 ms. La media de los percentiles 99 pasó de 302,57 a 285,09 ms. En el pliegue 0 de CUReT, el percentil 99 subió de 295,73 a 312,17 ms. La cascada tardó más en el 11,87\,\% de los pares. Con igual peso por conjunto, esa proporción fue del 11,51\,\%.
 
 \paragraph{¿Cuántas decisiones cambian?}
-Las rutas discreparon en 367 de 31.984 observaciones (1,15\,\%), todas con salida temprana. La cascada corrigió 167 errores, perdió 152 aciertos y en 48 casos cambió una clase incorrecta por otra. DTD concentró 346 discrepancias (Apéndice~\ref{app:margen-errores}) y los 15 aciertos netos adicionales (157 correcciones y 142 pérdidas).
+Las rutas discreparon en 367 de 31.984 observaciones (1,15\,\%), todas con salida temprana. La cascada corrigió 167 errores y perdió 152 aciertos. En otros 48 casos, la cascada cambió una clase incorrecta por otra. DTD concentró 346 discrepancias (Apéndice~\ref{app:margen-errores}). Este conjunto también reunió los 15 aciertos netos adicionales (157 correcciones y 142 pérdidas).
 
 \paragraph{¿Por qué cambia el signo de la diferencia?}
-Al ponderar por igual los 31.984 pares, la cascada ganó $0{,}0469$ puntos y redujo el tiempo medio de 273,54 a 74,30 ms (72,84\,\%). DTD aporta 18.800 pares y Outex solo 680. Al ponderar por igual los conjuntos, perder dos aciertos en Outex ($-0{,}29$ puntos) pesa más que ganar quince en DTD ($+0{,}08$ puntos). La media de los seis cambios fue de $-0{,}0023$ puntos.
+Con igual peso para los 31.984 pares, la cascada ganó $0{,}0469$ puntos. En ese cálculo, el tiempo medio bajó de 273,54 a 74,30 ms (72,84\,\%). DTD aporta 18.800 pares y Outex solo 680. Con igual peso por conjunto, la pérdida de dos aciertos en Outex ($-0{,}29$ puntos) pesa más que la ganancia de quince en DTD ($+0{,}08$ puntos). La media de los seis cambios fue de $-0{,}0023$ puntos.
 
-Al retirar un conjunto por vez, la reducción media de tiempo varió del 72,79 al 74,20\,\%. La diferencia de exactitud osciló entre $-0{,}0227$ y $+0{,}0561$ puntos porcentuales. Estos extremos describen la sensibilidad a la composición del panel y no constituyen un intervalo de confianza.
+Con la retirada de un conjunto por vez, la reducción media de tiempo varió del 72,79 al 74,20\,\%. La diferencia de exactitud osciló entre $-0{,}0227$ y $+0{,}0561$ puntos porcentuales. Estos extremos describen la sensibilidad a la composición del panel. Estos valores no constituyen un intervalo de confianza.
 
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/latencia_rgb.pdf}\par\medskip
 \includegraphics[width=\linewidth]{figures/pares_rgb.pdf}
-\caption{Campaña independiente por imagen. (a) Fracción de predicciones completadas. (b) Diferencia de exactitud entre cascada y uso directo en puntos porcentuales. KTH designa KTH-TIPS2-b. (c) Mediana y percentiles de la cascada (círculos) y del uso directo (rombos). En (a) y (c) se promedian primero las condiciones de cada conjunto y luego los seis conjuntos. (d) Recuento de las 367 observaciones con predicciones distintas. Las correcciones y pérdidas toman el uso directo como referencia.}
+\caption{Campaña independiente por imagen. (a) Fracción de predicciones completadas. (b) Diferencia de exactitud entre cascada y uso directo en puntos porcentuales. KTH designa KTH-TIPS2-b. (c) Mediana y percentiles de la cascada (círculos) y del uso directo (rombos). En (a) y (c), el promedio se calcula primero sobre las condiciones de cada conjunto y luego sobre los seis conjuntos. (d) Recuento de las 367 observaciones con predicciones distintas. Las correcciones y pérdidas toman el uso directo como referencia.}
 \label{fig:latencia-rgb}
 \end{figure}
 
 \subsection{Reproducción de las puntuaciones por lotes}
 
-Reconstruimos el orden de las imágenes y los tamaños de lote de cada extractor. En Soil hallamos una inicialización de la proyección final de ViT-B/16 compatible con los 1.140 vectores originales (Apéndice~\ref{app:replica}). A partir de imágenes RGB procesadas por lotes, las 127 SVM originales reprodujeron exactamente las 6.607.576 puntuaciones de E1 y todas las decisiones de clase y de ruta. La medición por imagen conserva los dos reajustes de Soil.
+La reproducción reconstruyó el orden de las imágenes y los tamaños de lote de cada extractor. En Soil, una inicialización de la proyección final de ViT-B/16 resultó compatible con los 1.140 vectores originales (Apéndice~\ref{app:replica}). A partir de imágenes RGB procesadas por lotes, las 127 SVM originales reprodujeron exactamente las 6.607.576 puntuaciones de E1. Las decisiones de clase y de ruta también coincidieron en su totalidad. La medición por imagen conserva los dos reajustes de Soil.
 
 \FloatBarrier
 \subsection{Métricas por clase y análisis de errores}
 
-En E1, FMD y KTH-TIPS2-b permiten estudiar los errores por clase sin contar dos veces una misma imagen (Figura~\ref{fig:confusion}). Los cinco pliegues de FMD reúnen 1.000 observaciones de prueba y las cuatro particiones de KTH-TIPS2-b reúnen 4.752. Las matrices de Top-4 directo difieren de las de la cascada en 2 celdas en FMD y en 8 en KTH-TIPS2-b, con diferencias de hasta cuatro imágenes por celda.
+En E1, FMD y KTH-TIPS2-b permiten estudiar los errores por clase sin contar dos veces una misma imagen (Figura~\ref{fig:confusion}). Los cinco pliegues de FMD reúnen 1.000 observaciones de prueba. Las cuatro particiones de KTH-TIPS2-b reúnen 4.752. Las matrices de Top-4 directo difieren de las de la cascada en 2 celdas en FMD y en 8 en KTH-TIPS2-b. Las diferencias llegan a cuatro imágenes por celda.
 
-En FMD, la sensibilidad de cada clase es al menos 0,96. En KTH-TIPS2-b, el error se concentra en el algodón: el 23\,\% de sus imágenes se asigna a lino y el 6\,\% a pana, y su sensibilidad es 0,655 con ambas rutas. La sensibilidad de las otras diez clases es al menos 0,94. En su análisis cualitativo, \citet{gupta2026hytexnet} también mencionan la semejanza entre el lino y el algodón.
+En FMD, la sensibilidad de cada clase es al menos 0,96. En KTH-TIPS2-b, el error se concentra en el algodón. El 23\,\% de sus imágenes se asigna a lino y el 6\,\% a pana. Su sensibilidad es 0,655 con ambas rutas. La sensibilidad de las otras diez clases es al menos 0,94. En su análisis cualitativo, \citet{gupta2026hytexnet} también mencionan la semejanza entre el lino y el algodón.
 
-De las 100 imágenes de algodón que la cascada asigna a lino, 81 pertenecen a la muestra b, reservada para la prueba de una sola partición. En la Figura~\ref{fig:errores-kth}, su trama abierta y sus hilos visibles se asemejan al lino, mientras que las muestras a, c y d presentan un tejido más cerrado y otro color. Esta concentración del error es compatible con diferencias entre muestras físicas. Las imágenes por sí solas no permiten atribuir el error al color o a la trama.
+La cascada asigna a lino 100 imágenes de algodón. De ellas, 81 pertenecen a la muestra b, reservada para la prueba de una sola partición. En la Figura~\ref{fig:errores-kth}, su trama abierta y sus hilos visibles se asemejan al lino. Las muestras a, c y d, en cambio, presentan un tejido más cerrado y otro color. Esta concentración del error es compatible con diferencias entre muestras físicas. Las imágenes por sí solas no permiten atribuir el error al color o a la trama.
 
 \begin{figure}[pos=htbp]
 \centering
@@ -635,7 +639,7 @@ x y v\\
 };
 \end{axis}
 \end{tikzpicture}
-\caption{Matrices de confusión de la cascada Top-4 con SVM (E1), sumadas sobre las condiciones de cada conjunto y normalizadas por fila. Cada valor indica el porcentaje de las imágenes de cada clase real asignado a cada clase predicha. Se omiten los valores que redondean a cero. En E1, las matrices de Top-4 directo difieren en 2 celdas en FMD y en 8 en KTH-TIPS2-b, ninguna en más de cuatro imágenes.}
+\caption{Matrices de confusión de la cascada Top-4 con SVM (E1), sumadas sobre las condiciones de cada conjunto y normalizadas por fila. Cada valor indica el porcentaje de las imágenes de cada clase real asignado a cada clase predicha. Los valores que redondean a cero no se muestran. En E1, las matrices de Top-4 directo difieren en 2 celdas en FMD y en 8 en KTH-TIPS2-b, ninguna en más de cuatro imágenes.}
 \label{fig:confusion}
 \end{figure}
 
@@ -654,7 +658,7 @@ x y v\\
 \includegraphics[width=0.2\textwidth]{figures/kth_errores/lino_b_escala10.png} \\
 \footnotesize Algodón a, escala 10 & \footnotesize Algodón c, escala 10 & \footnotesize Algodón d, escala 10 & \footnotesize Lino b, escala 10 \\
 \end{tabular}
-\caption{Ejemplos de KTH-TIPS2-b \citep{mallikarjuna2006kth}. La fila superior muestra imágenes de algodón de la muestra física b que Top-4 directo y la cascada clasifican como lino, a cuatro escalas. La fila inferior muestra algodón de las otras tres muestras y lino de la muestra b, que ambas rutas clasifican correctamente. Para cada escala o muestra se tomó la primera imagen del manifiesto que cumple la condición.}
+\caption{Ejemplos de KTH-TIPS2-b \citep{mallikarjuna2006kth}. La fila superior muestra imágenes de algodón de la muestra física b que Top-4 directo y la cascada clasifican como lino, a cuatro escalas. La fila inferior muestra algodón de las otras tres muestras y lino de la muestra b, que ambas rutas clasifican correctamente. Cada ejemplo es la primera imagen del manifiesto que cumple la condición para esa escala o muestra.}
 \label{fig:errores-kth}
 \end{figure}
 \FloatBarrier
@@ -662,13 +666,13 @@ x y v\\
 \subsection{¿Qué cambia al elegir el tamaño en validación interna?}
 \label{sec:k-interno}
 
-En las 47 condiciones originales, la validación eligió cuatro bloques en tres ocasiones. Al pasar del cuarteto fijo al tamaño elegido en entrenamiento, la exactitud media por conjunto pasó del 94,42\,\% al 94,14\,\% y el macro-F1 del 93,66\,\% al 93,26\,\%.
+En las 47 condiciones originales, la validación eligió cuatro bloques en tres ocasiones. Con el tamaño elegido en entrenamiento en lugar del cuarteto fijo, la exactitud media por conjunto pasó del 94,42\,\% al 94,14\,\%. El macro-F1 pasó del 93,66\,\% al 93,26\,\%.
 
-En las 27 condiciones de E1 se eligieron cuatro bloques dos veces. El tamaño osciló entre uno y quince, con una media de 6,38 al dar igual peso a cada conjunto. Los cuatro primeros bloques del barrido de 21 coincidieron con el cuarteto de E1 en las 27 particiones. Esto permite comparar tamaños sin cambiar el orden de los primeros cuatro descriptores.
+En las 27 condiciones de E1, la validación eligió cuatro bloques dos veces. El tamaño osciló entre uno y quince. Su media fue de 6,38 con igual peso por conjunto. Los cuatro primeros bloques del barrido de 21 coincidieron con el cuarteto de E1 en las 27 particiones. Esta coincidencia permite comparar tamaños sin cambiar el orden de los primeros cuatro descriptores.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Uso directo de la SVM en las mismas 27 condiciones (semilla 42). Las columnas 4 y 21 fijan el tamaño. La columna $k$ lo elige por validación interna. $\Delta$ es la diferencia de macro-F1 entre $k$ y cuatro bloques en puntos porcentuales, antes de redondear.}
+\caption{Uso directo de la SVM en las mismas 27 condiciones (semilla 42). Las columnas 4 y 21 fijan el tamaño. La columna $k$ lo elige por validación interna. $\Delta$ es la diferencia de macro-F1 entre $k$ y cuatro bloques en puntos porcentuales, antes del redondeo.}
 \label{tab:k-interno}
 \small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
@@ -690,14 +694,14 @@ Media por condición & 6,63 & 92,64 & 92,23 & 91,78 & 91,30 & 91,04 & $-0{,}48$ 
 \end{tabular*}
 \end{table}
 
-Con igual peso por conjunto, la selección interna alcanzó el 93,32\,\% de macro-F1, frente al 93,67\,\% del cuarteto. La mayor caída se observó en Soil ($-1{,}32$ puntos) y la mayor mejora en Outex ($+0{,}66$). En Outex, aun así, los 21 bloques superaron a los seis elegidos (Tabla~\ref{tab:k-interno}).
+Con igual peso por conjunto, la selección interna alcanzó el 93,32\,\% de macro-F1, frente al 93,67\,\% del cuarteto. La mayor caída se observó en Soil ($-1{,}32$ puntos). La mayor mejora se observó en Outex ($+0{,}66$). En Outex, aun así, los 21 bloques superaron a los seis elegidos (Tabla~\ref{tab:k-interno}).
 
-Al ponderar cada condición por igual, DTD aporta diez veces el peso de Outex. Con esa ponderación el macro-F1 pasó del 91,78\,\% al 91,30\,\%. Las diferencias de 0,48 y 0,35 puntos comparan dos reglas distintas. No miden el sesgo por sí solas.
+Con igual peso por condición, DTD aporta diez veces el peso de Outex. Con esa ponderación, el macro-F1 pasó del 91,78\,\% al 91,30\,\%. Las diferencias de 0,48 y 0,35 puntos comparan dos reglas distintas. Estas diferencias no miden el sesgo por sí solas.
 
 \subsection{Activación por margen con tamaño elegido en entrenamiento}
 \label{sec:margen-k-interno}
 
-Con el tamaño elegido en cada entrenamiento, la ruta directa requirió 6,38 bloques por imagen en promedio y la política por margen requirió 2,09. En la partición de KTH-TIPS2-b que seleccionó un solo bloque se conservó la ruta directa. La diferencia media de exactitud entre la política y el uso directo fue de $-0{,}014$ puntos porcentuales (Tabla~\ref{tab:margen-k-interno}). La mayor caída media de exactitud correspondió a Outex ($-0{,}44$ puntos). En una partición de Soil la pérdida externa de macro-F1 fue de 0,51 puntos, superior a la tolerancia de 0,50 aplicada en entrenamiento.
+Con el tamaño elegido en cada entrenamiento, la ruta directa requirió 6,38 bloques por imagen en promedio. La política por margen requirió 2,09. La partición de KTH-TIPS2-b con un solo bloque conservó la ruta directa. La diferencia media de exactitud entre la política y el uso directo fue de $-0{,}014$ puntos porcentuales (Tabla~\ref{tab:margen-k-interno}). La mayor caída media de exactitud correspondió a Outex ($-0{,}44$ puntos). En una partición de Soil, la pérdida externa de macro-F1 fue de 0,51 puntos. Esta pérdida supera la tolerancia de 0,50 aplicada en entrenamiento.
 
 \begin{table}[pos=htbp]
 \centering
@@ -723,7 +727,7 @@ Media por condición & 2,20 & 24,33 & 92,23 & 92,30 & 91,30 & 91,34 & 1,16 \\
 \end{tabular*}
 \end{table}
 
-La política por margen superó la exactitud esperada al azar en los seis conjuntos, con una ventaja media de 1,25 puntos a igual número de consultas. Para separar el cambio de tamaño del cambio en el criterio de costo, también aplicamos el conteo de bloques al cuarteto fijo con las puntuaciones guardadas de E1. En ese control se usaron 1,65 bloques por imagen y la diferencia frente al azar fue de 1,50 puntos. La comparación de E1 que pondera cada extractor por su tiempo proyectado dio 1,66 puntos. Cada bloque puede requerir un tiempo diferente, por lo que estos recuentos no permiten extrapolar el ahorro medido para Top-4.
+La política por margen superó la exactitud esperada al azar en los seis conjuntos, con una ventaja media de 1,25 puntos a igual número de consultas. Un control adicional separa el cambio de tamaño del cambio en el criterio de costo. Este control aplica el conteo de bloques al cuarteto fijo con las puntuaciones guardadas de E1. En ese control, el cuarteto usó 1,65 bloques por imagen. Su diferencia frente al azar fue de 1,50 puntos. La comparación de E1 que pondera cada extractor por su tiempo proyectado dio 1,66 puntos. Cada bloque puede requerir un tiempo diferente. Por ello, estos recuentos no permiten extrapolar el ahorro medido para Top-4.
 
 \FloatBarrier
 
@@ -752,34 +756,34 @@ Top-$k$ frente a GFS (Tabla~\ref{tab:topk22variable}) & $+0{,}45$ pp & La media 
 \end{tabular}
 \end{table}
 
-El ahorro dependió de cuántas imágenes salieron en la primera etapa y del costo de esa etapa respecto del cuarteto. La cascada tardó más que el uso directo en 3.797 de las 6.963 consultas al cuarteto y en ninguna de las 25.021 salidas tempranas. En Soil, donde la ruta directa fue más rápida (89,76 ms), el ahorro relativo fue el menor (59,26\,\%). En un pliegue de CUReT bajó la media, pero subió el percentil 99.
+El ahorro dependió de dos factores: la cantidad de salidas en la primera etapa y el costo de esa etapa respecto del cuarteto. La cascada tardó más que el uso directo en 3.797 de las 6.963 consultas al cuarteto y en ninguna de las 25.021 salidas tempranas. La ruta directa fue más rápida en Soil (89,76 ms). En ese conjunto, el ahorro relativo fue el menor (59,26\,\%). En un pliegue de CUReT, la media bajó. Sin embargo, el percentil 99 subió.
 
-En los seis conjuntos, el cuartil de menor margen concentró la mayor tasa de error inicial. Top-4 redujo el error en ese grupo. En DTD bajó del 44,85 al 34,89\,\%, aunque en el cuartil siguiente Top-4 cometió 27 errores más (Apéndice~\ref{app:margen-errores}). Estos cuartiles se calcularon en prueba y el umbral se eligió en entrenamiento.
+En los seis conjuntos, el cuartil de menor margen concentró la mayor tasa de error inicial. Top-4 redujo el error en ese grupo. En DTD, ese error bajó del 44,85 al 34,89\,\%. En el cuartil siguiente, sin embargo, Top-4 cometió 27 errores más (Apéndice~\ref{app:margen-errores}). Estos cuartiles se calcularon en prueba. El umbral, en cambio, se eligió en entrenamiento.
 
-En Outex, la segunda etapa corrigió 28 errores e introdujo cinco. La cascada ganó así 23 aciertos frente a la etapa inicial y perdió dos frente al uso directo al omitir tres correcciones y preservar un acierto (Tabla~\ref{tab:e1-cambios}).
+En Outex, la segunda etapa corrigió 28 errores. A cambio, esa etapa introdujo cinco errores nuevos. Así, la cascada ganó 23 aciertos frente a la etapa inicial. Frente al uso directo, la cascada perdió dos aciertos (Tabla~\ref{tab:e1-cambios}). Esa pérdida resulta de tres correcciones omitidas y un acierto preservado.
 
-La posición de un descriptor en el ordenamiento individual tampoco indica cuánto depende de él la SVM. En DTD, anular el cuarto bloque redujo la exactitud en 2,99 puntos y anular el primero, en 0,85. En Outex, al retirar BEiTv2-B, el signo del cambio dependió de si reajustamos la SVM (Apéndice~\ref{app:retirar}).
+La posición de un descriptor en el ordenamiento individual tampoco indica cuánto depende de él la SVM. En DTD, la anulación del cuarto bloque redujo la exactitud en 2,99 puntos. La anulación del primero la redujo en 0,85. En Outex, el signo del cambio tras la retirada de BEiTv2-B dependió del reajuste de la SVM (Apéndice~\ref{app:retirar}).
 
-Entre las adaptaciones locales, la de Neshov obtuvo la mayor exactitud media en cada conjunto (Tabla~\ref{tab:adaptaciones}). Top-4 directo con SVM la superó en 42 de las 47 condiciones del panel en línea. Las cinco excepciones se dieron en Soil. En ese conjunto, solo Top-4 acertó en 139 observaciones y solo la adaptación acertó en 113. Las 15 condiciones de Soil reutilizan imágenes con tres semillas, por lo que estos recuentos son descriptivos. La comparación mantiene las imágenes de prueba, pero cambian los extractores y el clasificador. La diferencia no permite aislar el aporte de concatenar los bloques.
+Entre las adaptaciones locales, la de Neshov obtuvo la mayor exactitud media en cada conjunto (Tabla~\ref{tab:adaptaciones}). Top-4 directo con SVM la superó en 42 de las 47 condiciones del panel en línea. Las cinco excepciones se dieron en Soil. En ese conjunto, solo Top-4 acertó en 139 observaciones. Solo la adaptación acertó en otras 113. Las 15 condiciones de Soil reutilizan imágenes con tres semillas. Por ello, estos recuentos son descriptivos. La comparación mantiene las imágenes de prueba. Los extractores y el clasificador, en cambio, son distintos. La diferencia no permite aislar el aporte de la concatenación de los bloques.
 
-Compartir el clasificador final permite atribuir cada desacuerdo a una salida temprana, pero no garantiza que la ventaja del margen sea independiente del tamaño elegido. La selección interna evita usar la puntuación de prueba para decidir el tamaño en cada partición. Como esas particiones ya se exploraron, queda pendiente evaluar en datos nuevos una regla especificada de antemano que vuelva a estimar el orden dentro de cada pliegue interno.
+El clasificador final compartido permite atribuir cada desacuerdo a una salida temprana. Sin embargo, este diseño no garantiza la independencia entre la ventaja del margen y el tamaño elegido. La selección interna evita el uso de la puntuación de prueba en la decisión del tamaño de cada partición. Esas particiones, sin embargo, ya se exploraron. Por ello, una evaluación en datos nuevos sigue pendiente. Esa evaluación requiere una regla especificada de antemano. La regla debe volver a estimar el orden dentro de cada pliegue interno.
 
 \FloatBarrier
 
 \section{Conclusión}
 \label{sec:conclusion}
 
-La validación interna eligió tamaños distintos de cuatro en 25 de las 27 condiciones. En uso directo, su macro-F1 medio por conjunto fue del 93,32\,\%. La política por margen utilizó 2,09 bloques por imagen en promedio y aventajó al azar en 1,25 puntos de exactitud a igual número de consultas. La latencia de esta variante queda por medir.
+La validación interna eligió tamaños distintos de cuatro en 25 de las 27 condiciones. En uso directo, su macro-F1 medio por conjunto fue del 93,32\,\%. La política por margen utilizó 2,09 bloques por imagen en promedio. Esta política aventajó al azar en 1,25 puntos de exactitud a igual número de consultas. La latencia de esta variante queda por medir.
 
-Con el cuarteto fijo elegido tras explorar la prueba, la cascada redujo el tiempo medio de clasificación en las 27 condiciones evaluadas. Con igual peso por conjunto, el ahorro fue del 73,29\,\% y la diferencia de exactitud frente al uso directo fue de $-0{,}0023$ puntos porcentuales. Con igual número de consultas, el margen superó al azar en los seis conjuntos de E1. La ventaja media de 1,66 puntos en E1 es exploratoria ($p_{\mathrm{Holm}}=0{,}125$ con cuatro contrastes).
+Con el cuarteto fijo elegido tras explorar la prueba, la cascada redujo el tiempo medio de clasificación en las 27 condiciones evaluadas. Con igual peso por conjunto, el ahorro fue del 73,29\,\%. La diferencia de exactitud frente al uso directo fue de $-0{,}0023$ puntos porcentuales. Con igual número de consultas, el margen superó al azar en los seis conjuntos de E1. La ventaja media de 1,66 puntos en E1 es exploratoria ($p_{\mathrm{Holm}}=0{,}125$ con cuatro contrastes).
 
-La evidencia sobre qué descriptores combinar es menos concluyente. Al agrupar por muestra física en la validación interna de KTH-TIPS2-b, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos (Tabla~\ref{tab:sintesis}). Para evaluar la cascada en una aplicación concreta proponemos fijar de antemano la pérdida de exactitud admisible y el plazo por imagen, y comprobar ambos en datos nuevos con el equipo de destino.
+La evidencia sobre qué descriptores combinar es menos concluyente. Con la validación interna de KTH-TIPS2-b agrupada por muestra física, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos (Tabla~\ref{tab:sintesis}). Una aplicación concreta de la cascada requiere fijar de antemano la pérdida de exactitud admisible y el plazo por imagen. Ambos valores deben comprobarse después en datos nuevos con el equipo de destino.
 
 \clearpage
 \appendix
 \section{Biblioteca de descriptores}
 
-La biblioteca incluye filtros de Gabor \citep{jain1991gabor} e histogramas de gradientes \citep{dalal2005hog}. Entre las redes con pesos congelados hay VGG \citep{simonyan2015vgg}, redes residuales \citep{he2016resnet}, redes con conexiones densas \citep{huang2017densenet}, EfficientNet \citep{tan2019efficientnet} y ConvNeXt V2 \citep{woo2023convnextv2}. Las representaciones con atención incluyen ViT \citep{dosovitskiy2021vit}, DeiT \citep{touvron2021deit}, Swin \citep{liu2021swin} y EVA-02 \citep{fang2024eva02}. También se usan como extractores congelados DINOv2 \citep{oquab2024dinov2}, los autoencoders enmascarados \citep{he2022mae}, BEiTv2 \citep{peng2022beitv2} y SigLIP \citep{zhai2023siglip}.
+La biblioteca incluye filtros de Gabor \citep{jain1991gabor} e histogramas de gradientes \citep{dalal2005hog}. Las redes con pesos congelados incluyen VGG \citep{simonyan2015vgg}, redes residuales \citep{he2016resnet}, redes con conexiones densas \citep{huang2017densenet}, EfficientNet \citep{tan2019efficientnet} y ConvNeXt V2 \citep{woo2023convnextv2}. Las representaciones con atención incluyen ViT \citep{dosovitskiy2021vit}, DeiT \citep{touvron2021deit}, Swin \citep{liu2021swin} y EVA-02 \citep{fang2024eva02}. DINOv2 \citep{oquab2024dinov2}, los autoencoders enmascarados \citep{he2022mae}, BEiTv2 \citep{peng2022beitv2} y SigLIP \citep{zhai2023siglip} también sirven como extractores congelados.
 \begin{table}[pos=htbp]
 \centering
 \caption{Seis descriptores basados en patrones, filtros, gradientes y conteos incluidos en la biblioteca. Cada fila constituye un bloque completo.}
@@ -833,11 +837,11 @@ Autosup./multimodal & DINOv2-S & \texttt{vit\_small\_patch14\_dinov2.lvd142m} & 
 \FloatBarrier
 \section{Métricas complementarias de la cascada Top-4}
 
-La Tabla~\ref{tab:e1-macro} resume las métricas macro de las mismas predicciones de E1. Dado que cada clase pesa igual, estas medidas complementan la exactitud cuando las clases tienen tamaños diferentes.
+La Tabla~\ref{tab:e1-macro} resume las métricas macro de las mismas predicciones de E1. En estas medidas, cada clase pesa igual. Por ello, estas medidas complementan la exactitud ante clases de tamaños diferentes.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Precisión macro, recall macro y macro-F1 (\%) de Top-4 directo y la cascada Top-4 en E1 (SVM). Se calcula cada métrica por condición y se promedian las condiciones dentro de cada conjunto. La media da el mismo peso a cada conjunto.}
+\caption{Precisión macro, recall macro y macro-F1 (\%) de Top-4 directo y la cascada Top-4 en E1 (SVM). Cada métrica se calcula por condición. Después, las condiciones se promedian dentro de cada conjunto. La media da el mismo peso a cada conjunto.}
 \label{tab:e1-macro}
 \small
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -861,7 +865,7 @@ Media & 94,37 & 93,59 & 93,67 & 94,37 & 93,62 & 93,68 \\
 
 \section{Dispersión entre condiciones y kappa de Cohen}\label{app:por-clase}
 
-La Tabla~\ref{tab:e1-dispersion} añade a las medias de E1 la desviación estándar entre condiciones y el kappa de Cohen medio. La desviación resume cuánto varían los resultados entre particiones. Una misma imagen puede intervenir en más de una partición. El kappa descuenta el acuerdo esperado por azar según las frecuencias de clase y ordena las dos rutas igual que la exactitud en los seis conjuntos.
+La Tabla~\ref{tab:e1-dispersion} añade a las medias de E1 la desviación estándar entre condiciones y el kappa de Cohen medio. La desviación resume cuánto varían los resultados entre particiones. Una misma imagen puede intervenir en más de una partición. El kappa descuenta el acuerdo esperado por azar según las frecuencias de clase. En los seis conjuntos, el kappa ordena las dos rutas igual que la exactitud.
 
 \begin{table}[pos=htbp]
 \centering
@@ -888,11 +892,11 @@ Media & 27 & 94,44 & 94,46 & 0,9401 & 0,9404 \\
 
 \section{Sensibilidad al clasificador ResMLP}
 
-E4 conserva los cuatro bloques elegidos para SVM y ajusta las cabezas con ResMLP en las mismas 27 particiones. La regla de selección de ruta se aplica con los datos de entrenamiento. En Outex se observa la mayor pérdida, de 0,44 puntos porcentuales. En FMD, CUReT y Soil, ambas rutas obtienen la misma exactitud media. La proporción escalada va de 16,3\,\% en Outex a 33,3\,\% en CUReT. Esta evaluación usa descriptores almacenados. Con la fracción de prueba de cada condición, el perfil por componente proyecta 127,4 ms para la cascada y 468,3 ms para el uso directo.
+E4 conserva los cuatro bloques elegidos para SVM. Sus cabezas se ajustan con ResMLP en las mismas 27 particiones. La regla de selección de ruta se aplica con los datos de entrenamiento. La mayor pérdida se observa en Outex, con 0,44 puntos porcentuales. En FMD, CUReT y Soil, ambas rutas obtienen la misma exactitud media. La proporción escalada va de 16,3\,\% en Outex a 33,3\,\% en CUReT. Esta evaluación usa descriptores almacenados. Con la fracción de prueba de cada condición, el perfil por componente proyecta 127,4 ms para la cascada y 468,3 ms para el uso directo.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Top-4 directo y cascada Top-4 con ResMLP (E4). Exactitud, macro-F1 y fracción escalada en porcentaje. $\Delta$ indica la diferencia de exactitud entre cascada y uso directo en puntos porcentuales, calculada antes de redondear. La última fila da el mismo peso a cada conjunto.}
+\caption{Top-4 directo y cascada Top-4 con ResMLP (E4). Exactitud, macro-F1 y fracción escalada en porcentaje. $\Delta$ indica la diferencia de exactitud entre cascada y uso directo en puntos porcentuales, calculada antes del redondeo. La última fila da el mismo peso a cada conjunto.}
 \label{tab:e4-datasets}
 \small
 \begin{tabular}{@{}lrrrrrrr@{}}
@@ -916,11 +920,11 @@ Media & 27 & 94,28 & 94,24 & $-0{,}03$ & 93,37 & 93,31 & 22,5 \\
 
 \section{Comparación de compuertas con presupuesto igualado}
 
-El diagnóstico de E2 iguala, en cada condición, la cantidad de imágenes que escaló el margen. Para el puntaje máximo y la entropía, ordena el lote de prueba por incertidumbre y selecciona esa misma cantidad. El umbral del margen se fija en entrenamiento y se aplica imagen por imagen. Las otras dos reglas usan el lote de prueba completo para igualar el número de consultas. Este control retrospectivo no estima su desempeño con umbrales fijados de antemano.
+El diagnóstico de E2 iguala, en cada condición, la cantidad de imágenes que escaló el margen. Para el puntaje máximo y la entropía, el diagnóstico ordena el lote de prueba por incertidumbre. La selección toma esa misma cantidad de imágenes. El umbral del margen se fija en entrenamiento. Este umbral se aplica imagen por imagen. Las otras dos reglas usan el lote de prueba completo para igualar el número de consultas. Este control retrospectivo no estima su desempeño con umbrales fijados de antemano.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Compuertas de E2 con la misma cantidad de imágenes escaladas que el margen, en las 27 condiciones con SVM y $q=0{,}25$. Se conserva la misma etapa inicial en cada condición. Las métricas se expresan en porcentaje y dan el mismo peso a los seis conjuntos. La tasa de escalamiento se verifica por condición.}
+\caption{Compuertas de E2 con la misma cantidad de imágenes escaladas que el margen, en las 27 condiciones con SVM y $q=0{,}25$. Cada condición conserva la misma etapa inicial. Las métricas se expresan en porcentaje y dan el mismo peso a los seis conjuntos. La tasa de escalamiento se verifica por condición.}
 \label{tab:e2-compuertas}
 \small
 \begin{tabular}{@{}lrrr@{}}
@@ -939,7 +943,7 @@ Entropía softmax & 21,06 & 93,98 & 93,28 \\
 
 \subsection{Variación entre condiciones}
 
-DTD aporta 18.800 llamadas al recuento por imagen y Outex aporta 680. La media principal da igual peso a los seis conjuntos. Los extremos de la Tabla~\ref{tab:e1-ranges} describen las condiciones observadas, que pueden compartir imágenes. En Outex se dispone de una sola condición.
+DTD aporta 18.800 llamadas al recuento por imagen. Outex aporta 680. La media principal da igual peso a los seis conjuntos. Los extremos de la Tabla~\ref{tab:e1-ranges} describen las condiciones observadas. Esas condiciones pueden compartir imágenes. Outex tiene una sola condición.
 
 \begin{table}[pos=htbp]
 \centering
@@ -961,7 +965,7 @@ KTH-TIPS2-b & 4 & $+0{,}084$ & $-0{,}084$ & $+0{,}421$ & 1 & 2 & 1 \\
 
 \subsection{Descriptores iniciales seleccionados}
 
-En las 27 condiciones de E1 se eligió una cascada. SigLIP-B fue la primera etapa en las 20 condiciones de DTD, FMD y Soil. BEiTv2-B fue elegido en las cinco condiciones de KTH-TIPS2-b y Outex. Las dos mitades de CUReT usaron bloques iniciales distintos. El bloque elegido determina las puntuaciones de la compuerta y las extracciones pendientes al escalar.
+En las 27 condiciones de E1, la selección eligió una cascada. SigLIP-B fue la primera etapa en las 20 condiciones de DTD, FMD y Soil. BEiTv2-B fue elegido en las cinco condiciones de KTH-TIPS2-b y Outex. Las dos mitades de CUReT usaron bloques iniciales distintos. El bloque elegido determina las puntuaciones de la compuerta y las extracciones pendientes al escalar.
 
 \begin{table}[pos=htbp]
 \centering
@@ -987,19 +991,19 @@ KTH-TIPS2-b & 4 & 4 & 0 & 0 & 4 & 0 \\
 
 \subsection{Selección de la segunda etapa}\label{sec:variante-panel}
 
-La política evaluada en línea usa el mismo tipo de margen y una estrategia de rescate distinta. Selecciona una etapa inicial en la frontera entre macro-F1 interno y costo, y busca un cuantil en $\{0{,}10;\,0{,}25;\,0{,}50\}$. Si $m(x)<\tau_q$, agrega las puntuaciones de hasta tres concatenaciones de cuatro bloques de un ensamble por diversidad. La selección conjunta de la etapa inicial, el umbral y los rescates maximiza el macro-F1 interno en tres pliegues, con un presupuesto proyectado de 60 ms de media. En adelante, \emph{cascada Top-4} designa la regla de la Ecuación~\eqref{eq:regla} con $k=4$ y \emph{margen con ensamble} designa la variante en línea. El sorteo de los subconjuntos y la combinación de puntuaciones se detallan en el Apéndice~\ref{app:ensambles}.
+La política evaluada en línea usa el mismo tipo de margen y una estrategia de rescate distinta. Esta política selecciona una etapa inicial en la frontera entre macro-F1 interno y costo. El cuantil se busca en $\{0{,}10;\,0{,}25;\,0{,}50\}$. Si $m(x)<\tau_q$, la política agrega las puntuaciones de hasta tres concatenaciones de cuatro bloques de un ensamble por diversidad. La selección conjunta de la etapa inicial, el umbral y los rescates maximiza el macro-F1 interno en tres pliegues, con un presupuesto proyectado de 60 ms de media. En adelante, \emph{cascada Top-4} designa la regla de la Ecuación~\eqref{eq:regla} con $k=4$. A su vez, \emph{margen con ensamble} designa la variante en línea. El sorteo de los subconjuntos y la combinación de puntuaciones se detallan en el Apéndice~\ref{app:ensambles}.
 
 En el panel en línea, la referencia Top-4 con SVM usa los cuatro primeros bloques de su ranking. La etapa inicial de la variante por margen puede elegir entre los 22 descriptores.
 \subsection{Medición de latencia del panel con ensamble}
 
-Medimos el tiempo de las cinco políticas del panel en línea. En esta variante la segunda etapa combina las decisiones de varios clasificadores. Para cada imagen de prueba, el ejecutor aplica en orden aleatorio las cinco políticas ya fijadas. Usa dos imágenes de calentamiento por política. El cronómetro se inicia después de sincronizar la GPU y se detiene tras obtener la clase predicha y sincronizar de nuevo. Incluye apertura y decodificación del archivo, conversión a RGB, preprocesamiento, extracción y transferencia a CPU, normalización, construcción del vector, clasificación y decisión de ruta o votación. El intervalo medido excluye la carga de pesos, el ajuste de las cabezas, el calentamiento y el guardado de las trazas. La exactitud y el tiempo de cada política provienen de las mismas llamadas.
+El panel en línea mide el tiempo de cinco políticas. En esta variante, la segunda etapa combina las decisiones de varios clasificadores. Para cada imagen de prueba, el ejecutor aplica en orden aleatorio las cinco políticas ya fijadas. El ejecutor usa dos imágenes de calentamiento por política. El cronómetro se inicia después de sincronizar la GPU. El cronómetro se detiene tras obtener la clase predicha y sincronizar de nuevo. El intervalo medido incluye apertura y decodificación del archivo, conversión a RGB, preprocesamiento, extracción y transferencia a CPU, normalización, construcción del vector, clasificación y decisión de ruta o votación. El intervalo medido excluye la carga de pesos, el ajuste de las cabezas, el calentamiento y el guardado de las trazas. La exactitud y el tiempo de cada política provienen de las mismas llamadas.
 
-El panel con ensamble reúne 362.640 llamadas en 94 condiciones con una repetición medida por política e imagen. La observación adicional de DTD contiene 9.400 llamadas y se conserva por separado. El equipo era compartido y una interrupción registrada afecta la media de DTD. Para estimar el percentil 95 se reúnen las llamadas por conjunto, cabeza y política. Para la exactitud y la latencia media de la tabla principal, primero calculamos el valor por partición y luego promediamos dentro de cada conjunto de datos.
+El panel con ensamble reúne 362.640 llamadas en 94 condiciones con una repetición medida por política e imagen. La observación adicional de DTD contiene 9.400 llamadas. Esta observación se conserva por separado. El equipo era compartido. Una interrupción registrada afecta la media de DTD. La estimación del percentil 95 reúne las llamadas por conjunto, cabeza y política. Para la exactitud y la latencia media de la tabla principal, el valor se calcula primero por partición. Después, esos valores se promedian dentro de cada conjunto de datos.
 \subsection{Controles de ensamble de uso directo}\label{app:ensambles}
 
-El panel incluye dos ensambles de uso directo. Ambos aplican 15 cabezas sobre subconjuntos de cuatro bloques sorteados sin reposición según el ranking individual, solo con datos de entrenamiento. Un candidato que ocupa el puesto $r$ entre $n$ candidatos se selecciona con probabilidad proporcional a $(n-r+1)^{\beta}$, con $\beta=8$. El ensamble por tómbola ordena los bloques por macro-F1 interno. El ensamble por diversidad sortea un bloque por vez y ordena a los candidatos restantes por su macro-F1 interno, reescalado a $[0,1]$, menos $\lambda=0{,}25$ veces su CKA lineal media con los bloques ya sorteados \citep{kornblith2019similarity}. En cada llamada, cada descriptor se extrae como máximo una vez. Las puntuaciones de cada cabeza se dividen por su desviación estándar en entrenamiento antes de promediar y elegir la clase con mayor puntuación. Esa escala se fija antes de inferir una imagen por vez.
+El panel incluye dos ensambles de uso directo. Ambos aplican 15 cabezas sobre subconjuntos de cuatro bloques sorteados sin reposición según el ranking individual, solo con datos de entrenamiento. Un candidato que ocupa el puesto $r$ entre $n$ candidatos se selecciona con probabilidad proporcional a $(n-r+1)^{\beta}$, con $\beta=8$. El ensamble por tómbola ordena los bloques por macro-F1 interno. El ensamble por diversidad sortea un bloque por vez. En cada sorteo, los candidatos restantes se ordenan por su macro-F1 interno, reescalado a $[0,1]$, menos $\lambda=0{,}25$ veces su CKA lineal media con los bloques ya sorteados \citep{kornblith2019similarity}. En cada llamada, cada descriptor se extrae como máximo una vez. Las puntuaciones de cada cabeza se dividen por su desviación estándar en entrenamiento. Después, el ensamble promedia esas puntuaciones y elige la clase con mayor puntuación. Esa escala queda fijada antes de la inferencia imagen por imagen.
 
-Los dos ensambles de uso directo evalúan las 15 cabezas en cada imagen. La política por margen solo consulta el ensamble si la primera etapa lo requiere y usa hasta tres cabezas.
+Los dos ensambles de uso directo evalúan las 15 cabezas en cada imagen. La política por margen solo consulta el ensamble si la primera etapa lo requiere. En ese caso, la política usa hasta tres cabezas.
 
 \subsection{Exactitud y tiempo de las cinco políticas}
 
@@ -1037,18 +1041,18 @@ Una pausa registrada en DTD con SVM elevó la media de Top-4 (333,98 ms) por enc
 \end{minipage}
 \end{table}
 
-La política por margen con ensamble redujo el tiempo medio frente a Top-4 en las doce combinaciones de conjunto y clasificador (Tabla~\ref{tab:panel}). Con SVM, la media pasó de 245,06 a 39,93 ms y la exactitud de 94,23 a 93,96\,\%. Con ResMLP, pasó de 232,76 a 36,10 ms y la exactitud de 94,02 a 94,39\,\%. En Outex con ResMLP ganó 3,24 puntos porcentuales. En KTH-TIPS2-b perdió 1,60 puntos con SVM y 1,51 con ResMLP. En Soil el percentil 95 subió de 117,6 a 136,7 ms con SVM y de 128,4 a 145,4 ms con ResMLP.
+La política por margen con ensamble redujo el tiempo medio frente a Top-4 en las doce combinaciones de conjunto y clasificador (Tabla~\ref{tab:panel}). Con SVM, la media pasó de 245,06 a 39,93 ms. La exactitud pasó de 94,23 a 93,96\,\%. Con ResMLP, la media pasó de 232,76 a 36,10 ms. La exactitud pasó de 94,02 a 94,39\,\%. En Outex con ResMLP, la política ganó 3,24 puntos porcentuales. En KTH-TIPS2-b, la política perdió 1,60 puntos con SVM y 1,51 con ResMLP. En Soil, el percentil 95 subió de 117,6 a 136,7 ms con SVM y de 128,4 a 145,4 ms con ResMLP.
 
-Cada ensamble de uso directo mejoró la exactitud de Top-4 en nueve de las doce comparaciones y tardó más en las doce. En Outex con ResMLP, Diversidad y Tómbola ganaron 2,35 y 2,94 puntos porcentuales a cambio de 85,66 y 73,76 ms adicionales por imagen, respectivamente.
+Cada ensamble de uso directo mejoró la exactitud de Top-4 en nueve de las doce comparaciones. Cada ensamble tardó más en las doce. En Outex con ResMLP, Diversidad y Tómbola ganaron 2,35 y 2,94 puntos porcentuales a cambio de 85,66 y 73,76 ms adicionales por imagen, respectivamente.
 
-Las comparaciones dentro del panel usan las mismas observaciones. En Outex, Top-4 con ResMLP obtuvo 92,94\,\% en el panel y 93,68\,\% en la evaluación estática (Tabla~\ref{tab:top4}). En Soil con SVM obtuvo 91,58 y 92,72\,\%, respectivamente. Los apéndices~\ref{app:publicados-otro} y~\ref{app:adaptaciones} distinguen las cifras publicadas de las adaptaciones locales.
+Las comparaciones dentro del panel usan las mismas observaciones. En Outex, Top-4 con ResMLP obtuvo 92,94\,\% en el panel y 93,68\,\% en la evaluación estática (Tabla~\ref{tab:top4}). En Soil con SVM, Top-4 obtuvo 91,58 y 92,72\,\%, respectivamente. Los apéndices~\ref{app:publicados-otro} y~\ref{app:adaptaciones} distinguen las cifras publicadas de las adaptaciones locales.
 \FloatBarrier
 
 \section{Mediciones iniciales y reproducción de E1}\label{app:replica}
 
 \subsection{Medición inicial de las rutas de E1}
 
-El 3 y el 4 de diciembre de 2026 medimos ambas rutas en 24 de las 27 condiciones (Tabla~\ref{tab:latencia-fija}). En cada condición incluimos todas las imágenes de prueba. Los cuatro desacuerdos de ruta ocurrieron el 4 de diciembre y en cada uno quedó incompleta la comparación de puntuaciones entre rutas. En DTD, pliegue 3, fila 4365, la clase pasó de 36 a 8. Las tablas de exactitud conservan las predicciones archivadas. Tampoco se cumplió el criterio de igualdad exacta de puntuaciones en las demás llamadas. En DTD, 23 imágenes de 13.160 el día 3 y 11 de 5.640 el día 4 no alcanzaron el coseno de 0,999. Se conservaron sus tiempos. Los máximos absolutos de diferencia de puntuaciones en Top-4 y la base fueron 0,03036 y 0,01769 el día 3, y 0,02406 y 0,02529 el día 4. CUReT aporta solo el pliegue medido del día 4. Quedan fuera el otro pliegue y dos condiciones de Soil que usan ViT-B/16. Los tiempos siguen en revisión y se informan por conjunto y sesión, sin media de seis conjuntos. Los 468,3 y 117,1 ms de la Tabla~\ref{tab:cascada} son la suma de perfiles de extracción.
+Las mediciones del 3 y el 4 de diciembre de 2026 cubrieron ambas rutas en 24 de las 27 condiciones (Tabla~\ref{tab:latencia-fija}). Cada condición incluyó todas las imágenes de prueba. Los cuatro desacuerdos de ruta ocurrieron el 4 de diciembre. En cada uno, la comparación de puntuaciones entre rutas quedó incompleta. En DTD, pliegue 3, fila 4365, la clase pasó de 36 a 8. Las tablas de exactitud conservan las predicciones archivadas. El criterio de igualdad exacta de puntuaciones tampoco se cumplió en las demás llamadas. En DTD, 23 imágenes de 13.160 el día 3 y 11 de 5.640 el día 4 no alcanzaron el coseno de 0,999. Sus tiempos se conservaron. Los máximos absolutos de diferencia de puntuaciones en Top-4 y la base fueron 0,03036 y 0,01769 el día 3, y 0,02406 y 0,02529 el día 4. CUReT aporta solo el pliegue medido del día 4. El otro pliegue y dos condiciones de Soil con ViT-B/16 quedan fuera. Los tiempos siguen en revisión. Por ello, la tabla los informa por conjunto y sesión, sin media de seis conjuntos. Los 468,3 y 117,1 ms de la Tabla~\ref{tab:cascada} son la suma de perfiles de extracción.
 
 \begin{table}[pos=htbp]
 \centering
@@ -1072,46 +1076,46 @@ CUReT & 1 & 2.806 & 277,0 & 61,2 \\
 
 \subsection{Verificación de las representaciones}
 
-La medición del 16 de diciembre se interrumpió al cargar ResNet-50. Tras corregir el adaptador, reanudamos las condiciones pendientes sin repetir los pares ya registrados de Soil. Conservamos las diferencias respecto de E1 y todas las llamadas completas.
+La medición del 16 de diciembre se interrumpió durante la carga de ResNet-50. Tras la corrección del adaptador, la medición se reanudó en las condiciones pendientes. Los pares ya registrados de Soil no se repitieron. Las diferencias respecto de E1 y todas las llamadas completas se conservaron.
 
-Para comprobar el cálculo de E1, reconstruimos las puntuaciones de prueba con las matrices originales normalizadas por fila y las cabezas SVM archivadas, sin volver a ajustarlas. En 27 condiciones y 127 cabezas, las 6.607.576 puntuaciones coincidieron con las archivadas (diferencia absoluta máxima de cero). También coincidieron todas las clases predichas y las decisiones de activación. Esta primera comprobación parte de los vectores almacenados.
+Una primera comprobación reconstruyó las puntuaciones de prueba de E1. Esta reconstrucción usó las matrices originales normalizadas por fila y las cabezas SVM archivadas, sin reajuste. En 27 condiciones y 127 cabezas, las 6.607.576 puntuaciones coincidieron con las archivadas (diferencia absoluta máxima de cero). Todas las clases predichas y las decisiones de activación también coincidieron. Esta primera comprobación parte de los vectores almacenados.
 
-En la campaña independiente con lote unitario, un diagnóstico comparó la ruta directa con E1 en 16 posiciones equiespaciadas por condición. Ninguno de los 1.728 vectores de bloque coincidió exactamente después de la normalización. En las 25 condiciones con la misma cabeza, la suma de las diferencias de los bloques ponderadas por los coeficientes de la SVM explicó el cambio de puntuaciones con un residuo absoluto inferior a $1{,}38\times10^{-14}$. Se excluyeron de esta descomposición los dos pliegues de Soil con cabezas nuevas.
+En la campaña independiente con lote unitario, un diagnóstico comparó la ruta directa con E1 en 16 posiciones equiespaciadas por condición. Ninguno de los 1.728 vectores de bloque coincidió exactamente después de la normalización. En las 25 condiciones con la misma cabeza, la suma de las diferencias de los bloques ponderadas por los coeficientes de la SVM explicó el cambio de puntuaciones con un residuo absoluto inferior a $1{,}38\times10^{-14}$. Esta descomposición excluyó los dos pliegues de Soil con cabezas nuevas.
 
 En un control de SigLIP con 16 imágenes comunes del entrenamiento de DTD (pliegue 0), el error absoluto máximo por componente respecto al archivo fue $7{,}42\times10^{-3}$ con lotes de 1 y 32, y $6{,}97\times10^{-6}$ con lotes de 16. El lote de 32 incluyó otras 16 imágenes de entrenamiento. Las dos repeticiones de cada tamaño fueron idénticas entre sí. Ningún tamaño reprodujo exactamente los vectores archivados. Los dos entornos evaluados (Transformers 5.14.1 y 5.9.0) produjeron vectores idénticos entre sí para las entradas comunes en cada uno de esos tres tamaños.
 
-El registro de extracción de Soil identifica lotes de 16 y una inicialización nueva del \emph{pooler} de ViT-B/16 cuyos parámetros no se conservaron. Como diagnóstico, ajustamos una transformación afín del token CLS a la tangente hiperbólica inversa de los vectores archivados únicamente dentro del entrenamiento de cada pliegue. Tras aplicar la tangente hiperbólica, el error absoluto máximo en grupos reservados del entrenamiento fue $1{,}79\times10^{-6}$ en el pliegue 1 (72 filas) y $1{,}68\times10^{-6}$ en el pliegue 4 (73 filas). Ningún vector coincidió exactamente. La clasificación y la medición de latencia de la campaña independiente no usaron esta aproximación.
+El registro de extracción de Soil identifica lotes de 16 y una inicialización nueva del \emph{pooler} de ViT-B/16. Los parámetros de esa inicialización no se conservaron. Como diagnóstico, una transformación afín del token CLS se ajustó a la tangente hiperbólica inversa de los vectores archivados. Este ajuste usó únicamente el entrenamiento de cada pliegue. Tras la tangente hiperbólica, el error absoluto máximo en grupos reservados del entrenamiento fue $1{,}79\times10^{-6}$ en el pliegue 1 (72 filas) y $1{,}68\times10^{-6}$ en el pliegue 4 (73 filas). Ningún vector coincidió exactamente. La clasificación y la medición de latencia de la campaña independiente no usaron esta aproximación.
 
-En una segunda comprobación partimos de las imágenes RGB. Reconstruimos el orden y los tamaños de lote por extractor y conservamos las SVM originales. En DTD, los cuatro bloques de Top-4 coincidieron con el archivo al usar PyTorch 2.12.0 con CUDA 13.0 y cuDNN 9.20. En Soil, el ajuste afín permitió buscar una inicialización compatible del \emph{pooler}. En cada pliegue, los 16 primeros coeficientes estimados permitieron filtrar $2^{32}$ semillas efectivas de CPU. Ambos pliegues seleccionaron la misma (4010049491). La proyección regenerada reprodujo todos los controles internos y los 1.140 vectores de ViT-B/16. Esta coincidencia identifica una receta compatible con los datos observados. La semilla completa original sigue sin documentarse.
+Una segunda comprobación partió de las imágenes RGB. Esta comprobación reconstruyó el orden y los tamaños de lote por extractor. Las SVM originales se conservaron. En DTD, los cuatro bloques de Top-4 coincidieron con el archivo con PyTorch 2.12.0, CUDA 13.0 y cuDNN 9.20. En Soil, el ajuste afín permitió buscar una inicialización compatible del \emph{pooler}. En cada pliegue, los 16 primeros coeficientes estimados permitieron filtrar $2^{32}$ semillas efectivas de CPU. Ambos pliegues seleccionaron la misma (4010049491). La proyección regenerada reprodujo todos los controles internos y los 1.140 vectores de ViT-B/16. Esta coincidencia identifica una receta compatible con los datos observados. La semilla completa original sigue sin documentarse.
 
-Con los vectores regenerados desde RGB coincidieron las 6.607.576 puntuaciones de las 127 cabezas de E1, sin cambios de clase ni de ruta en las 31.984 observaciones de prueba de las 27 condiciones. La comprobación por lotes permite reproducir el cálculo archivado. La latencia por imagen se midió en una campaña independiente.
+Con los vectores regenerados desde RGB, las 6.607.576 puntuaciones de las 127 cabezas de E1 coincidieron. Las 31.984 observaciones de prueba de las 27 condiciones no tuvieron cambios de clase ni de ruta. La comprobación por lotes permite reproducir el cálculo archivado. La latencia por imagen se midió en una campaña independiente.
 \FloatBarrier
 \section{Alcance de las comparaciones}\label{app:reservas}
 
-Al excluir por turno un conjunto del promedio de E1, la diferencia media va de $-0{,}019$ puntos porcentuales sin Soil a $+0{,}075$ sin Outex. En DTD, la exactitud media aumenta, aunque los cambios por condición van de $-0{,}319$ a $+0{,}479$ puntos. La Tabla~\ref{tab:e1-ranges} presenta los rangos y signos por conjunto. En la comparación estática, al excluir KTH-TIPS2-b, el Friedman exacto da $p=0{,}1242$ con SVM y $p=0{,}5216$ con ResMLP. Estas comprobaciones describen la influencia de los conjuntos de datos incluidos. Las estimaciones principales conservan los seis.
+Con la exclusión por turno de un conjunto del promedio de E1, la diferencia media va de $-0{,}019$ puntos porcentuales sin Soil a $+0{,}075$ sin Outex. En DTD, la exactitud media aumenta. Sin embargo, los cambios por condición van de $-0{,}319$ a $+0{,}479$ puntos. La Tabla~\ref{tab:e1-ranges} presenta los rangos y signos por conjunto. En la comparación estática sin KTH-TIPS2-b, el Friedman exacto da $p=0{,}1242$ con SVM y $p=0{,}5216$ con ResMLP. Estas comprobaciones describen la influencia de los conjuntos de datos incluidos. Las estimaciones principales conservan los seis.
 
-Parte del perfil de costos de KTH-TIPS2-b combina sesiones distintas. En un piloto anterior sobre ese conjunto, la primera etapa usó ResNet-50 y la segunda añadió uno o dos bloques. La cascada tardó más que el uso directo en dos de cuatro subconjuntos de 30 imágenes. Tanto la composición de las etapas como el tamaño del lote pueden modificar el costo de activar la segunda etapa.
+Parte del perfil de costos de KTH-TIPS2-b combina sesiones distintas. En un piloto anterior sobre ese conjunto, la primera etapa usó ResNet-50. La segunda etapa añadió uno o dos bloques. La cascada tardó más que el uso directo en dos de cuatro subconjuntos de 30 imágenes. Tanto la composición de las etapas como el tamaño del lote pueden modificar el costo de activar la segunda etapa.
 
 \paragraph{Agrupamiento en KTH-TIPS2-b.}
-El control con SVM mantiene juntas las fotografías de cada muestra física en la validación interna (Tabla~\ref{tab:topk22variable}). En tres de las cuatro particiones, el orden del cuarteto archivado coincide con el de E1. En la cuarta, el registro de selección termina en $k=1$ y solo conserva BEiTv2. En esa partición no pudimos verificar el cuarteto agrupado.
+El control con SVM mantiene juntas las fotografías de cada muestra física en la validación interna (Tabla~\ref{tab:topk22variable}). En tres de las cuatro particiones, el orden del cuarteto archivado coincide con el de E1. En la cuarta, el registro de selección termina en $k=1$. Ese registro solo conserva BEiTv2. En esa partición, el cuarteto agrupado no pudo verificarse.
 
 \paragraph{Representaciones del panel con ensamble.}
-En Outex, la matriz de DeiT-S del panel incorpora una corrección respecto de la histórica. El cambio afecta a Completa-22, que incluye ese bloque, y deja intacto Top-4, que lo excluye. Con SVM, Completa-22 alcanzó el 96,62\,\% con los vectores almacenados y el 95,74\,\% al repetir la extracción. En Outex, el vector normalizado de ViT-B/16 coincide con el histórico. En el panel en línea siguen en revisión tres condiciones de CUReT y Soil con ese bloque.
+En Outex, la matriz de DeiT-S del panel incorpora una corrección respecto de la histórica. El cambio afecta a Completa-22, que incluye ese bloque. Top-4 excluye ese bloque y queda intacto. Con SVM, Completa-22 alcanzó el 96,62\,\% con los vectores almacenados. Con la extracción repetida, alcanzó el 95,74\,\%. En Outex, el vector normalizado de ViT-B/16 coincide con el histórico. En el panel en línea, tres condiciones de CUReT y Soil con ese bloque siguen en revisión.
 
-En la evaluación estática y el panel en línea entrenamos los clasificadores ResMLP por separado. Aun con el mismo bloque y la misma partición, la exactitud varió hasta 0,53 puntos porcentuales en DTD y FMD y hasta 1,8 puntos en una condición de Soil. Por ello, diferencias de unas décimas entre entrenamientos pueden deberse a la variabilidad del ajuste.
+La evaluación estática y el panel en línea entrenaron los clasificadores ResMLP por separado. Aun con el mismo bloque y la misma partición, la exactitud varió hasta 0,53 puntos porcentuales en DTD y FMD y hasta 1,8 puntos en una condición de Soil. Por ello, diferencias de unas décimas entre entrenamientos pueden deberse a la variabilidad del ajuste.
 
-En Soil, al repetir la extracción de Top-4 con SVM, los resultados cambiaron en las ocho condiciones que incluían ViT-B/16 y coincidieron en las otras siete. Esta comprobación pertenece al panel con ensamble. La reproducción por lotes de E1 se documenta en el Apéndice~\ref{app:replica}. No verificamos si el preentrenamiento incluyó imágenes de los conjuntos evaluados.
+En Soil, la extracción repetida de Top-4 con SVM cambió los resultados en las ocho condiciones con ViT-B/16. En las otras siete, los resultados coincidieron. Esta comprobación pertenece al panel con ensamble. La reproducción por lotes de E1 se documenta en el Apéndice~\ref{app:replica}. La posible presencia de imágenes de los conjuntos evaluados en el preentrenamiento no se verificó.
 
 \section{Comparación con la literatura y controles de normalización}\label{app:publicados-otro}
 
-Las Tablas~\ref{tab:publicados-otro} a~\ref{tab:adaptaciones} responden a tres preguntas distintas. La primera sitúa E1 frente a las cifras publicadas. La segunda muestra qué resultados pudimos recuperar al aproximar los protocolos originales. La tercera compara implementaciones locales sobre las mismas observaciones de prueba. Compartir las imágenes de prueba permite comparar los aciertos imagen por imagen, aunque aún difieren el preentrenamiento y el ajuste de los clasificadores.
+Las Tablas~\ref{tab:publicados-otro} a~\ref{tab:adaptaciones} responden a tres preguntas distintas. La primera sitúa E1 frente a las cifras publicadas. La segunda muestra los resultados recuperados con una aproximación de los protocolos originales. La tercera compara implementaciones locales sobre las mismas observaciones de prueba. Las imágenes de prueba compartidas permiten comparar los aciertos imagen por imagen. Sin embargo, el preentrenamiento y el ajuste de los clasificadores aún difieren.
 
-En FMD, Neshov usó diez repeticiones de validación cruzada de diez pliegues, AsTexNet promedió diez repartos 50/50 y DeepLumina usó un reparto 80/20. En KTH-TIPS2-b, AsTexNet entrenó con tres muestras físicas por clase y evaluó la cuarta. HyTexNet reservó para entrenamiento un tercio de las imágenes seleccionado por condiciones de adquisición. En DTD, Neshov utilizó las diez particiones oficiales, HyTexNet repartos aleatorios y DeepLumina un reparto 80/20. Para CUReT, RGB Pixel N-grams empleó imágenes en color y validación cruzada de diez pliegues. El panel propio usa imágenes grises y separa condiciones de captura. En Outex, la evaluación de RGB Pixel N-grams y la nuestra comparten la partición oficial. El Apéndice~\ref{app:adaptaciones} distingue el histograma original del bloque de 256 dimensiones que emplea nuestra biblioteca, obtenido mediante hash, SVD ajustada en entrenamiento y normalización.
+En FMD, Neshov usó diez repeticiones de validación cruzada de diez pliegues. AsTexNet promedió diez repartos 50/50. DeepLumina usó un reparto 80/20. En KTH-TIPS2-b, AsTexNet entrenó con tres muestras físicas por clase. La cuarta muestra sirvió para la evaluación. HyTexNet reservó para entrenamiento un tercio de las imágenes seleccionado por condiciones de adquisición. En DTD, Neshov utilizó las diez particiones oficiales, HyTexNet repartos aleatorios y DeepLumina un reparto 80/20. Para CUReT, RGB Pixel N-grams empleó imágenes en color y validación cruzada de diez pliegues. El panel propio usa imágenes grises. Además, sus particiones separan condiciones de captura. En Outex, la evaluación de RGB Pixel N-grams y la nuestra comparten la partición oficial. El Apéndice~\ref{app:adaptaciones} distingue el histograma original del bloque de 256 dimensiones de nuestra biblioteca. Este bloque se obtiene mediante hash, SVD ajustada en entrenamiento y normalización.
 
-En Soil, Neshov utilizó un reparto 70/15/15 con aumento del entrenamiento y aquí se evaluaron imágenes originales deduplicadas.
+En Soil, Neshov utilizó un reparto 70/15/15 con aumento del entrenamiento. Este trabajo, en cambio, evaluó imágenes originales deduplicadas.
 
 \begin{table}[pos=htbp]\centering
-\caption{Exactitud (\%) en seis conjuntos de texturas. El panel A reproduce la Tabla~\ref{tab:cascada}. El panel B conserva la precisión decimal y la dispersión que informan las fuentes. Un guion indica que no se consigna un resultado para ese conjunto.}
+\caption{Exactitud (\%) en seis conjuntos de texturas. El panel A reproduce la Tabla~\ref{tab:cascada}. El panel B conserva la precisión decimal y la dispersión que informan las fuentes. Un guion indica la ausencia de resultado para ese conjunto.}
 \label{tab:publicados-otro}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
@@ -1141,9 +1145,9 @@ HiPerViT \citep[Tabla~1]{desa2026hipervit}, AsTexNet \citep[Tabla~4]{gupta2026as
 \FloatBarrier
 
 \subsection{Controles locales de normalización}
-En Outex, la primera implementación del histograma RGB de la Tabla~\ref{tab:aproximaciones} acertó 655 de 680 imágenes. Al concatenar el histograma sin normalizar con los demás bloques almacenados, las 680 predicciones fueron idénticas a las del histograma solo. Al normalizarlo por bloque, la concatenación acertó 656 imágenes.
+En Outex, la primera implementación del histograma RGB de la Tabla~\ref{tab:aproximaciones} acertó 655 de 680 imágenes. Con el histograma sin normalizar concatenado a los demás bloques almacenados, las 680 predicciones fueron idénticas a las del histograma solo. Con la normalización por bloque, la concatenación acertó 656 imágenes.
 
-En DTD, quitar la normalización por bloque a Top-4 con SVM redujo la exactitud media del 87,03 al 84,85\,\% en diez particiones. En las particiones 7 y 9, la SVM sin normalización no convergió en 10.000 iteraciones. La diferencia observada también puede reflejar esa falta de convergencia.
+En DTD, la eliminación de la normalización por bloque en Top-4 con SVM redujo la exactitud media del 87,03 al 84,85\,\% en diez particiones. En las particiones 7 y 9, la SVM sin normalización no convergió en 10.000 iteraciones. La diferencia observada también puede reflejar esa falta de convergencia.
 
 \clearpage
 \section{Reproducción de resultados y adaptaciones locales}\label{app:adaptaciones}
@@ -1153,7 +1157,7 @@ En DTD, quitar la normalización por bloque a Top-4 con SVM redujo la exactitud 
 En Outex, ambos histogramas de la Tabla~\ref{tab:aproximaciones} coinciden a un decimal con la fuente \citep[Tabla~4]{paiva2023rgb}.
 
 \begin{table}[pos=htbp]\centering\small
-\caption{Exactitud publicada y local (\%). En Outex usamos histogramas sin normalizar y SVM lineal con $C=1$. En FMD informamos la desviación estándar muestral entre repeticiones. El guion identifica un control propio.}
+\caption{Exactitud publicada y local (\%). En Outex, la evaluación usa histogramas sin normalizar y SVM lineal con $C=1$. En FMD, la desviación estándar es muestral entre repeticiones. El guion identifica un control propio.}
 \label{tab:aproximaciones}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrl@{}}
@@ -1170,11 +1174,11 @@ Top-4 SVM & KTH-TIPS2-b & -- & 98,93 & 21 candidatos (3.134/3.168)\\
 \end{tabular*}
 \end{table}
 
-En FMD usamos las semillas de \citet{neshov2025aggregation}, de 42 a 420 en pasos de 42. La desviación estándar es de 0,40 puntos entre diez medias de repetición y de 2,47 entre los cien pliegues. Ambas describen las mismas 1.000 imágenes.
+En FMD, las semillas son las de \citet{neshov2025aggregation}, de 42 a 420 en pasos de 42. La desviación estándar es de 0,40 puntos entre diez medias de repetición y de 2,47 entre los cien pliegues. Ambas describen las mismas 1.000 imágenes.
 
-En KTH-TIPS2-b, \citet[Tabla~6]{gupta2026hytexnet} distinguen la red congelada del ajuste del último bloque y reportan además $99{,}14\pm0{,}11$\,\% en cinco ejecuciones del modelo final. Cada fila local de KTH resume una ejecución con 1.584 imágenes de entrenamiento. Elegimos dos poses, tres iluminaciones y seis escalas. Las 44 muestras físicas aparecen en entrenamiento y prueba.
+En KTH-TIPS2-b, \citet[Tabla~6]{gupta2026hytexnet} distinguen la red congelada del ajuste del último bloque. Estos autores reportan además $99{,}14\pm0{,}11$\,\% en cinco ejecuciones del modelo final. Cada fila local de KTH resume una ejecución con 1.584 imágenes de entrenamiento. El entrenamiento local abarca dos poses, tres iluminaciones y seis escalas. Las 44 muestras físicas aparecen en entrenamiento y prueba.
 
-Sobre las mismas 3.168 imágenes, el ajuste del último bloque de DenseNet-121 y su normalización final corrigió 76 errores e introdujo 71. El control Top-4 usó 21 candidatos. Estos resultados describen vistas nuevas de muestras conocidas. El panel siguiente separa las muestras físicas de KTH.
+Sobre las mismas 3.168 imágenes, el ajuste del último bloque de DenseNet-121 y su normalización final corrigió 76 errores. Ese ajuste también introdujo 71 errores nuevos. El control Top-4 usó 21 candidatos. Estos resultados describen vistas nuevas de muestras conocidas. El panel siguiente separa las muestras físicas de KTH.
 
 \subsection{Comparación sobre las mismas observaciones de prueba}
 
@@ -1198,11 +1202,11 @@ KTH-TIPS2-b & 4 & 95,75 & 94,15 & 92,82 & 83,92 & 60,73 & 87,98 & 88,28 \\
 \end{tabular*}
 \end{table}
 
-Verificamos índices y etiquetas frente a Top-4. Cada método completo cubrió 47 condiciones y 36.264 observaciones en sesiones distintas.
+Los índices y las etiquetas se verificaron frente a Top-4. Cada método completo cubrió 47 condiciones y 36.264 observaciones en sesiones distintas.
 
-La adaptación de Neshov combina cuatro capas de BEiTv2 congelado y un perceptrón multicapa. En FMD obtuvo 94,20\,\% en 15 condiciones y 94,22\,\% en diez repeticiones de diez pliegues. HyTex combina 514 rasgos locales y 1.024 de DenseNet-121 congelada. La adaptación de \citet{chang2024cellnn} usa seis escalas de patrones binarios locales y contornos de dCellNN.
+La adaptación de Neshov combina cuatro capas de BEiTv2 congelado y un perceptrón multicapa. En FMD, esta adaptación obtuvo 94,20\,\% en 15 condiciones y 94,22\,\% en diez repeticiones de diez pliegues. HyTex combina 514 rasgos locales y 1.024 de DenseNet-121 congelada. La adaptación de \citet{chang2024cellnn} usa seis escalas de patrones binarios locales y contornos de dCellNN.
 
-DeepLumina combina RGB y luminancia con ResNet-101 \citep{simon2022deeplumina}. En A, 1.653 de 2.441 SVM agotaron las 10.000 iteraciones. B estandarizó los rasgos con el entrenamiento y elevó el límite a 100.000. Ninguna de sus 2.525 SVM lo alcanzó. En FMD, ambos cambios juntos corrigieron 57 errores e introdujeron 54 en 3.000 observaciones.
+DeepLumina combina RGB y luminancia con ResNet-101 \citep{simon2022deeplumina}. En A, 1.653 de 2.441 SVM agotaron las 10.000 iteraciones. B estandarizó los rasgos con el entrenamiento. Además, B elevó el límite a 100.000. Ninguna de sus 2.525 SVM lo alcanzó. En FMD, ambos cambios juntos corrigieron 57 errores. A cambio, esos cambios introdujeron 54 errores nuevos en 3.000 observaciones.
 
 \FloatBarrier
 
@@ -1211,12 +1215,12 @@ DeepLumina combina RGB y luminancia con ResNet-101 \citep{simon2022deeplumina}. 
 
 \subsection{¿Qué aporta seleccionar las consultas en E1?}
 
-Al sortear $m$ de $n$ observaciones sin reemplazo, cada una tiene probabilidad $m/n$ de pasar al cuarteto. Si $a$ y $t$ son las proporciones de aciertos de la etapa inicial y de Top-4 directo, la exactitud esperada es $(1-m/n)a+(m/n)t$. Tras promediar las condiciones de cada conjunto y luego los seis conjuntos, obtuvimos 92,7974\,\% para esta esperanza, 92,8025\,\% para los 100 sorteos y 94,4581\,\% para el margen.
+En un sorteo de $m$ de $n$ observaciones sin reemplazo, cada una tiene probabilidad $m/n$ de pasar al cuarteto. Si $a$ y $t$ son las proporciones de aciertos de la etapa inicial y de Top-4 directo, la exactitud esperada es $(1-m/n)a+(m/n)t$. Tras el promedio por conjunto y luego sobre los seis conjuntos, esta esperanza fue del 92,7974\,\%. Los 100 sorteos dieron 92,8025\,\% y el margen, 94,4581\,\%.
 
-Ordenamos las observaciones de prueba de cada condición por margen inicial y las dividimos en cuatro grupos de tamaños similares. Estos grupos describen los errores a posteriori. La cascada usó el umbral fijado en entrenamiento.
+Las observaciones de prueba de cada condición se ordenan por margen inicial. Ese orden las divide en cuatro grupos de tamaños similares. Estos grupos describen los errores a posteriori. La cascada usó el umbral fijado en entrenamiento.
 
 \begin{table}[pos=htbp]\centering\small
-\caption{Porcentaje de errores en E1. Q1 agrupa los márgenes más pequeños y Q4 los mayores. La última columna evalúa Top-4 directo sobre las mismas observaciones de Q1. Para cada conjunto se suman errores y observaciones dentro de cada grupo.}
+\caption{Porcentaje de errores en E1. Q1 agrupa los márgenes más pequeños y Q4 los mayores. La última columna evalúa Top-4 directo sobre las mismas observaciones de Q1. Para cada conjunto, la tabla suma errores y observaciones dentro de cada grupo.}
 \label{tab:cuartiles}
 \begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
@@ -1234,7 +1238,7 @@ KTH-TIPS2-b & 17,59 & 3,28 & 0,59 & 0,00 & 12,96 \\
 \end{tabular*}
 \end{table}
 
-En los seis conjuntos, Top-4 redujo la tasa de error en Q1 (Tabla~\ref{tab:cuartiles}). En DTD cometió 468 errores menos que la primera etapa en Q1, pero 27 más en Q2. En Outex las 135 consultas se concentraron en Q1. En Q2, que quedó fuera de la segunda etapa, Top-4 habría reducido los errores de tres a uno. Esa diferencia explica la pérdida neta de dos aciertos frente al uso directo.
+En los seis conjuntos, Top-4 redujo la tasa de error en Q1 (Tabla~\ref{tab:cuartiles}). En DTD, Top-4 cometió 468 errores menos que la primera etapa en Q1. En Q2, sin embargo, Top-4 cometió 27 errores más. En Outex, las 135 consultas se concentraron en Q1. En Q2, que quedó fuera de la segunda etapa, Top-4 habría reducido los errores de tres a uno. Esa diferencia explica la pérdida neta de dos aciertos frente al uso directo.
 
 \subsection{Desacuerdos en DTD en la campaña por imagen}
 
@@ -1253,21 +1257,21 @@ Etiqueta & \textit{braided} & \textit{braided} & \textit{striped}\\
 Top-4 directo & \textit{interlaced} & \textit{braided} & \textit{swirly}\\
 Cascada & \textit{braided} & \textit{knitted} & \textit{smeared}\\
 \end{tabular*}
-\caption{Ejemplos de DTD \citep{cimpoi2014dtd}. Se muestra el primer desacuerdo de cada tipo en el orden registrado de la primera partición oficial. Las etiquetas conservan los nombres del conjunto original.}
+\caption{Ejemplos de DTD \citep{cimpoi2014dtd}. Cada ejemplo es el primer desacuerdo de su tipo en el orden registrado de la primera partición oficial. Las etiquetas conservan los nombres del conjunto original.}
 \label{fig:dtd-ejemplos}
 \end{figure}
 \FloatBarrier
 
 \section{Sensibilidad a la retirada de un descriptor}\label{app:retirar}
 
-El ordenamiento de Top-4 mide la capacidad de cada descriptor para clasificar por sí solo. Una vez entrenada la SVM conjunta, ¿de cuál depende más su predicción? ¿Qué ocurre si se entrena de nuevo sin ese descriptor? Para distinguir ambas preguntas realizamos dos controles exploratorios sobre el uso directo de Top-4 en E1. Conservamos las particiones y el orden de selección. Los controles no modifican la cascada ni aportan mediciones de tiempo.
+El ordenamiento de Top-4 mide la capacidad de cada descriptor para clasificar por sí solo. Una vez entrenada la SVM conjunta, ¿de cuál depende más su predicción? ¿Qué ocurre si se entrena de nuevo sin ese descriptor? Dos controles exploratorios sobre el uso directo de Top-4 en E1 distinguen ambas preguntas. Ambos controles conservan las particiones y el orden de selección. Los controles no modifican la cascada ni aportan mediciones de tiempo.
 
 \subsection{Anulación de un bloque con la SVM fija}
 
-Verificamos que los vectores almacenados, con normalización $L_2$ por bloque, y las SVM originales reprodujeran las 31.984 predicciones de la ruta directa. Después sustituimos por ceros todas las coordenadas de un bloque por vez. En una SVM lineal, esto elimina la contribución de ese bloque a cada puntuación de clase sin cambiar los restantes términos ni el intercepto.
+Los vectores almacenados, con normalización $L_2$ por bloque, y las SVM originales reprodujeron las 31.984 predicciones de la ruta directa. Después, el primer control sustituyó por ceros todas las coordenadas de un bloque por vez. En una SVM lineal, esta sustitución elimina la contribución de ese bloque a cada puntuación de clase sin cambiar los restantes términos ni el intercepto.
 
 \begin{table}[pos=htbp]\centering\small
-\caption{Cambio de exactitud en puntos porcentuales al anular una posición del cuarteto original. Un valor negativo indica una pérdida. Se promedian las condiciones de cada conjunto y luego los seis conjuntos. El descriptor que ocupa cada posición puede cambiar entre particiones.}
+\caption{Cambio de exactitud en puntos porcentuales al anular una posición del cuarteto original. Un valor negativo indica una pérdida. El promedio se calcula primero dentro de cada conjunto y luego sobre los seis conjuntos. El descriptor que ocupa cada posición puede cambiar entre particiones.}
 \label{tab:anular}
 \begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
@@ -1285,11 +1289,11 @@ Media & $-1{,}16$ & $-1{,}24$ & $-0{,}66$ & $-1{,}07$ \\
 \end{tabular*}
 \end{table}
 
-La exactitud disminuyó en 92 de las 108 intervenciones, aumentó en nueve y se mantuvo en siete (Tabla~\ref{tab:anular}). Las intervenciones comparten observaciones y clasificadores. En las diez particiones de DTD, EVA-02 base ocupó el cuarto puesto y su anulación redujo la exactitud entre 1,60 y 3,99 puntos. Estos cambios describen la dependencia del modelo entrenado. No determinan qué combinación de tres descriptores habría sido preferible al entrenar.
+La exactitud disminuyó en 92 de las 108 intervenciones (Tabla~\ref{tab:anular}). En nueve intervenciones, la exactitud aumentó. En otras siete, se mantuvo. Las intervenciones comparten observaciones y clasificadores. En las diez particiones de DTD, EVA-02 base ocupó el cuarto puesto. Su anulación redujo la exactitud entre 1,60 y 3,99 puntos. Estos cambios describen la dependencia del modelo entrenado. No determinan qué combinación de tres descriptores habría sido preferible al entrenar.
 
 \subsection{Reajuste con tres bloques en Outex}
 
-Elegimos Outex para el segundo control porque en ese conjunto el ordenamiento individual y la búsqueda secuencial habían dado resultados distintos. Para cada omisión, entrenamos una SVM lineal con los otros tres bloques sobre las 680 imágenes de entrenamiento y evaluamos las mismas 680 imágenes de prueba. Mantuvimos $C=1$, la ponderación balanceada y la semilla 42. No incorporamos el quinto descriptor ni repetimos la selección.
+El segundo control usa Outex. En ese conjunto, el ordenamiento individual y la búsqueda secuencial habían dado resultados distintos. Para cada omisión, una SVM lineal se entrena con los otros tres bloques sobre las 680 imágenes de entrenamiento. La evaluación usa las mismas 680 imágenes de prueba. El control mantiene $C=1$, la ponderación balanceada y la semilla 42. El control no incorpora el quinto descriptor ni repite la selección.
 
 \begin{table}[pos=htbp]\centering\small
 \caption{Outex, partición oficial. El cuarteto original acertó 632 de 680 imágenes (92,94\,\%). Las dos columnas de exactitud corresponden a la anulación con la SVM fija y al reajuste sin el bloque. El cambio, las correcciones y las pérdidas comparan el reajuste con el cuarteto original.}
@@ -1306,14 +1310,14 @@ DINOv2-B & 92,35 & 93,09 & $+0{,}15$ & 6 & 5 \\
 \end{tabular*}
 \end{table}
 
-La mayor pérdida con la SVM fija se produjo al anular BEiTv2-B (16 aciertos menos). Al reajustar sin ese bloque se corrigieron 14 errores y se perdieron 12 aciertos (Tabla~\ref{tab:reajuste}). La diferencia neta de dos imágenes en una sola partición no justifica descartar BEiTv2-B en datos nuevos.
+La mayor pérdida con la SVM fija se produjo con la anulación de BEiTv2-B (16 aciertos menos). El reajuste sin ese bloque corrigió 14 errores y perdió 12 aciertos (Tabla~\ref{tab:reajuste}). La diferencia neta de dos imágenes en una sola partición no justifica descartar BEiTv2-B en datos nuevos.
 \FloatBarrier
 
 \section*{Disponibilidad de datos y código}
 
 \textbf{Selección interna.} El suplemento local de esta versión contiene la selección por partición, las curvas utilizadas y los programas para recalcular las tablas del análisis retrospectivo.
 
-\textbf{Datos y ejecución.} La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/5095398311a4759e05563f159bd7ebc6f0d828f4/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica los seis conjuntos. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{repositorio del estudio inicial} incluye predicciones y registros de tiempo. El programa \nolinkurl{scripts/verify_topk_paper_evidence.py} recalcula las métricas y los costos proyectados de E1 y verifica el panel de 94 condiciones. Repetir la inferencia requiere las imágenes, los pesos y el entorno de ejecución.
+\textbf{Datos y ejecución.} La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/5095398311a4759e05563f159bd7ebc6f0d828f4/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica los seis conjuntos. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{repositorio del estudio inicial} incluye predicciones y registros de tiempo. El programa \nolinkurl{scripts/verify_topk_paper_evidence.py} recalcula las métricas y los costos proyectados de E1 y verifica el panel de 94 condiciones. La repetición de la inferencia requiere las imágenes, los pesos y el entorno de ejecución.
 
 \textbf{Tiempo y exactitud.} El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/7aa01f7760a0ddffb94f92c9f01d7bfea3d00d56/docs/revision_20261216/campana27}{informe de la campaña por imagen} y los \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/revision_20261217}{datos por condición y orden de ejecución} permiten comprobar la Tabla~\ref{tab:rgb-independiente} y los paneles (c) y (d) de la Figura~\ref{fig:latencia-rgb}. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/5095398311a4759e05563f159bd7ebc6f0d828f4/docs/revision_20261217}{análisis de sensibilidad} muestra cómo cambian las medias al excluir cada conjunto. Los \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/5095398311a4759e05563f159bd7ebc6f0d828f4/revision_20261216/replica_rgb}{recuentos por clasificador} documentan por separado la reproducción de E1 por lotes.
 
