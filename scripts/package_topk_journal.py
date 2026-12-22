@@ -13,7 +13,7 @@ FILES = (
     *FIGURES,
     *(p.relative_to(CARLOS).as_posix() for p in sorted((CARLOS / "thumbnails").glob("*.jpeg"))),
 )
-README = """# Artículo de clasificación de texturas
+README = """# Artículo de clasificación de texturas e imágenes de fondo de ojo
 
 El PDF main_topk_margen.pdf corresponde a main.tex, la única fuente del artículo.
 Compilar con pdfLaTeX y BibTeX desde el directorio descomprimido.

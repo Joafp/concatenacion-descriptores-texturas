@@ -104,7 +104,7 @@
 \shorttitle{Concatenación Top-$k$: uso directo y activación por margen}
 \shortauthors{C. Ayala y J. Delgado}
 
-\title[mode=title]{Concatenación \texorpdfstring{Top-$k$}{Top-k} de descriptores para clasificar texturas: uso~directo y activación por margen}
+\title[mode=title]{Concatenación adaptativa \texorpdfstring{Top-$k$}{Top-k} de descriptores y activación por margen en la clasificación de texturas e imágenes de fondo de ojo}
 
 \tnotemark[1]
 \tnotetext[1]{Tesis de grado, Facultad Politécnica, Universidad Nacional de Asunción.}
@@ -131,11 +131,11 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-La clasificación de texturas con alta exactitud es difícil ante cambios de material, iluminación o escala. Cada descriptor resume solo una parte de la imagen. La concatenación de varios descriptores reúne esa información. Sin embargo, el cálculo de todos ellos encarece cada predicción en tareas como la inspección industrial o el análisis de suelos. Este trabajo propone una concatenación Top-$k$ de descriptores. El método ordena 22 descriptores por su desempeño individual en entrenamiento. La representación final une los $k$ primeros. Esta representación admite dos modos de uso: directo en todas las imágenes o mediante activación por margen. En la activación por margen, un clasificador inicial usa un solo descriptor. Los demás descriptores se calculan solo ante una diferencia pequeña entre sus dos clases más puntuadas. En seis conjuntos de datos, con una máquina de vectores de soporte lineal, Top-4 alcanzó una exactitud media del 94,42\,\%. Este valor superó en todos los conjuntos al descriptor individual elegido en entrenamiento (92,81\,\%). Top-4 también superó en cada conjunto a nuestras adaptaciones de cuatro métodos de fusión publicados. La concatenación de los 22 descriptores llegó al 94,73\,\%. No obstante, Top-4 la aventajó en DTD y FMD con cerca del 15\,\% de sus coordenadas. En 27 particiones, la activación por margen redujo el tiempo medio por imagen de 244,95 a 65,43 ms (73,29\,\%). Ambas rutas alcanzaron un 94,44\,\% de exactitud. La concatenación conviene, por tanto, solo ante un margen inicial pequeño. En los demás casos, la primera predicción es suficiente. Estos resultados tienen carácter exploratorio. El valor $k=4$ se fijó tras examinar resultados de prueba. La elección de $k$ por validación interna redujo el macro-F1 del 93,67 al 93,32\,\%.
+La combinación de descriptores puede mejorar la clasificación de imágenes, pero cada extracción añade tiempo a la predicción. Este trabajo propone una concatenación Top-$k$ que adapta su tamaño al problema y su uso a cada imagen. La validación anidada ordena 22 descriptores y elige cuántos combinar según el macro-F1. La ruta directa calcula la concatenación para todas las imágenes. La cascada consulta el mismo clasificador conjunto solo cuando el margen entre las dos puntuaciones más altas de un clasificador inicial es pequeño. El estudio abarca seis conjuntos de texturas y tres de fondo de ojo. En texturas, la cascada redujo de 10,90 a 3,08 el número medio de bloques por imagen. La exactitud pasó del 94,86 al 94,72\,\%. El margen superó en 1,94 puntos porcentuales a la selección aleatoria con igual número de consultas. En la prueba de retinopatía diabética con separación por paciente, la diferencia de exactitud cambió de signo según el clasificador. Ambos intervalos de confianza del 95\,\% incluyeron el cero. En pilotos de 64 imágenes por condición, el tiempo medio por imagen disminuyó un 73,8\,\% en texturas y entre un 48,2 y un 72,9\,\% según el conjunto ocular y el clasificador. Algunas representaciones extraídas durante la medición difirieron de las almacenadas. La evaluación incluye por ello la exactitud de las propias llamadas cronometradas.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
-clasificación de texturas \sep fusión de descriptores \sep Top-$k$ \sep inferencia condicional \sep latencia
+clasificación de texturas \sep fondo de ojo \sep fusión de descriptores \sep Top-$k$ \sep inferencia condicional \sep latencia
 \end{keywords}
 
 \hfuzz=.25\textwidth
@@ -161,14 +161,18 @@ Todo subconjunto elegido se calcula completo en cada imagen. Muchas de esas imá
 
 Este trabajo compara las alternativas con tres medidas. La exactitud es la fracción de imágenes bien clasificadas. Esta medida es la métrica principal y la informada por los trabajos de fusión citados. El macro-F1 promedia el desempeño de cada clase con igual peso. Así, las clases numerosas no dominan el resultado. El tiempo por imagen abarca desde la lectura del archivo hasta la predicción. Esta medida indica el costo de cada predicción.
 
-Este trabajo propone una concatenación Top-$k$ de descriptores con dos modos de uso. La biblioteca contiene 22 descriptores existentes: seis clásicos y dieciséis obtenidos de redes preentrenadas. El método ordena estos descriptores por su macro-F1 individual en validación interna. La representación final concatena los $k$ primeros. En el uso directo, esa concatenación clasifica todas las imágenes. En la activación por margen, un clasificador inicial evalúa un solo descriptor. El margen es la diferencia entre sus dos puntuaciones más altas. Ante un margen pequeño, el método extrae los descriptores faltantes. Después, el mismo clasificador del uso directo emite la predicción. Ante un margen grande, la primera predicción se conserva. La evaluación emplea una máquina de vectores de soporte lineal (SVM) y un perceptrón multicapa residual (ResMLP).
+Este trabajo propone una concatenación Top-$k$ de descriptores con dos modos de uso. La biblioteca contiene 22 descriptores existentes: seis clásicos y dieciséis obtenidos de redes preentrenadas. El método ordena estos descriptores por su macro-F1 individual en validación interna. La validación anidada elige cuántos descriptores combinar en cada partición de entrenamiento. La representación final concatena los $k$ primeros.
 
-El criterio de activación procede de las cascadas IDK \citep{wang2018idk}. Nuestro aporte es su integración con una concatenación ordenada de descriptores de textura. El trabajo también mide cuándo conviene calcular esa concatenación. Las contribuciones de este trabajo son:
+El segundo componente decide cuándo obtener esa representación. En el uso directo, esa concatenación clasifica todas las imágenes. En la activación por margen, un clasificador inicial evalúa un solo descriptor. El margen es la diferencia entre sus dos puntuaciones más altas. Ante un margen pequeño, el método extrae los descriptores faltantes. Después, el mismo clasificador del uso directo emite la predicción. Ante un margen grande, la primera predicción se conserva. La evaluación emplea una máquina de vectores de soporte lineal (SVM) y un perceptrón multicapa residual (ResMLP).
+
+El criterio de activación procede de las cascadas IDK \citep{wang2018idk}. La combinación de ambas decisiones permite estudiar dos fuentes de ahorro. La selección excluye descriptores para todo el problema. El margen evita extracciones adicionales en imágenes concretas.
+
+El estudio abarca seis conjuntos de texturas y tres colecciones de fondo de ojo. Estas últimas permiten examinar el comportamiento de la cascada en otro dominio. La evaluación comprende cuatro comparaciones.
 \begin{enumerate}
-\item Una concatenación Top-$k$ con activación por margen. Ambos modos comparten el clasificador final. La diferencia de exactitud entre ellos se descompone exactamente en correcciones y pérdidas de las salidas tempranas.
+\item La comparación de Top-$k$ directo y su activación por margen mantiene fijo el clasificador conjunto. Una referencia aleatoria permite medir qué aporta el margen a igualdad de consultas.
 \item Una comparación del ordenamiento individual con la búsqueda secuencial a igual número de descriptores. La ventaja del ordenamiento depende de agrupar por muestra física la validación interna de KTH-TIPS2-b.
-\item Un análisis del número de descriptores. Este análisis contrasta dos elecciones de $k$. El cuarteto se fijó tras explorar la curva de exactitud en prueba. La alternativa elige $k$ dentro de cada entrenamiento externo.
-\item Una medición del tiempo por imagen de ambos modos en 27 condiciones, con un control aleatorio de igual número de consultas. Este control separa el efecto de la elección por margen del efecto de omitir extracciones.
+\item Las curvas de validación muestran cómo cambia el rendimiento con el tamaño. El cuarteto que surgió de la exploración de las pruebas de texturas se conserva como control histórico.
+\item Los pilotos de latencia miden el tiempo y la exactitud de las mismas llamadas en 89 condiciones. La campaña histórica de Top-4 cubre las pruebas completas de 27 particiones de texturas.
 \end{enumerate}
 
 El resto del artículo se organiza así. La Sección~\ref{sec:metodo} describe la concatenación y la regla de activación. La Sección~\ref{sec:diseno} presenta los conjuntos de datos, los clasificadores y el protocolo de evaluación. La Sección~\ref{sec:resultados} expone los resultados. La Sección~\ref{sec:discusion} discute su alcance y sus limitaciones. La Sección~\ref{sec:conclusion} resume las conclusiones.
@@ -198,7 +202,7 @@ donde $\Vert$ concatena los bloques normalizados en el orden de $S$. La cabeza $
 
 El ranking se calcula por separado para cada partición externa y tipo de cabeza. En el estudio de la biblioteca completa, cada uno de los 22 bloques se evalúa por separado en los pliegues internos del entrenamiento. Estos bloques incluyen los histogramas locales, las representaciones profundas y los n-gramas RGB proyectados mediante SVD. Las transformaciones aprendidas se ajustan con las imágenes de entrenamiento de cada pliegue. El orden de los bloques, $\pi_1,\ldots,\pi_{22}$, sigue su macro-F1 individual medio de forma decreciente. Para un tamaño $k$, la cabeza conjunta recibe la concatenación $v_{S_k}$ de los bloques $S_k=(\pi_1,\ldots,\pi_k)$. En la ruta directa, la cabeza conjunta clasifica cada imagen a partir de ese vector.
 
-Completa-22 usa todos los bloques. Individual selecciona uno según el macro-F1 interno. La comparación de criterios de selección exige un mismo tamaño. Por ello, $k$ toma el número de bloques que conservó la búsqueda secuencial hacia adelante (GFS) en esa condición. GFS evalúa qué candidato mejora más el subconjunto elegido. Top-$k$ incorpora los primeros del ranking individual. El valor de $k$ puede variar entre particiones y clasificadores.
+Completa-22 usa todos los bloques. Individual selecciona uno según el macro-F1 interno. El método adaptativo elige $k$ por validación anidada (Sección~\ref{sec:rankmet}). Solo en la comparación estática a igual tamaño, $k$ toma el número de bloques que conservó la búsqueda secuencial hacia adelante (GFS) en esa condición. GFS evalúa qué candidato mejora más el subconjunto elegido. Top-$k$ incorpora los primeros del ranking individual. El valor de $k$ puede variar entre particiones y clasificadores.
 
 \subsection{Activación de Top-$k$ por margen}
 
@@ -249,20 +253,44 @@ Dentro del entrenamiento externo, el clasificador inicial se ajusta en todos los
  C_{\mathrm{margen}}= C_b + \rho_q \sum_{j\in S_k\setminus\{b\}}C_j.
  \label{eq:costos}
 \end{equation}
-La elección de la ruta usa la fracción de imágenes escaladas en el entrenamiento. El costo proyectado informado usa la fracción observada en la prueba. Si el bloque inicial pertenece a Top-$k$, el ahorro proyectado corresponde a los bloques faltantes omitidos en la fracción $1-\rho_q$ de las imágenes. Si el bloque inicial queda fuera de Top-$k$, el ahorro proyectado requiere $(1-\rho_q)C_{\mathrm{directo}}>C_b$. La proyección excluye la apertura del archivo, la construcción del vector, la clasificación y la decisión de escalamiento. El tiempo completo por imagen se midió en una campaña independiente. La variante con ensamble tiene una medición propia (Sección~\ref{sec:variante-panel}).
+El protocolo adaptativo asigna $C_j=1$ para contar bloques. El control histórico E1 emplea tiempos de extracción. La elección de la ruta usa la fracción de imágenes escaladas en el entrenamiento. El costo proyectado informado usa la fracción observada en la prueba. Si el bloque inicial pertenece a Top-$k$, el ahorro proyectado corresponde a los bloques faltantes omitidos en la fracción $1-\rho_q$ de las imágenes. Si el bloque inicial queda fuera de Top-$k$, el ahorro proyectado requiere $(1-\rho_q)C_{\mathrm{directo}}>C_b$. La proyección excluye la apertura del archivo, la construcción del vector, la clasificación y la decisión de escalamiento. El tiempo completo por imagen se midió en una campaña independiente. La variante con ensamble tiene una medición propia (Sección~\ref{sec:variante-panel}).
 
-En el experimento de referencia (E1), ambas rutas usan los cuatro primeros bloques del ranking SVM de 22 descriptores. La evaluación abarca los cuantiles $0{,}25$, $0{,}50$ y $0{,}75$. Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. En KTH-TIPS2-b, las candidatas son ResNet-50 y BEiTv2-B. La ruta elegida es la de menor costo proyectado con un macro-F1 fuera de pliegue a lo sumo 0,005 por debajo del de Top-4. Si ninguna candidata cumple este requisito y reduce el costo, el uso directo se mantiene. Como referencia adicional, la \emph{cascada restringida a ResNet-50} aplica la misma selección con ResNet-50 como única etapa inicial candidata. Los márgenes provienen de cabezas reajustadas dentro de los pliegues. En ese paso, los cuatro bloques ya están fijados por el ranking del entrenamiento externo. Las estimaciones fuera de pliegue están condicionadas a ese ranking previo. La reutilización de las predicciones para elegir el bloque inicial y el umbral puede producir una estimación interna optimista.
+En el experimento histórico de referencia (E1), ambas rutas usan los cuatro primeros bloques del ranking SVM de 22 descriptores. La evaluación abarca los cuantiles $0{,}25$, $0{,}50$ y $0{,}75$. Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. En KTH-TIPS2-b, las candidatas son ResNet-50 y BEiTv2-B. La ruta elegida es la de menor costo proyectado con un macro-F1 fuera de pliegue a lo sumo 0,005 por debajo del de Top-4. Si ninguna candidata cumple este requisito y reduce el costo, el uso directo se mantiene. Como referencia adicional, la \emph{cascada restringida a ResNet-50} aplica la misma selección con ResNet-50 como única etapa inicial candidata. Los márgenes provienen de cabezas reajustadas dentro de los pliegues. En ese paso, los cuatro bloques ya están fijados por el ranking del entrenamiento externo. Las estimaciones fuera de pliegue están condicionadas a ese ranking previo. La reutilización de las predicciones para elegir el bloque inicial y el umbral puede producir una estimación interna optimista.
 
-La comparación de tiempos se limita aquí al cuarteto fijo. Una variante adicional combina varios clasificadores en la segunda etapa. El Apéndice~\ref{app:panel-completo} describe su selección y sus tiempos.
+El estudio distingue la medición completa del cuarteto fijo de los pilotos de la concatenación adaptativa. Una variante adicional combina varios clasificadores en la segunda etapa. El Apéndice~\ref{app:panel-completo} describe su selección y sus tiempos.
 
 \section{Diseño experimental}
 \label{sec:diseno}
 
-\subsection{Conjuntos de datos y particiones}
+\subsection{Protocolo principal de selección anidada}\label{sec:rankmet}
+Cada partición externa reserva una prueba. El entrenamiento restante se divide en pliegues internos. En cada división, los subpliegues de ajuste determinan el orden de los 22 descriptores por macro-F1 individual. La proyección de los n-gramas RGB por descomposición en valores singulares (SVD) se ajusta de nuevo con las filas de entrenamiento de cada nivel.
 
-Cada condición combina una partición externa y una configuración de evaluación. DTD tiene diez particiones oficiales \citep{cimpoi2014dtd}. En ellas, las imágenes de entrenamiento y validación forman el grupo de selección interna. Ese grupo excluye los duplicados de las imágenes de prueba. FMD \citep{sharan2013fmd} y Soil usan cinco pliegues estratificados y agrupados con cada una de las semillas 42, 123 y 2026. Soil comprende 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}. Este conjunto excluye las imágenes generadas con CycleGAN y los duplicados exactos. Las familias de archivos se agrupan en las particiones. CUReT \citep{varma2003filter} aporta un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones. Outex es un marco de evaluación de textura \citep{ojala2002outex}. Su protocolo TC 00013 usa 680 imágenes para entrenamiento y otras 680 para prueba. KTH-TIPS2-b se evalúa con cuatro particiones \citep{mallikarjuna2006kth,scabini2023radam}. Cada partición reserva una muestra física por clase para prueba. Las otras tres muestras forman el entrenamiento.
+El pliegue interno excluido sirve para evaluar cada uno de los 22 prefijos. Sus imágenes no intervienen en el orden de ese pliegue. El tamaño elegido es el menor $k$ que alcanza el máximo macro-F1 medio de validación.
 
-\subsection{Clasificadores, comparadores y métricas}
+El análisis de rendimientos decrecientes utiliza las curvas de validación interna de las 27 particiones de texturas. Para cada tamaño $k$ el análisis promedia primero el macro-F1 entre particiones de un mismo conjunto y después entre los seis conjuntos. El recuento indica en cuántas particiones el primer descenso estricto se produjo al pasar de cuatro a cinco bloques. Este análisis descriptivo se realizó después de la selección y no modificó el tamaño elegido en ninguna partición.
+
+Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. Cada candidata se evalúa con los cuantiles 0,25, 0,50 y 0,75 de sus márgenes fuera de pliegue. Una cascada es admisible si su macro-F1 interno agregado queda a lo sumo 0,005 por debajo del uso directo.
+
+La ruta elegida minimiza el número medio de bloques entre las alternativas admisibles y el uso directo. El primer desempate favorece el uso directo. Entre cascadas empatadas, el mayor macro-F1 interno tiene prioridad y después rige el orden predefinido de candidatos. El entrenamiento externo completo determina el orden final antes de evaluar la prueba. Las dos rutas comparten la misma instancia del clasificador conjunto.
+
+El análisis de texturas emplea una SVM lineal en CPU y 27 particiones externas, con semilla 42 en las divisiones aleatorias. FMD y Soil aportan cinco particiones cada uno, Outex una, KTH-TIPS2-b cuatro, CUReT dos y DTD diez. El análisis ocular emplea SVM lineal con clases balanceadas ($C=1$, cuML) y ResMLP en GPU. Cada combinación de conjunto, clasificador, semilla y partición externa constituye una condición. El procedimiento de selección excluye la prueba externa, aunque los resultados de texturas, glaucoma y toxoplasmosis ya se habían observado en estudios previos del proyecto.
+
+\subsection{Extensión a imágenes de fondo de ojo}
+Para glaucoma \citep{kim2018hvd} conservamos 1.536 imágenes de tres clases (784 controles, 285 casos tempranos y 467 avanzados) tras excluir cuatro pares de archivos idénticos con etiquetas incompatibles. Para toxoplasmosis ocular \citep{parra2021ocular} emparejamos 411 imágenes con su etiqueta (132 sanas, 34 activas, 188 inactivas y 57 con lesiones activas e inactivas). En cada colección utilizamos cinco pliegues externos estratificados con las semillas 42, 123 y 2026. La huella digital permite agrupar los archivos idénticos. Los manifiestos no permitieron verificar la separación por paciente, por lo que estas estimaciones se refieren a imágenes.
+
+En DeepDRiD \citep{deepdrid2023} utilizamos las 2.000 fotografías convencionales de 500 pacientes. Cada paciente aporta dos vistas de cada ojo. La tarea binaria distingue el grado 0 de los grados 1 a 4 según la etiqueta del ojo correspondiente. Las particiones oficiales A, B y C contienen 300, 100 y 100 pacientes distintos. En A usamos cuatro pliegues internos agrupados por paciente. En 11 vistas con discordancia entre el sufijo y la columna de lateralidad usamos la única columna de grado completa. El análisis incluye las imágenes de calidad baja con grado disponible. B no intervino en la elección de parámetros. Las selecciones estáticas y anidadas de ambos clasificadores quedaron fijadas antes de consultar las etiquetas de C. Esta prueba contiene 200 imágenes por categoría. La evaluación de C utilizó una única semilla (42).
+
+\subsection{Estimación de calidad y tiempo en el protocolo principal}
+Las métricas de prueba se promedian dentro de cada combinación de conjunto y clasificador. Para resumir la calidad en texturas, cada conjunto recibe el mismo peso. El análisis de DeepDRiD estima intervalos percentiles del 95\,\% para las diferencias pareadas mediante 2.000 remuestreos con reemplazo de los 100 pacientes de prueba (semilla 20261222), manteniendo juntas las cuatro vistas y ambas predicciones. En las demás colecciones el estudio presenta diferencias descriptivas, dada la reutilización de imágenes entre particiones o la falta de identificadores de paciente.
+
+Cada piloto abarca una sesión por familia de experimentos. La muestra incluye 64 imágenes de prueba por condición mediante un orden determinista de identificadores basado en SHA-256, sin utilizar etiquetas ni predicciones. El piloto reajusta los clasificadores a partir de la selección fijada y mide ambas rutas desde la lectura de una imagen hasta la predicción en un equipo con una RTX 4060. Cada llamada aporta tanto la clase como el tiempo. El ahorro relativo se calcula como $100(1-\bar t_{\mathrm{C}}/\bar t_{\mathrm{D}})$ a partir de las medias de las condiciones incluidas. En cada ruta la auditoría compara los bloques extraídos con los almacenados y registra por separado cada similitud coseno inferior a 0,999. Un par queda afectado si falla al menos una de las dos rutas.
+El control aleatorio de texturas asigna uniformemente el mismo número de consultas que la cascada en cada partición. Con una fracción de consultas $\rho$, la exactitud esperada es $(1-\rho)A_b+\rho A_k$, donde $A_b$ y $A_k$ son las exactitudes de la etapa inicial y de la ruta directa. Este contraste descriptivo iguala la cantidad de consultas, sin suponer que todas cuestan el mismo tiempo.
+
+\subsection{Particiones de texturas y controles históricos}
+
+Cada condición combina una partición externa y una configuración de evaluación. DTD tiene diez particiones oficiales \citep{cimpoi2014dtd}. En ellas, las imágenes de entrenamiento y validación forman el grupo de selección interna. Ese grupo excluye los duplicados de las imágenes de prueba. FMD \citep{sharan2013fmd} y Soil usan cinco pliegues estratificados y agrupados con semilla 42. El barrido histórico de 47 condiciones añade las semillas 123 y 2026 para ambos conjuntos. Soil comprende 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}. Este conjunto excluye las imágenes generadas con CycleGAN y los duplicados exactos. Las familias de archivos se agrupan en las particiones. CUReT \citep{varma2003filter} aporta un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones. Outex es un marco de evaluación de textura \citep{ojala2002outex}. Su protocolo TC 00013 usa 680 imágenes para entrenamiento y otras 680 para prueba. KTH-TIPS2-b se evalúa con cuatro particiones \citep{mallikarjuna2006kth,scabini2023radam}. Cada partición reserva una muestra física por clase para prueba. Las otras tres muestras forman el entrenamiento.
+
+\subsection{Clasificadores y métricas de los controles históricos}
 
 La SVM lineal usa $C=1$, ponderación balanceada, pérdida cuadrática \emph{hinge}, regularización $L_2$, tolerancia $10^{-4}$ y hasta 10.000 iteraciones. ResMLP proyecta el vector de entrada a 256 dimensiones. Su arquitectura continúa con tres bloques residuales con normalización de capa, activación GELU y \emph{dropout} 0,1. Su ajuste emplea AdamW, tasa $10^{-3}$, decaimiento $10^{-4}$, lotes de 256 y hasta 100 épocas. El criterio de parada restaura el mejor estado según la pérdida de entrenamiento. Este criterio usa una paciencia de diez épocas y un cambio mínimo de $10^{-4}$.
 
@@ -270,7 +298,7 @@ El orden de los bloques sigue su macro-F1 en entrenamiento. En E1, el tamaño pr
 
 \begin{table}[pos=htbp]
 \centering
-\caption{Cobertura y medición de los experimentos principales. E1 y E4 comparten particiones y bloques.}
+\caption{Cobertura y medición de los controles históricos de texturas. E1 y E4 comparten particiones y bloques.}
 \label{tab:protocolo}
 \small
 \begin{tabular}{@{}p{.27\textwidth}p{.29\textwidth}p{.37\textwidth}@{}}
@@ -294,7 +322,7 @@ En cada partición externa, el entrenamiento sirve para ordenar los bloques y se
 
 E1 compara la cascada con el uso directo de Top-4. E2 cambia la regla de activación. E4 sustituye la SVM por ResMLP sin volver a seleccionar los bloques. El panel con ensamble evalúa otra segunda etapa en las 47 condiciones con ambos clasificadores. Los tiempos corresponden a la inferencia con modelos ya preparados. Los tiempos de preparación carecen de una medición comparable.
 
-\subsection{Selección del número de bloques en entrenamiento}
+\subsection{Control histórico con orden fijo y 21 candidatos}
 \label{sec:metodo-k-interno}
 
 El análisis usa las curvas internas del barrido de 47 condiciones. Ese barrido excluye los n-gramas RGB con SVD. Las 27 condiciones de la semilla 42 se presentan por separado para contrastar las dos rutas de inferencia. En cada partición, los 21 descriptores se ordenan según su macro-F1 individual dentro del entrenamiento. Para cada $k$ de 1 a 21, una SVM conjunta recibe los primeros $k$ descriptores. La comparación usa las medias de macro-F1 de validación interna. La regla elige la mayor media y, en caso de empate, el menor $k$. La evaluación externa del prefijo elegido se compara con los prefijos de cuatro y de 21 bloques en la misma partición.
@@ -305,7 +333,7 @@ Con $k$ ya elegido, la SVM conjunta produce predicciones fuera de pliegue en las
 
 La ruta directa cuenta $k$ bloques. La cascada cuenta $1+\rho_q(k-\mathbf{1}\{b\in S_k\})$. El bloque inicial se reutiliza si pertenece al conjunto elegido. En caso de empate, la ruta directa tiene preferencia. Entre cascadas, el desempate usa el mayor macro-F1 interno y después el orden de evaluación. La política quedó fijada antes de evaluar sus decisiones externas. Si se conserva la ruta directa, todas las imágenes usan la SVM conjunta. En ese caso, el control aleatorio coincide con ella.
 
-\subsection{Agregación y contrastes estadísticos}
+\subsection{Agregación y contrastes de los controles históricos}
 
 El promedio se calcula primero dentro de cada conjunto y luego sobre las seis medias. Así, Outex con una partición pesa tanto como FMD con quince en la comparación estática. Las particiones pueden compartir imágenes. Por ello, la unidad de comparación es el conjunto \citep{demsar2006statistical}. La comparación de dos políticas usa la prueba exacta de Wilcoxon de rangos con signo. La comparación de tres métodos usa la prueba de Friedman. La prueba de McNemar compara las predicciones dentro de cada condición. El ajuste de Holm corrige cada familia de contrastes \citep{holm1979}. En E1, un análisis adicional incluye el control aleatorio en la familia original de tres contrastes.
 
@@ -322,7 +350,111 @@ Los cuartetos, los clasificadores iniciales y los umbrales provienen de E1. En l
 \section{Resultados}
 \label{sec:resultados}
 
-\subsection{Selección de bloques con la biblioteca de 22 descriptores}
+\subsection{¿Dónde deja de mejorar la concatenación?}
+En texturas, la ganancia media de macro-F1 en validación se redujo a 0,02 puntos porcentuales al pasar de cuatro a cinco descriptores, pero volvió a subir a 0,22 puntos al añadir el sexto (Figura~\ref{fig:curva-interna}). La curva media alcanzó su máximo con seis bloques (92,16\,\%), frente al 91,92\,\% con cuatro. El primer descenso de la media se produjo al añadir el séptimo bloque.
+
+En siete de las 27 particiones, el primer descenso se produjo al pasar de cuatro a cinco bloques. Solo en dos de esas siete la validación eligió cuatro al comparar los 22 tamaños. En total, el procedimiento eligió cuatro en tres particiones de texturas y en una de las 62 condiciones de fondo de ojo. Por tanto, detenerse en el primer descenso puede descartar mejoras posteriores. Para la prueba externa conservamos el tamaño elegido en cada partición, con independencia del máximo de la curva media.
+
+\begin{figure}[pos=htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.94\linewidth,height=4.65cm,
+xlabel={Número de descriptores ($k$)},ylabel={Macro-F1 interno (\%)},
+xmin=0.6,xmax=22.4,xtick={1,2,3,4,5,6,8,10,12,14,16,18,20,22},
+scaled y ticks=false,yticklabel style={/pgf/number format/fixed,/pgf/number format/use comma},
+tick label style={font=\footnotesize},label style={font=\small},
+axis lines=left,axis line style={-},ymajorgrids=true,grid style={gray!25}]
+\addplot[thick,blue!50!black,mark=*,mark size=1.25pt] coordinates {(1,90.29551) (2,91.29282) (3,91.78198) (4,91.91850) (5,91.94076) (6,92.16268) (7,92.11103) (8,92.00860) (9,91.74304) (10,91.71665) (11,91.78740) (12,91.85985) (13,91.78054) (14,91.86203) (15,91.82555) (16,91.76708) (17,91.86309) (18,91.95361) (19,91.89007) (20,91.90399) (21,91.89751) (22,91.89793)};
+\addplot[only marks,mark=square*,mark size=2.6pt,orange!85!black] coordinates {(4,91.91850)};
+\end{axis}
+\end{tikzpicture}
+\caption{Macro-F1 de validación interna de la SVM al concatenar los primeros $k$ descriptores del orden estimado en cada pliegue. Cada conjunto de texturas recibe el mismo peso. El cuadrado identifica el tamaño histórico de cuatro bloques.}
+\label{fig:curva-interna}
+\end{figure}
+
+\subsection{Selección anidada y uso de la segunda etapa}\label{sec:rankresult}
+En los seis conjuntos de texturas, la ruta directa obtuvo una exactitud media del 94,86\,\% y la cascada del 94,72\,\%, con igual peso por conjunto. El macro-F1 pasó de 0,9404 a 0,9385. La cascada calculó 3,08 bloques por imagen frente a los 10,90 de la ruta directa. La segunda etapa intervino en el 21,46\,\% de las imágenes en promedio. En DTD, por ejemplo, la cascada redujo de 8,60 a 2,74 los bloques adquiridos y el macro-F1 varió de 0,8705 a 0,8703 (Tabla~\ref{tab:rank22}).
+
+La selección por margen superó la esperanza aleatoria en los seis conjuntos de texturas. La ventaja media fue de 1,94 puntos porcentuales antes del redondeo (94,72 frente a 92,77\,\%). La diferencia varió entre 0,66 puntos en FMD y 5,19 en Outex. El contraste compara predicciones a igualdad de consultas y no mide el ahorro de tiempo.
+
+\begin{table}[pos=htbp]
+\centering\small
+\caption{Prueba externa con selección anidada de 22 candidatos. Cada fila promedia $n$ condiciones. D y C indican ruta directa y cascada. $k$ es el número medio de bloques de D, $B$ el de C y $Q$ el porcentaje de consultas. La exactitud se expresa en porcentaje.}
+\label{tab:rank22}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Exactitud} & \multicolumn{2}{c}{Macro-F1} & \multicolumn{3}{c}{Adquisición}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-10}
+Conjunto & Modelo & $n$ & D & C & D & C & $k$ & $B$ & $Q$ \\
+\midrule
+FMD & SVM & 5 & 97,70 & 97,80 & 0,9769 & 0,9779 & 4,40 & 1,71 & 20,7 \\
+Soil & SVM & 5 & 93,07 & 93,07 & 0,8862 & 0,8838 & 11,40 & 3,35 & 23,2 \\
+Outex & SVM & 1 & 96,47 & 95,88 & 0,9645 & 0,9587 & 18,00 & 4,38 & 19,9 \\
+KTH-TIPS2-b & SVM & 4 & 94,89 & 94,49 & 0,9454 & 0,9418 & 8,50 & 2,61 & 22,5 \\
+CUReT & SVM & 2 & 99,88 & 99,86 & 0,9988 & 0,9986 & 14,50 & 3,72 & 19,5 \\
+DTD & SVM & 10 & 87,17 & 87,20 & 0,8705 & 0,8703 & 8,60 & 2,74 & 23,0 \\
+\midrule
+Glaucoma & SVM & 15 & 85,55 & 84,98 & 0,8227 & 0,8172 & 15,73 & 8,57 & 51,5 \\
+Glaucoma & ResMLP & 15 & 84,74 & 84,16 & 0,8067 & 0,7979 & 18,33 & 7,87 & 38,7 \\
+Toxoplasmosis & SVM & 15 & 81,84 & 81,19 & 0,7442 & 0,7313 & 12,53 & 6,88 & 49,3 \\
+Toxoplasmosis & ResMLP & 15 & 80,38 & 81,18 & 0,7166 & 0,7211 & 13,93 & 7,09 & 45,6 \\
+\midrule
+DeepDRiD & SVM & 1 & 88,75 & 88,00 & 0,8874 & 0,8797 & 6,00 & 1,86 & 17,3 \\
+DeepDRiD & ResMLP & 1 & 85,75 & 87,00 & 0,8567 & 0,8698 & 11,00 & 2,18 & 11,8 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En glaucoma y toxoplasmosis ocular, la frecuencia de consulta varió entre el 38,7 y el 51,5\,\% de los casos, según el conjunto y el clasificador. Entre estas cuatro combinaciones, la mayor pérdida de macro-F1 correspondió a la SVM en toxoplasmosis (0,7442 frente a 0,7313). En ese mismo conjunto, ResMLP mejoró de 0,7166 a 0,7211. El criterio de admisión de la cascada limita la pérdida en validación interna, pero la caída en la prueba externa puede superar ese límite.
+
+\subsection{Prueba reservada de retinopatía diabética}
+En las 400 imágenes de Set-C, la cascada SVM corrigió dos errores del uso directo y perdió cinco aciertos. Con ResMLP corrigió 18 errores y perdió 13 aciertos. La diferencia de exactitud entre cascada y uso directo fue de $-0{,}75$ puntos porcentuales con SVM (IC del 95\,\% por paciente de $-2{,}50$ a $0{,}75$) y de $+1{,}25$ con ResMLP (de $-1{,}50$ a $4{,}25$). Ambos intervalos incluyen el cero. Los datos son compatibles tanto con una pérdida como con una ganancia de exactitud.
+
+Como referencia estática, con SVM el descriptor individual y el prefijo de cinco bloques del mismo tamaño que GFS alcanzaron el 88,00\,\% de exactitud, frente al 87,50\,\% de GFS, el 87,00\,\% de la biblioteca completa y el 89,00\,\% del cuarteto fijo. Con ResMLP, el cuarteto obtuvo el 81,75\,\%, el descriptor individual el 84,50\,\%, el prefijo de ocho bloques el 86,75\,\% y tanto GFS como la biblioteca completa el 87,00\,\%. El tamaño elegido por validación anidada fue de seis bloques con SVM y once con ResMLP. Los resultados de Set-C no se usaron para revisar esos tamaños.
+
+\subsection{Tiempo de respuesta y fidelidad de los descriptores}\label{sec:rankpilot}
+Los tres pilotos sumaron 5.696 pares de llamadas. En texturas, la media de las 27 condiciones pasó de 1.567,4 a 411,4 ms por imagen (73,8\,\% de ahorro). Una partición de Soil seleccionó 20 bloques y requirió 20.215 ms por imagen en la ruta directa. Al excluirla solo para medir su influencia, la media directa bajó a 850 ms y el ahorro relativo fue del 73,3\,\%. Esa partición explica buena parte del tiempo absoluto, pero apenas modifica el ahorro relativo.
+
+\begin{table}[pos=htbp]
+\centering\small
+\caption{Pilotos de latencia con 64 pares por condición. Tiempos medios en milisegundos y exactitud (\%) de las mismas llamadas. El ahorro (\%) se calcula con el cociente de las medias. Las rutas D y C corresponden al uso directo y a la cascada.}
+\label{tab:rankpilot}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Tiempo} & & \multicolumn{2}{c}{Exactitud}\\
+\cmidrule(lr){3-4}\cmidrule(l){6-7}
+Conjunto & Modelo & D & C & Ahorro & D & C\\
+\midrule
+FMD & SVM & 304,2 & 75,3 & 75,3 & 98,13 & 98,44 \\
+Soil & SVM & 6617,1 & 1725,4 & 73,9 & 93,13 & 92,50 \\
+Outex & SVM & 675,3 & 154,3 & 77,2 & 92,19 & 90,63 \\
+KTH-TIPS2-b & SVM & 419,3 & 127,3 & 69,6 & 92,97 & 92,97 \\
+CUReT & SVM & 576,5 & 126,3 & 78,1 & 100,00 & 100,00 \\
+DTD & SVM & 420,7 & 118,9 & 71,7 & 89,69 & 88,59 \\
+\midrule
+Glaucoma & SVM & 2668,4 & 1375,8 & 48,4 & 84,69 & 84,27 \\
+Glaucoma & ResMLP & 803,5 & 351,6 & 56,2 & 83,13 & 83,23 \\
+Toxoplasmosis & SVM & 3813,9 & 1956,1 & 48,7 & 82,71 & 82,19 \\
+Toxoplasmosis & ResMLP & 5025,0 & 2604,6 & 48,2 & 80,83 & 81,77 \\
+\midrule
+DeepDRiD & SVM & 338,9 & 99,6 & 70,6 & 82,81 & 84,38 \\
+DeepDRiD & ResMLP & 703,8 & 190,7 & 72,9 & 85,94 & 81,25 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En DeepDRiD, la SVM tardó 338,9 ms por imagen en la ruta directa y 99,6 ms en cascada. Con ResMLP, la cascada fue más rápida, pero en las 64 imágenes cronometradas su exactitud fue inferior a la directa (Tabla~\ref{tab:rankpilot}). En las 400 imágenes de la prueba se observó la dirección opuesta. El resultado de la muestra cronometrada describe las llamadas que se midieron y no reemplaza la estimación de calidad de la prueba completa.
+
+La auditoría comparó cada vector medido con su referencia mediante similitud coseno. De las 3.492 comparaciones del autoencoder enmascarado (MAE), 3.479 quedaron por debajo de 0,999. El enmascaramiento aleatorio durante la inferencia es compatible con esta variación. Entre los demás descriptores, las 633 discrepancias se concentraron en 323 pares de texturas. ViT y DeiT no reprodujeron la proyección final almacenada en Soil y Outex. DINOv2-L presentó discrepancias en tres imágenes de DTD. El análisis principal conserva todos los pares. Al retirar los 323 afectados como análisis de sensibilidad, la exactitud del piloto de texturas pasó del 93,23 al 93,10\,\% en la ruta directa y del 92,71 al 92,67\,\% en la cascada.
+
+Respecto de las predicciones archivadas, al menos una ruta cambió de clase en nueve pares de texturas, 36 de glaucoma y toxoplasmosis y uno de DeepDRiD. En glaucoma y toxoplasmosis, seis de los 36 pares discordantes no utilizaron MAE. Al reajustar los clasificadores sobre vectores almacenados también se observaron discrepancias. Por tanto, atribuir todos los cambios al extractor sobrestimaría su efecto.
+
+\FloatBarrier
+\subsection{Controles históricos de selección en texturas}
+Los análisis siguientes distinguen tres decisiones del estudio original. La primera comparación iguala el tamaño de Top-$k$ y GFS. La segunda evalúa el cuarteto elegido tras explorar las pruebas de texturas. La tercera elige el tamaño entre 21 candidatos con un orden fijo. Estos controles tienen protocolos distintos de la selección anidada de 22 descriptores.
+
+
 
 Con SVM, la exactitud media fue del 94,35\,\% con el ranking individual y del 93,90\,\% con la búsqueda secuencial (GFS). Con ResMLP, las respectivas medias fueron del 94,27\,\% y del 94,22\,\% (Tabla~\ref{tab:topk22variable}). La igualdad en el número de bloques permite comparar la composición de los subconjuntos. Dos subconjuntos del mismo tamaño pueden diferir tanto en dimensión como en costo de extracción.
 
@@ -663,7 +795,7 @@ x y v\\
 \end{figure}
 \FloatBarrier
 
-\subsection{¿Qué cambia al elegir el tamaño en validación interna?}
+\subsection{Selección interna con 21 candidatos y orden fijo}
 \label{sec:k-interno}
 
 En las 47 condiciones originales, la validación eligió cuatro bloques en tres ocasiones. Con el tamaño elegido en entrenamiento en lugar del cuarteto fijo, la exactitud media por conjunto pasó del 94,42\,\% al 94,14\,\%. El macro-F1 pasó del 93,66\,\% al 93,26\,\%.
@@ -698,7 +830,7 @@ Con igual peso por conjunto, la selección interna alcanzó el 93,32\,\% de macr
 
 Con igual peso por condición, DTD aporta diez veces el peso de Outex. Con esa ponderación, el macro-F1 pasó del 91,78\,\% al 91,30\,\%. Las diferencias de 0,48 y 0,35 puntos comparan dos reglas distintas. Estas diferencias no miden el sesgo por sí solas.
 
-\subsection{Activación por margen con tamaño elegido en entrenamiento}
+\subsection{Activación por margen en el control de 21 candidatos}
 \label{sec:margen-k-interno}
 
 Con el tamaño elegido en cada entrenamiento, la ruta directa requirió 6,38 bloques por imagen en promedio. La política por margen requirió 2,09. La partición de KTH-TIPS2-b con un solo bloque conservó la ruta directa. La diferencia media de exactitud entre la política y el uso directo fue de $-0{,}014$ puntos porcentuales (Tabla~\ref{tab:margen-k-interno}). La mayor caída media de exactitud correspondió a Outex ($-0{,}44$ puntos). En una partición de Soil, la pérdida externa de macro-F1 fue de 0,51 puntos. Esta pérdida supera la tolerancia de 0,50 aplicada en entrenamiento.
@@ -734,16 +866,23 @@ La política por margen superó la exactitud esperada al azar en los seis conjun
 \section{Discusión y limitaciones}
 \label{sec:discusion}
 
+El tamaño de la concatenación depende de los datos de entrenamiento. Por ejemplo, la SVM seleccionó en promedio 4,40 bloques en FMD y 18 en Outex. El valor seis que maximiza la curva media de validación responde a otra pregunta. Esa curva compara un mismo tamaño en todos los conjuntos, mientras que la selección adaptativa permite un tamaño distinto por partición.
+
+La frecuencia de consulta ayuda a explicar el ahorro de bloques. La segunda etapa intervino en alrededor de una quinta parte de las imágenes de texturas y en cerca de cuatro a cinco de cada diez imágenes de glaucoma y toxoplasmosis. El tiempo también depende de qué extractores se activan. El caso de Soil muestra la influencia de una sola partición en el tiempo absoluto. Una sesión por familia de experimentos impide cuantificar la variación entre sesiones.
+
+Los resultados oculares describen clasificación de imágenes. La separación por paciente solo se pudo verificar en DeepDRiD. Los intervalos de esa prueba abarcan pérdidas y ganancias de exactitud. La comparación no demuestra equivalencia entre las rutas ni permite establecer utilidad clínica.
+
+\subsection{Alcance de los controles históricos de texturas}
 \begin{table}[pos=htbp]
 \centering\small
-\caption{Qué permite concluir cada comparación con SVM. Las diferencias de exactitud se expresan en puntos porcentuales (pp) respecto de la segunda alternativa. Cada conjunto tiene el mismo peso.}
+\caption{Qué permite concluir cada control histórico con SVM. Las diferencias de exactitud se expresan en puntos porcentuales (pp) respecto de la segunda alternativa. Cada conjunto tiene el mismo peso.}
 \label{tab:sintesis}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{.32\linewidth}p{.22\linewidth}p{.41\linewidth}@{}}
 \toprule
 Comparación & Resultado medio & Alcance \\
 \midrule
-Margen frente a uso directo con $k$ interno (Tabla~\ref{tab:margen-k-interno}) & $-0{,}014$ pp & De 6,38 a 2,09 bloques por imagen. Sin medición de latencia.\\
+Margen frente a uso directo con 21 candidatos (Tabla~\ref{tab:margen-k-interno}) & $-0{,}014$ pp & De 6,38 a 2,09 bloques por imagen. Sin medición de latencia.\\
 \addlinespace
 Cascada Top-4 frente a uso directo (Tabla~\ref{tab:rgb-independiente}) & $-73{,}29$\,\% de tiempo y $-0{,}0023$ pp & Medición por imagen en el equipo evaluado, con dos reajustes en Soil.\\
 \addlinespace
@@ -766,18 +905,18 @@ La posición de un descriptor en el ordenamiento individual tampoco indica cuán
 
 Entre las adaptaciones locales, la de Neshov obtuvo la mayor exactitud media en cada conjunto (Tabla~\ref{tab:adaptaciones}). Top-4 directo con SVM la superó en 42 de las 47 condiciones del panel en línea. Las cinco excepciones se dieron en Soil. En ese conjunto, solo Top-4 acertó en 139 observaciones. Solo la adaptación acertó en otras 113. Las 15 condiciones de Soil reutilizan imágenes con tres semillas. Por ello, estos recuentos son descriptivos. La comparación mantiene las imágenes de prueba. Los extractores y el clasificador, en cambio, son distintos. La diferencia no permite aislar el aporte de la concatenación de los bloques.
 
-El clasificador final compartido permite atribuir cada desacuerdo a una salida temprana. Sin embargo, este diseño no garantiza la independencia entre la ventaja del margen y el tamaño elegido. La selección interna evita el uso de la puntuación de prueba en la decisión del tamaño de cada partición. Esas particiones, sin embargo, ya se exploraron. Por ello, una evaluación en datos nuevos sigue pendiente. Esa evaluación requiere una regla especificada de antemano. La regla debe volver a estimar el orden dentro de cada pliegue interno.
+El clasificador final compartido permite atribuir los desacuerdos a salidas tempranas cuando las dos rutas usan los mismos vectores. Esta propiedad no elimina el posible sesgo de elegir cuatro tras observar la prueba. El protocolo adaptativo vuelve a estimar el orden dentro de cada pliegue y excluye la prueba al elegir $k$. Los resultados de texturas, glaucoma y toxoplasmosis siguen siendo retrospectivos. En DeepDRiD, las decisiones quedaron fijadas antes de consultar las etiquetas de la prueba reservada.
 
 \FloatBarrier
 
 \section{Conclusión}
 \label{sec:conclusion}
 
-La validación interna eligió tamaños distintos de cuatro en 25 de las 27 condiciones. En uso directo, su macro-F1 medio por conjunto fue del 93,32\,\%. La política por margen utilizó 2,09 bloques por imagen en promedio. Esta política aventajó al azar en 1,25 puntos de exactitud a igual número de consultas. La latencia de esta variante queda por medir.
+La concatenación adaptativa separa dos decisiones. La validación interna elige cuántos descriptores combinar según los datos de entrenamiento. El margen determina qué imágenes requieren esa combinación. En seis conjuntos de texturas, la cascada redujo el número medio de bloques de 10,90 a 3,08. La exactitud media disminuyó 0,15 puntos porcentuales antes del redondeo. A igual número de consultas, el margen superó al azar en los seis conjuntos.
 
-Con el cuarteto fijo elegido tras explorar la prueba, la cascada redujo el tiempo medio de clasificación en las 27 condiciones evaluadas. Con igual peso por conjunto, el ahorro fue del 73,29\,\%. La diferencia de exactitud frente al uso directo fue de $-0{,}0023$ puntos porcentuales. Con igual número de consultas, el margen superó al azar en los seis conjuntos de E1. La ventaja media de 1,66 puntos en E1 es exploratoria ($p_{\mathrm{Holm}}=0{,}125$ con cuatro contrastes).
+Los pilotos registraron tiempos medios menores en las nueve colecciones. La reducción fue del 73,8\,\% en texturas. Las diferencias entre los vectores medidos y los almacenados obligan a interpretar ese ahorro junto con la calidad de las llamadas cronometradas. En la prueba reservada de retinopatía diabética, la diferencia de exactitud varió según el clasificador. Una evaluación posterior deberá comprobar la estabilidad entre sesiones y la transferencia a nuevas poblaciones.
 
-La evidencia sobre qué descriptores combinar es menos concluyente. Con la validación interna de KTH-TIPS2-b agrupada por muestra física, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos (Tabla~\ref{tab:sintesis}). Una aplicación concreta de la cascada requiere fijar de antemano la pérdida de exactitud admisible y el plazo por imagen. Ambos valores deben comprobarse después en datos nuevos con el equipo de destino.
+En los controles históricos, la evidencia sobre qué descriptores combinar es menos concluyente. Con la validación interna de KTH-TIPS2-b agrupada por muestra física, la ventaja media del ordenamiento individual frente a la búsqueda secuencial bajó de 0,45 a 0,06 puntos (Tabla~\ref{tab:sintesis}). Una aplicación concreta de la cascada requiere fijar de antemano la pérdida de exactitud admisible y el plazo por imagen. Ambos valores deben comprobarse después en datos nuevos con el equipo de destino.
 
 \clearpage
 \appendix
@@ -1315,7 +1454,9 @@ La mayor pérdida con la SVM fija se produjo con la anulación de BEiTv2-B (16 a
 
 \section*{Disponibilidad de datos y código}
 
-\textbf{Selección interna.} El suplemento local de esta versión contiene la selección por partición, las curvas utilizadas y los programas para recalcular las tablas del análisis retrospectivo.
+\textbf{Selección adaptativa.} El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/topk_adaptativo}{material de verificación} reúne las curvas internas, los resultados por condición y las mediciones agregadas de los pilotos. Las colecciones oculares están disponibles en Harvard Dataverse y Zenodo \citep{kim2018hvd,parra2021ocular,deepdrid2023}.
+
+\textbf{Control de 21 candidatos.} El suplemento local de esta versión contiene la selección por partición, las curvas utilizadas y los programas para recalcular las tablas del análisis retrospectivo.
 
 \textbf{Datos y ejecución.} La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/5095398311a4759e05563f159bd7ebc6f0d828f4/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica los seis conjuntos. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/97e4a8a4fe3b551f529a6e1f8814f6125cccaf78}{repositorio del estudio inicial} incluye predicciones y registros de tiempo. El programa \nolinkurl{scripts/verify_topk_paper_evidence.py} recalcula las métricas y los costos proyectados de E1 y verifica el panel de 94 condiciones. La repetición de la inferencia requiere las imágenes, los pesos y el entorno de ejecución.
 

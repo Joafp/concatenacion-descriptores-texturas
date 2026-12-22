@@ -1,4 +1,5 @@
-# Concatenación Top-k de descriptores para clasificar texturas: uso directo y activación por margen
+# Concatenación adaptativa Top-k de descriptores y activación por margen en la clasificación de texturas e imágenes de fondo de ojo
+
 
 Tesis de grado de Carlos Ayala y Joaquín Delgado, Facultad Politécnica de la
 Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
@@ -6,6 +7,10 @@ Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
 ## Artículo para revisión y envío
 
 [Leer el artículo completo](carlos/main_topk_margen.pdf) · [Editar la fuente única](carlos/main.tex)
+
+[Resultados y verificación](docs/topk_adaptativo/README.md) · [Curvas de validación](docs/topk_adaptativo/curvas_medias.csv)
+
+La validación anidada selecciona el tamaño de la concatenación entre 22 descriptores. El margen decide si cada imagen requiere la representación conjunta. La sección 4 del artículo distingue las pruebas completas de los pilotos cronometrados y de los controles históricos.
 
 Las observaciones del tutor se incorporan en este mismo manuscrito. Los apéndices, las declaraciones y las referencias forman parte del artículo. Para compilar y empaquetar desde la raíz del repositorio, ejecutar
 
@@ -17,6 +22,8 @@ Las observaciones del tutor se incorporan en este mismo manuscrito. Los apéndic
     cp main.pdf main_topk_margen.pdf
     cd ..
     python3 scripts/package_topk_journal.py articulo.zip
+
+## Antecedentes del estudio de texturas
 
 La [tesis](paper/tesis.pdf) conserva su [propia fuente](paper/tesis.tex).
 
@@ -38,20 +45,9 @@ La [reconstrucción del entorno de julio](revision_20261216/entorno_julio/README
 descriptores de un ranking interno, y qué cambia al activar esa misma
 concatenación mediante el margen de un clasificador base?
 
-El trabajo trata cada extractor como un bloque completo. Compara, sin consultar
-el test durante la selección:
+El estudio principal comprende 89 condiciones. Cada pliegue interno vuelve a estimar el orden de los 22 bloques, incluidos los n-gramas RGB con SVD. El menor tamaño que maximiza el macro-F1 interno determina la entrada del clasificador conjunto. El margen se configura en entrenamiento. El estudio compara uso directo, activación por margen y, en texturas, activación aleatoria a igual número de consultas.
 
-1. el mejor descriptor individual;
-2. la concatenación completa de los 22 descriptores;
-3. Greedy Forward Selection (GFS);
-4. la mejor selección restringida a una familia representacional;
-5. la concatenación de los `k` descriptores individualmente más fuertes,
-   usando el mismo `k` de GFS.
-
-La métrica principal de reporte es **accuracy**; macro-F1, precisión y recall
-macro son complementarias. Los rankings y la selección histórica de ruta
-conservan su criterio macro-F1 OOF. La elección de Top-4 y el cambio de métrica
-son exploratorios, posteriores a observar resultados del benchmark.
+Los controles de texturas incluyen Individual, Completa-22, GFS y Top-k a igual tamaño que GFS. El cuarteto fijo surgió de la exploración de las pruebas y su comparación es exploratoria. El control anterior de 21 candidatos usa un orden fijo. Las métricas de estos protocolos se informan por separado.
 
 La tesis vigente está en [paper/tesis.pdf](paper/tesis.pdf), con fuente
 [paper/tesis.tex](paper/tesis.tex). El cierre E1/E2 contiene 27 condiciones en
@@ -80,11 +76,16 @@ condiciones), seguí [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) y
 | Dataset del análisis principal | Muestras | Clases | Protocolo externo |
 |---|---:|---:|---|
 | DTD | 5.640 | 47 | 10 splits oficiales |
-| FMD | 1.000 | 10 | 3 semillas × 5 folds agrupados |
+| FMD | 1.000 | 10 | 5 pliegues agrupados, semilla 42 |
 | CUReT | 5.612 | 61 | dos mitades complementarias de 46 condiciones |
 | Outex_TC_00013 color | 1.360 | 68 | 680 entrenamiento / 680 test oficiales |
-| Soil Original | 1.140 | 7 | 3 semillas × 5 folds agrupados |
+| Soil Original | 1.140 | 7 | 5 pliegues agrupados, semilla 42 |
 | KTH-TIPS2-b | 4.752 | 11 | cuatro particiones por muestra física |
+| Glaucoma | 1.536 | 3 | 3 semillas × 5 pliegues por clasificador |
+| Toxoplasmosis ocular | 411 | 4 | 3 semillas × 5 pliegues por clasificador |
+| DeepDRiD | 2.000 | 2 | prueba C de 400 imágenes de 100 pacientes |
+
+Las 27 condiciones de texturas usan SVM. Las 62 oculares usan SVM y ResMLP. Solo DeepDRiD tiene separación verificada por paciente. El barrido histórico de 47 condiciones de texturas añade dos semillas en FMD y Soil.
 
 VisTex Reference-12 se conserva como análisis auxiliar; no entra en los contrastes principales.
 
@@ -165,11 +166,6 @@ con `scripts/build_primary22_beitv2_paper.py`; ver
 
 ## Estado
 
-Panel local 94/94 y cierre E1/E2 27/27 auditados. Las reservas de procedencia,
-fidelidad y no convergencia permanecen identificadas; cerrar cobertura no las
-elimina. La revisión editorial aplicada no constituye aprobación universitaria.
-Latencia online de las nuevas políticas y el control específico Top-4 más
-N-gramas siguen pendientes. No repetir paneles cerrados ni fallos científicos
-para recuperar un porcentaje. Todavía falta depositar una versión archivada
-e inmutable. Los runtimes efectivos se identifican por manifiesto; la sección
-de entorno anterior corresponde al protocolo histórico.
+Las pruebas de selección adaptativa cubren 89 condiciones. Los tres pilotos de latencia cubren 64 pares de llamadas por condición en una sesión por familia. La fidelidad de algunos descriptores y la estabilidad entre sesiones siguen en revisión. El material publicado permite verificar los agregados. El depósito inmutable sigue pendiente.
+
+El panel histórico de 94 condiciones y la evaluación de E1/E2 en 27 particiones conservan sus propios protocolos y limitaciones. La revisión del manuscrito no constituye aprobación universitaria.
