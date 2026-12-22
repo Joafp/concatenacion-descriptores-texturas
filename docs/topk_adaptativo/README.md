@@ -1,6 +1,8 @@
 # Verificación del estudio de concatenación adaptativa
 
-El [artículo](../../carlos/main_topk_margen.pdf) distingue la selección por partición, la evaluación externa y la medición de tiempo. Estos archivos corresponden al protocolo de 22 candidatos de la metodología 1.4. El control de 21 candidatos y el cuarteto histórico se presentan aparte en el manuscrito.
+La [edición breve](../../carlos/articulo_breve.pdf) distingue la selección por partición, la evaluación externa y la medición de tiempo. Estos archivos corresponden al protocolo de 22 candidatos de la metodología 1.4. La versión ampliada documenta el control de 21 candidatos y el origen del cuarteto histórico.
+
+La numeración de la tabla siguiente corresponde a la [versión ampliada](../../carlos/main_topk_margen.pdf). En la edición breve, la Figura 3 muestra las curvas y la Tabla 1 recoge el control histórico de 47 condiciones. Las Tablas 2, 3 y 4 presentan la selección adaptativa, el control aleatorio y la latencia. La sección 4.4 presenta los intervalos de DeepDRiD.
 
 ## Cómo comprobar las cifras
 

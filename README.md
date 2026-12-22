@@ -6,13 +6,27 @@ Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
 
 ## Artículo para revisión y envío
 
-[Leer el artículo completo](carlos/main_topk_margen.pdf) · [Editar la fuente única](carlos/main.tex)
+**[Leer la edición breve de 12 páginas](carlos/articulo_breve.pdf)** · [Fuente de la edición breve](carlos/articulo_breve.tex)
+
+[Consultar la versión ampliada de 36 páginas](carlos/main_topk_margen.pdf) · [Fuente de la versión ampliada](carlos/main.tex)
+
+Las dos ediciones describen el mismo estudio. La breve reúne los resultados centrales y un apéndice de descriptores. La ampliada conserva los controles históricos, las réplicas, el análisis por clase y la auditoría de extracción. Las fuentes comparten la bibliografía y las figuras. Los cambios de texto en una edición no se propagan automáticamente a la otra.
 
 [Resultados y verificación](docs/topk_adaptativo/README.md) · [Curvas de validación](docs/topk_adaptativo/curvas_medias.csv)
 
-La validación anidada selecciona el tamaño de la concatenación entre 22 descriptores. El margen decide si cada imagen requiere la representación conjunta. La sección 4 del artículo distingue las pruebas completas de los pilotos cronometrados y de los controles históricos.
+La validación anidada selecciona el tamaño de la concatenación entre 22 descriptores. El margen decide si cada imagen requiere la representación conjunta. La sección 4 distingue los resultados de prueba de los pilotos cronometrados y los controles históricos.
 
-Las observaciones del tutor se incorporan en este mismo manuscrito. Los apéndices, las declaraciones y las referencias forman parte del artículo. Para compilar y empaquetar desde la raíz del repositorio, ejecutar
+### Compilar y empaquetar la edición breve
+
+    cd carlos
+    pdflatex -halt-on-error articulo_breve.tex
+    bibtex articulo_breve
+    pdflatex -halt-on-error articulo_breve.tex
+    pdflatex -halt-on-error articulo_breve.tex
+    cd ..
+    python3 scripts/package_topk_journal.py --breve articulo_breve.zip
+
+### Compilar y empaquetar la versión ampliada
 
     cd carlos
     pdflatex -halt-on-error main.tex
