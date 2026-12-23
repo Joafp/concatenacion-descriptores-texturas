@@ -36,7 +36,8 @@ def main():
         *(p.relative_to(CARLOS).as_posix() for p in sorted((CARLOS / "thumbnails").glob("*.jpeg"))),
     ]
     files = {name: (CARLOS / name).read_bytes() for name in assets}
-    files["README.md"] = README.replace("main_topk_margen.pdf", pdf).replace("main.tex", source).replace("bibtex main", "bibtex " + stem).encode("utf-8")
+    header = README.replace(" e imágenes de fondo de ojo", "") if args.breve else README
+    files["README.md"] = header.replace("main_topk_margen.pdf", pdf).replace("main.tex", source).replace("bibtex main", "bibtex " + stem).encode("utf-8")
     hashes = {name: sha256(content).hexdigest() for name, content in sorted(files.items())}
     files["SHA256SUMS.json"] = (dumps(hashes, indent=2) + "\n").encode("utf-8")
     with ZipFile(args.output, "x", compression=ZIP_DEFLATED) as archive:

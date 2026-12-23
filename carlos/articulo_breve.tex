@@ -104,7 +104,7 @@
 \shorttitle{Concatenación Top-$k$: uso directo y activación por margen}
 \shortauthors{C. Ayala y J. Delgado}
 
-\title[mode=title]{Concatenación adaptativa \texorpdfstring{Top-$k$}{Top-k} con activación por margen para clasificar texturas e imágenes de fondo de ojo}
+\title[mode=title]{Concatenación adaptativa \texorpdfstring{Top-$k$}{Top-k} con activación por margen para clasificar texturas}
 
 \tnotemark[1]
 \tnotetext[1]{Tesis de grado, Facultad Politécnica, Universidad Nacional de Asunción.}
@@ -131,11 +131,11 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-La concatenación de descriptores permite reunir información complementaria de una imagen, pero cada extracción adicional aumenta el tiempo de clasificación. Este estudio evalúa dos decisiones. La validación anidada determina cuántos de 22 descriptores combinar en cada partición de entrenamiento. El margen entre las dos puntuaciones más altas de un clasificador inicial determina qué imágenes requieren esa combinación. La comparación abarca seis conjuntos de texturas y tres de fondo de ojo. En texturas, la activación por margen redujo el número medio de bloques calculados por imagen de 10,90 a 3,08 respecto del uso directo. La exactitud pasó del 94,86 al 94,72\,\%. A igual número de consultas, la selección por margen superó en 1,94 puntos porcentuales la exactitud esperada de una selección aleatoria. En la prueba de retinopatía diabética con separación por paciente, la diferencia de exactitud cambió de signo según el clasificador. Ambos intervalos de confianza del 95\,\% incluyeron el cero. En pilotos de 64 imágenes por condición, el tiempo medio por imagen disminuyó un 73,8\,\% en texturas y entre un 48,2 y un 72,9\,\% en los conjuntos oculares. El análisis incluye la exactitud de las propias llamadas cronometradas porque algunas representaciones difirieron de las almacenadas.
+La concatenación de descriptores reúne información complementaria de una textura, pero cada extracción adicional aumenta el tiempo de clasificación. Este trabajo estudia cuántos descriptores combinar y cuándo conviene calcularlos para una imagen. La validación anidada ordena 22 descriptores y elige el tamaño de la concatenación según el macro-F1. La ruta directa utiliza esa representación en todas las imágenes. La cascada comienza con un descriptor y consulta el mismo clasificador conjunto cuando el margen entre las dos puntuaciones más altas es pequeño. En 27 particiones de seis conjuntos de texturas, la cascada redujo de 10,90 a 3,08 el número medio de bloques calculados por imagen. La exactitud media por conjunto pasó del 94,86 al 94,72\,\%. A igual número de consultas, la activación por margen superó en 1,94 puntos porcentuales la exactitud esperada de una selección aleatoria. En un piloto de 64 imágenes por partición, el tiempo medio disminuyó de 1.567,4 a 411,4 ms por imagen (73,8\,\%). Algunas representaciones difirieron de las almacenadas. La exactitud de las propias llamadas cronometradas pasó del 93,23 al 92,71\,\%. Estos resultados muestran el ahorro observado en el equipo evaluado y la importancia de medir la calidad junto con el tiempo de respuesta.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
-clasificación de texturas \sep fondo de ojo \sep fusión de descriptores \sep Top-$k$ \sep inferencia condicional \sep latencia
+clasificación de texturas \sep fusión de descriptores \sep Top-$k$ \sep inferencia condicional \sep latencia
 \end{keywords}
 
 \hfuzz=.25\textwidth
@@ -161,7 +161,7 @@ Una selección fija todavía puede exigir extracciones innecesarias en imágenes
 
 Este trabajo compara el uso directo de una concatenación con su activación por margen. La validación anidada elige el tamaño en cada entrenamiento. La cascada empieza con un descriptor. Cuando las dos clases mejor puntuadas tienen valores próximos, la cascada completa la representación y consulta el mismo clasificador que la ruta directa. En los demás casos conserva la predicción inicial.
 
-El estudio abarca seis conjuntos de texturas y tres colecciones de fondo de ojo. La comparación con una selección aleatoria a igual número de consultas permite estimar qué aporta el margen. Las mediciones por imagen permiten comprobar si una reducción en la cantidad de bloques se traduce en un menor tiempo de respuesta.
+El estudio abarca seis conjuntos de texturas. La comparación con una selección aleatoria a igual número de consultas permite estimar qué aporta el margen. Las mediciones por imagen permiten comprobar si una reducción en la cantidad de bloques se traduce en un menor tiempo de respuesta.
 
 
 \section{Método de concatenación y activación por margen}
@@ -255,17 +255,11 @@ Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2
 
 La ruta elegida minimiza el número medio de bloques entre las alternativas admisibles y el uso directo. El primer desempate favorece el uso directo. Entre cascadas empatadas, el mayor macro-F1 interno tiene prioridad y después rige el orden predefinido de candidatos. El entrenamiento externo completo determina el orden final antes de evaluar la prueba. Las dos rutas comparten la misma instancia del clasificador conjunto.
 
-El análisis de texturas emplea una SVM lineal en CPU y 27 particiones externas, con semilla 42 en las divisiones aleatorias. FMD y Soil aportan cinco particiones cada uno, Outex una, KTH-TIPS2-b cuatro, CUReT dos y DTD diez. El análisis ocular emplea SVM lineal con clases balanceadas ($C=1$, cuML) y ResMLP en GPU. Cada combinación de conjunto, clasificador, semilla y partición externa constituye una condición. El procedimiento de selección excluye la prueba externa, aunque los resultados de texturas, glaucoma y toxoplasmosis ya se habían observado en estudios previos del proyecto.
-
-\subsection{Extensión a imágenes de fondo de ojo}
-Para glaucoma \citep{kim2018hvd} conservamos 1.536 imágenes de tres clases (784 controles, 285 casos tempranos y 467 avanzados) tras excluir cuatro pares de archivos idénticos con etiquetas incompatibles. Para toxoplasmosis ocular \citep{parra2021ocular} emparejamos 411 imágenes con su etiqueta (132 sanas, 34 activas, 188 inactivas y 57 con lesiones activas e inactivas). En cada colección utilizamos cinco pliegues externos estratificados con las semillas 42, 123 y 2026. La huella digital permite agrupar los archivos idénticos. Los manifiestos no permitieron verificar la separación por paciente, por lo que estas estimaciones se refieren a imágenes.
-
-En DeepDRiD \citep{deepdrid2023} utilizamos las 2.000 fotografías convencionales de 500 pacientes. Cada paciente aporta dos vistas de cada ojo. La tarea binaria distingue el grado 0 de los grados 1 a 4 según la etiqueta del ojo correspondiente. Las particiones oficiales A, B y C contienen 300, 100 y 100 pacientes distintos. En A usamos cuatro pliegues internos agrupados por paciente. En 11 vistas con discordancia entre el sufijo y la columna de lateralidad usamos la única columna de grado completa. El análisis incluye las imágenes de calidad baja con grado disponible. B no intervino en la elección de parámetros. Las selecciones estáticas y anidadas de ambos clasificadores quedaron fijadas antes de consultar las etiquetas de C. Esta prueba contiene 200 imágenes por categoría. La evaluación de C utilizó una única semilla (42).
-
+El análisis de texturas emplea una SVM lineal en CPU y 27 particiones externas, con semilla 42 en las divisiones aleatorias. FMD y Soil aportan cinco particiones cada uno, Outex una, KTH-TIPS2-b cuatro, CUReT dos y DTD diez. Cada partición externa constituye una condición de evaluación. Las 27 pruebas reúnen 31.984 observaciones. Algunas imágenes aparecen en varias particiones.
 \subsection{Estimación de calidad y tiempo en el protocolo principal}
-Las métricas de prueba se promedian dentro de cada combinación de conjunto y clasificador. Para resumir la calidad en texturas, cada conjunto recibe el mismo peso. El análisis de DeepDRiD estima intervalos percentiles del 95\,\% para las diferencias pareadas mediante 2.000 remuestreos con reemplazo de los 100 pacientes de prueba (semilla 20261222), manteniendo juntas las cuatro vistas y ambas predicciones. En las demás colecciones el estudio presenta diferencias descriptivas, dada la reutilización de imágenes entre particiones o la falta de identificadores de paciente.
+La calidad de cada ruta se calcula primero por partición. El promedio de las particiones de cada conjunto recibe el mismo peso en la media de los seis conjuntos. Así, las diez particiones de DTD no dominan el resultado frente a la única partición de Outex. Las diferencias son descriptivas porque varias particiones comparten imágenes.
 
-Cada piloto abarca una sesión por familia de experimentos. La muestra incluye 64 imágenes de prueba por condición mediante un orden determinista de identificadores basado en SHA-256, sin utilizar etiquetas ni predicciones. El piloto reajusta los clasificadores a partir de la selección fijada y mide ambas rutas desde la lectura de una imagen hasta la predicción en un equipo con una RTX 4060. Cada llamada aporta tanto la clase como el tiempo. El ahorro relativo se calcula como $100(1-\bar t_{\mathrm{C}}/\bar t_{\mathrm{D}})$ a partir de las medias de las condiciones incluidas. En cada ruta la auditoría compara los bloques extraídos con los almacenados y registra por separado cada similitud coseno inferior a 0,999. Un par queda afectado si falla al menos una de las dos rutas.
+El piloto de latencia se realizó en una sesión. La muestra incluye 64 imágenes de prueba por condición mediante un orden determinista de identificadores basado en SHA-256, sin utilizar etiquetas ni predicciones. El piloto reajusta los clasificadores a partir de la selección fijada y mide ambas rutas desde la lectura de una imagen hasta la predicción en un equipo con una RTX 4060. Cada llamada aporta tanto la clase como el tiempo. El ahorro relativo se calcula como $100(1-\bar t_{\mathrm{C}}/\bar t_{\mathrm{D}})$ a partir de las medias de las condiciones incluidas. En cada ruta la auditoría compara los bloques extraídos con los almacenados y registra por separado cada similitud coseno inferior a 0,999. Un par queda afectado si falla al menos una de las dos rutas.
 
 Las rutas reciben una imagen por llamada. La carga de los modelos y el calentamiento con cinco imágenes de entrenamiento quedan fuera del intervalo cronometrado. El promedio de tiempo de texturas asigna el mismo peso a cada una de las 27 condiciones. El promedio de calidad en la prueba completa asigna el mismo peso a cada uno de los seis conjuntos.
 
@@ -277,7 +271,7 @@ Cada condición combina una partición externa y una configuración de evaluaci�
 
 El estudio incluye un control estático de 47 condiciones por clasificador para distinguir el efecto del orden del efecto del tamaño. La comparación entre Top-$k$ y GFS utiliza el tamaño elegido por GFS en cada partición. El cuarteto fijo procede de una exploración anterior de la exactitud en prueba y se conserva como referencia exploratoria. Solo la evaluación adaptativa vuelve a estimar el orden en los subpliegues antes de comparar tamaños.
 
-La SVM emplea $C=1$ y ponderación balanceada. En texturas, la implementación de scikit-learn admite hasta 10.000 iteraciones. En glaucoma y toxoplasmosis, la SVM de cuML usa regularización $L_2$, pérdida cuadrática \emph{hinge}, tolerancia $10^{-4}$ y hasta 1.000 iteraciones. ResMLP utiliza una capa oculta de 256 unidades y tres bloques residuales. El ajuste con AdamW emplea una tasa de $10^{-3}$, decaimiento de $10^{-4}$, lotes de 256 y hasta 100 épocas con paciencia de diez.
+La evaluación principal utiliza la SVM lineal de scikit-learn con $C=1$, ponderación balanceada y un máximo de 10.000 iteraciones. El control estático incluye además ResMLP, con 256 unidades y tres bloques residuales. Su ajuste con AdamW emplea una tasa de $10^{-3}$, decaimiento de $10^{-4}$, lotes de 256 y hasta 100 épocas con paciencia de diez.
 
 La exactitud es la fracción de imágenes bien clasificadas. El macro-F1 promedia los valores F1 de las clases con igual peso. La exactitud se informa en porcentaje y las diferencias se calculan antes del redondeo.
 
@@ -288,7 +282,7 @@ La exactitud es la fracción de imágenes bien clasificadas. El macro-F1 promedi
 \subsection{¿Cuántos descriptores conviene combinar?}
 En texturas, la ganancia media de macro-F1 en validación se redujo a 0,02 puntos porcentuales al pasar de cuatro a cinco descriptores, pero volvió a subir a 0,22 puntos al añadir el sexto (Figura~\ref{fig:curva-interna}). La curva media alcanzó su máximo con seis bloques (92,16\,\%), frente al 91,92\,\% con cuatro. El primer descenso de la media se produjo al añadir el séptimo bloque.
 
-En siete de las 27 particiones, el primer descenso se produjo al pasar de cuatro a cinco bloques. Solo en dos de esas siete la validación eligió cuatro al comparar los 22 tamaños. En total, el procedimiento eligió cuatro en tres particiones de texturas y en una de las 62 condiciones de fondo de ojo. Por tanto, detenerse en el primer descenso puede descartar mejoras posteriores. Para la prueba externa conservamos el tamaño elegido en cada partición, con independencia del máximo de la curva media.
+En siete de las 27 particiones, el primer descenso se produjo al pasar de cuatro a cinco bloques. Solo en dos de esas siete la validación eligió cuatro al comparar los 22 tamaños. En total, el procedimiento eligió cuatro en tres de las 27 particiones. Por tanto, detenerse en el primer descenso puede descartar mejoras posteriores. Para la prueba externa conservamos el tamaño elegido en cada partición, con independencia del máximo de la curva media.
 
 \begin{figure}[pos=htbp]
 \centering
@@ -343,29 +337,23 @@ La selección por margen superó la esperanza aleatoria en los seis conjuntos de
 
 \begin{table}[pos=htbp]
 \centering\small
-\caption{Prueba externa con selección anidada de 22 candidatos. Cada fila promedia $n$ condiciones. D y C indican ruta directa y cascada. $k$ es el número medio de bloques de D, $B$ el de C y $Q$ el porcentaje de consultas. La exactitud se expresa en porcentaje.}
+\caption{Prueba externa de la SVM con selección anidada de 22 candidatos. Cada conjunto aporta $n$ particiones. D y C indican ruta directa y cascada. $k$ es el número medio de bloques de D, $B$ el de C y $Q$ el porcentaje de consultas. La exactitud se expresa en porcentaje. La última fila da igual peso a cada conjunto.}
 \label{tab:rank22}
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
- & & & \multicolumn{2}{c}{Exactitud} & \multicolumn{2}{c}{Macro-F1} & \multicolumn{3}{c}{Adquisición}\\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-10}
-Conjunto & Modelo & $n$ & D & C & D & C & $k$ & $B$ & $Q$ \\
+ & & \multicolumn{2}{c}{Exactitud} & \multicolumn{2}{c}{Macro-F1} & \multicolumn{3}{c}{Adquisición}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-9}
+Conjunto & $n$ & D & C & D & C & $k$ & $B$ & $Q$ \\
 \midrule
-FMD & SVM & 5 & 97,70 & 97,80 & 0,9769 & 0,9779 & 4,40 & 1,71 & 20,7 \\
-Soil & SVM & 5 & 93,07 & 93,07 & 0,8862 & 0,8838 & 11,40 & 3,35 & 23,2 \\
-Outex & SVM & 1 & 96,47 & 95,88 & 0,9645 & 0,9587 & 18,00 & 4,38 & 19,9 \\
-KTH-TIPS2-b & SVM & 4 & 94,89 & 94,49 & 0,9454 & 0,9418 & 8,50 & 2,61 & 22,5 \\
-CUReT & SVM & 2 & 99,88 & 99,86 & 0,9988 & 0,9986 & 14,50 & 3,72 & 19,5 \\
-DTD & SVM & 10 & 87,17 & 87,20 & 0,8705 & 0,8703 & 8,60 & 2,74 & 23,0 \\
+FMD & 5 & 97,70 & 97,80 & 0,9769 & 0,9779 & 4,40 & 1,71 & 20,7 \\
+Soil & 5 & 93,07 & 93,07 & 0,8862 & 0,8838 & 11,40 & 3,35 & 23,2 \\
+Outex & 1 & 96,47 & 95,88 & 0,9645 & 0,9587 & 18,00 & 4,38 & 19,9 \\
+KTH-TIPS2-b & 4 & 94,89 & 94,49 & 0,9454 & 0,9418 & 8,50 & 2,61 & 22,5 \\
+CUReT & 2 & 99,88 & 99,86 & 0,9988 & 0,9986 & 14,50 & 3,72 & 19,5 \\
+DTD & 10 & 87,17 & 87,20 & 0,8705 & 0,8703 & 8,60 & 2,74 & 23,0 \\
 \midrule
-Glaucoma & SVM & 15 & 85,55 & 84,98 & 0,8227 & 0,8172 & 15,73 & 8,57 & 51,5 \\
-Glaucoma & ResMLP & 15 & 84,74 & 84,16 & 0,8067 & 0,7979 & 18,33 & 7,87 & 38,7 \\
-Toxoplasmosis & SVM & 15 & 81,84 & 81,19 & 0,7442 & 0,7313 & 12,53 & 6,88 & 49,3 \\
-Toxoplasmosis & ResMLP & 15 & 80,38 & 81,18 & 0,7166 & 0,7211 & 13,93 & 7,09 & 45,6 \\
-\midrule
-DeepDRiD & SVM & 1 & 88,75 & 88,00 & 0,8874 & 0,8797 & 6,00 & 1,86 & 17,3 \\
-DeepDRiD & ResMLP & 1 & 85,75 & 87,00 & 0,8567 & 0,8698 & 11,00 & 2,18 & 11,8 \\
+Media & 27 & 94,86 & 94,72 & 0,9404 & 0,9385 & 10,90 & 3,08 & 21,5 \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -391,51 +379,38 @@ Media & 92,77 & 94,72 & +1,94\\
 \end{table}
 
 
-En glaucoma y toxoplasmosis ocular, la frecuencia de consulta varió entre el 38,7 y el 51,5\,\% de los casos, según el conjunto y el clasificador. Entre estas cuatro combinaciones, la mayor pérdida de macro-F1 correspondió a la SVM en toxoplasmosis (0,7442 frente a 0,7313). En ese mismo conjunto, ResMLP mejoró de 0,7166 a 0,7211. El criterio de admisión de la cascada limita la pérdida en validación interna, pero la caída en la prueba externa puede superar ese límite.
-
-\subsection{Prueba reservada de retinopatía diabética}
-En las 400 imágenes de Set-C, la cascada SVM corrigió dos errores del uso directo y perdió cinco aciertos. Con ResMLP corrigió 18 errores y perdió 13 aciertos. La diferencia de exactitud entre cascada y uso directo fue de $-0{,}75$ puntos porcentuales con SVM (IC del 95\,\% por paciente de $-2{,}50$ a $0{,}75$) y de $+1{,}25$ con ResMLP (de $-1{,}50$ a $4{,}25$). Ambos intervalos incluyen el cero. Los datos son compatibles tanto con una pérdida como con una ganancia de exactitud.
-
-En la misma prueba, la SVM con un solo descriptor alcanzó el 88,00\,\% de exactitud. La SVM con los 22 descriptores obtuvo el 87,00\,\% y el cuarteto fijo, el 89,00\,\%. Con ResMLP, los valores correspondientes fueron 84,50, 87,00 y 81,75\,\%. La selección anidada eligió seis bloques para la SVM y once para ResMLP antes de abrir la prueba.
-
 \subsection{¿Cuánto tiempo se ahorra por imagen?}\label{sec:rankpilot}
-Los tres pilotos sumaron 5.696 pares de llamadas. En texturas, la media de las 27 condiciones pasó de 1.567,4 a 411,4 ms por imagen (73,8\,\% de ahorro). Una partición de Soil seleccionó 20 bloques y requirió 20.215 ms por imagen en la ruta directa. Al excluirla solo para medir su influencia, la media directa bajó a 850 ms y el ahorro relativo fue del 73,3\,\%. Esa partición explica buena parte del tiempo absoluto, pero apenas modifica el ahorro relativo.
+El piloto reunió 1.728 pares de llamadas. La media de las 27 condiciones pasó de 1.567,4 a 411,4 ms por imagen (73,8\,\% de ahorro). Una partición de Soil seleccionó 20 bloques y requirió 20.215 ms por imagen en la ruta directa. Al excluirla solo para medir su influencia, la media directa bajó a 850 ms y el ahorro relativo fue del 73,3\,\%. Esa partición explica buena parte del tiempo absoluto, pero apenas modifica el ahorro relativo.
 
 \begin{table}[pos=htbp]
 \centering\small
-\caption{Pilotos de latencia con 64 pares por condición. Tiempos medios en milisegundos y exactitud (\%) de las mismas llamadas. El ahorro (\%) se calcula con el cociente de las medias. Las rutas D y C corresponden al uso directo y a la cascada.}
+\caption{Piloto de latencia de la SVM con 64 pares por condición. Tiempos medios en milisegundos y exactitud (\%) de las mismas llamadas. El ahorro (\%) se calcula con el cociente de las medias. Las rutas D y C corresponden al uso directo y a la cascada. La media pondera cada conjunto por su número de particiones.}
 \label{tab:rankpilot}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
- & & \multicolumn{2}{c}{Tiempo} & & \multicolumn{2}{c}{Exactitud}\\
-\cmidrule(lr){3-4}\cmidrule(l){6-7}
-Conjunto & Modelo & D & C & Ahorro & D & C\\
+ & \multicolumn{2}{c}{Tiempo} & & \multicolumn{2}{c}{Exactitud}\\
+\cmidrule(lr){2-3}\cmidrule(l){5-6}
+Conjunto & D & C & Ahorro & D & C\\
 \midrule
-FMD & SVM & 304,2 & 75,3 & 75,3 & 98,13 & 98,44 \\
-Soil & SVM & 6617,1 & 1725,4 & 73,9 & 93,13 & 92,50 \\
-Outex & SVM & 675,3 & 154,3 & 77,2 & 92,19 & 90,63 \\
-KTH-TIPS2-b & SVM & 419,3 & 127,3 & 69,6 & 92,97 & 92,97 \\
-CUReT & SVM & 576,5 & 126,3 & 78,1 & 100,00 & 100,00 \\
-DTD & SVM & 420,7 & 118,9 & 71,7 & 89,69 & 88,59 \\
+FMD & 304,2 & 75,3 & 75,3 & 98,13 & 98,44 \\
+Soil & 6617,1 & 1725,4 & 73,9 & 93,13 & 92,50 \\
+Outex & 675,3 & 154,3 & 77,2 & 92,19 & 90,63 \\
+KTH-TIPS2-b & 419,3 & 127,3 & 69,6 & 92,97 & 92,97 \\
+CUReT & 576,5 & 126,3 & 78,1 & 100,00 & 100,00 \\
+DTD & 420,7 & 118,9 & 71,7 & 89,69 & 88,59 \\
 \midrule
-Glaucoma & SVM & 2668,4 & 1375,8 & 48,4 & 84,69 & 84,27 \\
-Glaucoma & ResMLP & 803,5 & 351,6 & 56,2 & 83,13 & 83,23 \\
-Toxoplasmosis & SVM & 3813,9 & 1956,1 & 48,7 & 82,71 & 82,19 \\
-Toxoplasmosis & ResMLP & 5025,0 & 2604,6 & 48,2 & 80,83 & 81,77 \\
-\midrule
-DeepDRiD & SVM & 338,9 & 99,6 & 70,6 & 82,81 & 84,38 \\
-DeepDRiD & ResMLP & 703,8 & 190,7 & 72,9 & 85,94 & 81,25 \\
+Media & 1.567,4 & 411,4 & 73,8 & 93,23 & 92,71\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-En DeepDRiD, la SVM tardó 338,9 ms por imagen en la ruta directa y 99,6 ms en cascada. Con ResMLP, la cascada fue más rápida, pero en las 64 imágenes cronometradas su exactitud fue inferior a la directa (Tabla~\ref{tab:rankpilot}). En las 400 imágenes de la prueba se observó la dirección opuesta. El resultado de la muestra cronometrada describe las llamadas que se midieron y no reemplaza la estimación de calidad de la prueba completa.
+La reducción del tiempo medio varió del 69,6\,\% en KTH-TIPS2-b al 78,1\,\% en CUReT. En Outex, la cascada redujo el tiempo un 77,2\,\% y perdió un acierto entre las 64 imágenes medidas. Las cifras del piloto describen la muestra cronometrada. La prueba completa de la Tabla~\ref{tab:rank22} incluye más imágenes y da el mismo peso a cada conjunto.
 
-La comparación con los vectores almacenados identificó dos fuentes de incertidumbre. En el autoencoder enmascarado (MAE), 3.479 de 3.492 comparaciones quedaron por debajo del umbral de similitud de 0,999. El enmascaramiento aleatorio durante la inferencia puede contribuir a esa variación.
+La comparación con los vectores almacenados identificó dos fuentes de incertidumbre. En el autoencoder enmascarado (MAE), 454 de 465 comparaciones quedaron por debajo del umbral de similitud de 0,999. El enmascaramiento aleatorio durante la inferencia puede contribuir a esa variación.
 
 Las otras 633 discrepancias se concentraron en 323 pares de texturas. ViT y DeiT presentaron diferencias en Soil y Outex, y DINOv2-L en tres imágenes de DTD. La Tabla~\ref{tab:rankpilot} conserva todas las llamadas. Como análisis de sensibilidad, la exclusión de los 323 pares cambió la exactitud del piloto de texturas del 93,23 al 93,10\,\% en la ruta directa y del 92,71 al 92,67\,\% en la cascada.
 
-Respecto de las predicciones archivadas, al menos una ruta cambió de clase en nueve pares de texturas, 36 de glaucoma y toxoplasmosis y uno de DeepDRiD. En glaucoma y toxoplasmosis, seis de los 36 pares discordantes no utilizaron MAE. Al reajustar los clasificadores sobre vectores almacenados también se observaron discrepancias. Por tanto, atribuir todos los cambios al extractor sobrestimaría su efecto.
+En nueve de los 1.728 pares, al menos una ruta produjo una clase distinta de la archivada. El reajuste de los clasificadores y las diferencias entre representaciones impiden atribuir todos los cambios a un único componente.
 
 \FloatBarrier
 
@@ -444,34 +419,31 @@ Respecto de las predicciones archivadas, al menos una ruta cambió de clase en n
 
 El tamaño de la concatenación varió entre particiones y conjuntos. Por ejemplo, la SVM seleccionó en promedio 4,40 bloques en FMD y 18 en Outex. El valor seis que maximiza la curva media de validación responde a otra pregunta. Esa curva compara un mismo tamaño en todos los conjuntos, mientras que la selección adaptativa permite un tamaño distinto por partición.
 
-La frecuencia de consulta ayuda a explicar el ahorro de bloques. La segunda etapa intervino en alrededor de una quinta parte de las imágenes de texturas y en cerca de cuatro a cinco de cada diez imágenes de glaucoma y toxoplasmosis. El tiempo también depende de qué extractores se activan. El caso de Soil muestra la influencia de una sola partición en el tiempo absoluto. Una sesión por familia de experimentos impide cuantificar la variación entre sesiones.
-
-Los resultados oculares describen clasificación de imágenes. La separación por paciente solo se pudo verificar en DeepDRiD. Los intervalos de esa prueba abarcan pérdidas y ganancias de exactitud. La comparación no demuestra equivalencia entre las rutas ni permite establecer utilidad clínica.
-
+La cascada consultó el clasificador conjunto en alrededor de una de cada cinco imágenes. El tiempo también depende de qué extractores se activan. El primer pliegue de Soil muestra cuánto puede influir una sola partición en el tiempo absoluto. Una única sesión impide estimar la variación entre sesiones.
 
 La diferencia entre el margen y el azar responde a una pregunta distinta de la comparación con el uso directo. En Outex, el margen superó al azar en 5,19 puntos porcentuales y, a la vez, perdió 0,59 puntos frente al uso directo. La regla identificó imágenes que se beneficiaban de la segunda etapa, aunque dejó sin consultar otras que el clasificador conjunto habría corregido.
 
-El límite de 0,005 en macro-F1 se aplica a la validación interna. En la prueba de toxoplasmosis, la SVM perdió 0,0129 de macro-F1. Por ello, una aplicación con una tolerancia estricta requiere evaluar ese límite en datos independientes.
+El límite de 0,005 en macro-F1 se aplica a la validación interna. En la prueba de Outex, el macro-F1 pasó de 0,9645 a 0,9587, una caída superior a esa tolerancia. Una aplicación con una exigencia estricta de calidad requiere comprobarla en datos independientes.
 
-La selección de $k$ excluyó la prueba externa de cada partición. Sin embargo, el desarrollo del método ya había incluido análisis de texturas, glaucoma y toxoplasmosis. Las comparaciones en esos conjuntos son retrospectivas. En DeepDRiD, las decisiones quedaron fijadas antes de consultar las etiquetas de la prueba reservada.
+La selección de $k$ excluyó la prueba externa de cada partición. Los seis conjuntos ya se habían explorado durante el desarrollo del método. Por ello, el estudio sigue siendo retrospectivo. La evaluación en nuevos materiales y condiciones de captura permitiría estudiar su generalización.
 
 \section{Conclusión}
 \label{sec:conclusion}
 
 La concatenación adaptativa separa dos decisiones. La validación interna elige cuántos descriptores combinar según los datos de entrenamiento. El margen determina qué imágenes requieren esa combinación. En seis conjuntos de texturas, la cascada redujo el número medio de bloques de 10,90 a 3,08. La exactitud media disminuyó 0,15 puntos porcentuales antes del redondeo. A igual número de consultas, el margen superó al azar en los seis conjuntos.
 
-Los pilotos registraron tiempos medios menores en las nueve colecciones. La reducción fue del 73,8\,\% en texturas. Las diferencias entre los vectores medidos y los almacenados obligan a interpretar ese ahorro junto con la calidad de las llamadas cronometradas. En la prueba reservada de retinopatía diabética, la diferencia de exactitud varió según el clasificador. Una evaluación posterior deberá comprobar la estabilidad entre sesiones y la transferencia a nuevas poblaciones.
+En el piloto de latencia, la cascada redujo el tiempo medio un 73,8\,\% y la exactitud de las llamadas medidas disminuyó 0,52 puntos porcentuales. Las diferencias entre los vectores extraídos y los almacenados justifican informar ambas medidas juntas. La estabilidad del ahorro entre sesiones y su transferencia a otros equipos quedan por comprobar.
 
 
 \section*{Disponibilidad de datos y código}
 
-\textbf{Selección adaptativa.} El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/topk_adaptativo}{material de verificación} reúne las curvas internas, los resultados por condición y las mediciones agregadas de los pilotos. Las colecciones oculares están disponibles en Harvard Dataverse y Zenodo \citep{kim2018hvd,parra2021ocular,deepdrid2023}.
+\textbf{Selección adaptativa.} El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/topk_adaptativo}{material de verificación} reúne las curvas internas, los resultados por condición y las mediciones agregadas del piloto.
 
 La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/5095398311a4759e05563f159bd7ebc6f0d828f4/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica las colecciones de texturas. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/b90062a6e399b9d87b53c677ae68375b5f6bef18/carlos/main_topk_margen.pdf}{informe ampliado} documenta los controles históricos y las adaptaciones de métodos publicados. Los archivos agregados permiten verificar las medias. La repetición de la inferencia requiere las imágenes, los pesos y el entorno de ejecución.
 
 \section*{Declaraciones}
 
-El estudio usa colecciones públicas de imágenes y no recluta participantes. Este trabajo no recibió financiamiento. Los autores declaran que no tienen conflictos de intereses.
+El estudio usa colecciones públicas de imágenes de texturas. Este trabajo no recibió financiamiento. Los autores declaran que no tienen conflictos de intereses.
 
 \appendix
 \section{Biblioteca de descriptores}
