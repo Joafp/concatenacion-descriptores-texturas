@@ -131,7 +131,7 @@
 \fntext[1]{Ambos autores contribuyeron al diseño y ejecución del estudio. Tutor: Prof. José Vázquez.}
 
 \begin{abstract}[Resumen]
-La concatenación de descriptores reúne información complementaria de una textura, pero cada extracción adicional aumenta el tiempo de clasificación. Este trabajo estudia cuántos descriptores combinar y cuándo conviene calcularlos para una imagen. La validación anidada ordena 22 descriptores y elige el tamaño de la concatenación según el macro-F1. La ruta directa utiliza esa representación en todas las imágenes. La cascada comienza con un descriptor y consulta el mismo clasificador conjunto cuando el margen entre las dos puntuaciones más altas es pequeño. En 27 particiones de seis conjuntos de texturas, la cascada redujo de 10,90 a 3,08 el número medio de bloques calculados por imagen. La exactitud media por conjunto pasó del 94,86 al 94,72\,\%. A igual número de consultas, la activación por margen superó en 1,94 puntos porcentuales la exactitud esperada de una selección aleatoria. En un piloto de 64 imágenes por partición, el tiempo medio disminuyó de 1.567,4 a 411,4 ms por imagen (73,8\,\%). Algunas representaciones difirieron de las almacenadas. La exactitud de las propias llamadas cronometradas pasó del 93,23 al 92,71\,\%. Estos resultados muestran el ahorro observado en el equipo evaluado y la importancia de medir la calidad junto con el tiempo de respuesta.
+La concatenación de descriptores reúne información complementaria de una textura, pero cada extracción adicional aumenta el tiempo de clasificación. Este trabajo estudia cuántos descriptores combinar y cuándo conviene calcularlos para una imagen. La validación anidada ordena 22 descriptores y elige el tamaño de la concatenación según el macro-F1. La ruta directa utiliza esa representación en todas las imágenes. La cascada comienza con un descriptor y consulta el mismo clasificador conjunto cuando el margen entre las dos puntuaciones más altas es pequeño. En 27 particiones de seis conjuntos de texturas, la máquina de vectores de soporte lineal con los 22 bloques obtuvo un 94,83\,\% de exactitud media. La concatenación elegida en validación alcanzó el 94,86\,\% con 10,90 bloques por imagen en promedio. La activación por margen redujo esa cantidad a 3,08 y la exactitud pasó al 94,72\,\%. A igual número de consultas, la activación por margen superó en 1,94 puntos porcentuales la exactitud esperada de una selección aleatoria. En un piloto de 64 imágenes por partición, el tiempo medio disminuyó de 1.567,4 a 411,4 ms por imagen (73,8\,\%). Algunas representaciones difirieron de las almacenadas. La exactitud de las propias llamadas cronometradas pasó del 93,23 al 92,71\,\%. Estos resultados muestran el ahorro observado en el equipo evaluado y la importancia de medir la calidad junto con el tiempo de respuesta.
 \end{abstract}
 
 \begin{keywords}[Palabras clave]
@@ -187,9 +187,11 @@ donde $\Vert$ concatena los bloques normalizados en el orden de $S$. La cabeza $
 
 \subsection{Ranking y concatenación directa}
 
-El orden se calcula por separado para cada partición externa y tipo de cabeza. En el estudio de la biblioteca completa, cada uno de los 22 bloques se evalúa por separado en los pliegues internos del entrenamiento. Estos bloques incluyen los histogramas locales, las representaciones profundas y los n-gramas RGB proyectados mediante SVD. Las transformaciones aprendidas se ajustan con las imágenes de entrenamiento de cada pliegue. El orden de los bloques, $\pi_1,\ldots,\pi_{22}$, sigue su macro-F1 individual medio de forma decreciente. Para un tamaño $k$, la cabeza conjunta recibe la concatenación $v_{S_k}$ de los bloques $S_k=(\pi_1,\ldots,\pi_k)$. En la ruta directa, la cabeza conjunta clasifica cada imagen a partir de ese vector.
+El orden se calcula por separado para cada partición externa. En el estudio de la biblioteca completa, cada uno de los 22 bloques se evalúa por separado en los pliegues internos del entrenamiento. Estos bloques incluyen los histogramas locales, las representaciones profundas y los n-gramas RGB proyectados mediante SVD. Las transformaciones aprendidas se ajustan con las imágenes de entrenamiento de cada pliegue. El orden de los bloques, $\pi_1,\ldots,\pi_{22}$, sigue su macro-F1 individual medio de forma decreciente. Para un tamaño $k$, la cabeza conjunta recibe la concatenación $v_{S_k}$ de los bloques $S_k=(\pi_1,\ldots,\pi_k)$. En la ruta directa, la cabeza conjunta clasifica cada imagen a partir de ese vector.
 
-Completa-22 usa todos los bloques. Individual selecciona uno según el macro-F1 interno. El método adaptativo elige $k$ por validación anidada (Sección~\ref{sec:rankmet}). Solo en la comparación estática a igual tamaño, $k$ toma el número de bloques que conservó la búsqueda secuencial hacia adelante (GFS) en esa condición. GFS evalúa qué candidato mejora más el subconjunto elegido. Top-$k$ incorpora los primeros del ranking individual. El valor de $k$ puede variar entre particiones y clasificadores.
+Individual utiliza el primer descriptor del orden y Completa-22 utiliza toda la biblioteca. El método adaptativo elige $k$ por validación anidada (Sección~\ref{sec:rankmet}). Una vez fijado el tamaño, la comparación entre la ruta directa y la cascada mantiene los mismos bloques y el mismo clasificador conjunto.
+
+Un control separado compara dos criterios de selección a igual número de bloques. La búsqueda secuencial hacia adelante (GFS) incorpora en cada paso el descriptor que produce el mayor macro-F1 interno junto con los ya elegidos. Si GFS conserva $g$ bloques, el control Top-$g$ toma los primeros $g$ del orden individual. Por ejemplo, si GFS conserva cinco bloques, ambos métodos concatenan cinco, aunque pueden diferir en su composición y dimensión. La selección adaptativa de $k$ es independiente de GFS.
 
 \subsection{Activación de Top-$k$ por margen}
 
@@ -203,7 +205,7 @@ En cada imagen, una cabeza $h_b$ con solo el bloque $b$ se evalúa primero. Sus 
  \end{cases}
  \label{eq:regla}
 \end{equation}
-En la máquina de vectores de soporte lineal (SVM), las puntuaciones son las funciones de decisión uno contra el resto. En el perceptrón multicapa residual (ResMLP), las puntuaciones son las salidas anteriores a la normalización \emph{softmax}. Un margen pequeño indica la proximidad de las dos primeras clases en la escala de la cabeza. Ante un margen menor o igual al umbral, la cascada calcula los bloques faltantes. La predicción de Top-$k$ reemplaza entonces a la inicial. Si $b\in S_k$, el bloque ya calculado se reutiliza. La Figura~\ref{fig:cascada} muestra las dos salidas posibles.
+En la máquina de vectores de soporte lineal (SVM), las puntuaciones son las funciones de decisión uno contra el resto. Un margen pequeño indica la proximidad de las dos primeras clases en la escala de la cabeza. Ante un margen menor o igual al umbral, la cascada calcula los bloques faltantes. La predicción de Top-$k$ reemplaza entonces a la inicial. Si $b\in S_k$, el bloque ya calculado se reutiliza. La Figura~\ref{fig:cascada} muestra las dos salidas posibles.
 
 \begin{figure}[pos=htbp]
 \centering
@@ -267,11 +269,11 @@ El control aleatorio de texturas asigna uniformemente el mismo número de consul
 
 \subsection{Particiones de texturas y comparadores}
 
-Cada condición combina una partición externa y una configuración de evaluación. DTD tiene diez particiones oficiales \citep{cimpoi2014dtd}. En ellas, las imágenes de entrenamiento y validación forman el grupo de selección interna. Ese grupo excluye los duplicados de las imágenes de prueba. FMD \citep{sharan2013fmd} y Soil usan cinco pliegues estratificados y agrupados con semilla 42. El barrido histórico de 47 condiciones añade las semillas 123 y 2026 para ambos conjuntos. Soil comprende 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}. Este conjunto excluye las imágenes generadas con CycleGAN y los duplicados exactos. Las familias de archivos se agrupan en las particiones. CUReT \citep{varma2003filter} aporta un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones. Outex es un marco de evaluación de textura \citep{ojala2002outex}. Su protocolo TC 00013 usa 680 imágenes para entrenamiento y otras 680 para prueba. KTH-TIPS2-b se evalúa con cuatro particiones \citep{mallikarjuna2006kth,scabini2023radam}. Cada partición reserva una muestra física por clase para prueba. Las otras tres muestras forman el entrenamiento.
+Cada condición combina una partición externa y una configuración de evaluación. DTD tiene diez particiones oficiales \citep{cimpoi2014dtd}. En ellas, las imágenes de entrenamiento y validación forman el grupo de selección interna. Ese grupo excluye los duplicados de las imágenes de prueba. FMD \citep{sharan2013fmd} y Soil usan cinco pliegues estratificados y agrupados con semilla 42. Soil comprende 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}. Este conjunto excluye las imágenes generadas con CycleGAN y los duplicados exactos. Las familias de archivos se agrupan en las particiones. CUReT \citep{varma2003filter} aporta un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones. Outex es un marco de evaluación de textura \citep{ojala2002outex}. Su protocolo TC 00013 usa 680 imágenes para entrenamiento y otras 680 para prueba. KTH-TIPS2-b se evalúa con cuatro particiones \citep{mallikarjuna2006kth,scabini2023radam}. Cada partición reserva una muestra física por clase para prueba. Las otras tres muestras forman el entrenamiento.
 
-El estudio incluye un control estático de 47 condiciones por clasificador para distinguir el efecto del orden del efecto del tamaño. La comparación entre Top-$k$ y GFS utiliza el tamaño elegido por GFS en cada partición. El cuarteto fijo procede de una exploración anterior de la exactitud en prueba y se conserva como referencia exploratoria. Solo la evaluación adaptativa vuelve a estimar el orden en los subpliegues antes de comparar tamaños.
+Los cinco controles estáticos y el método adaptativo usan las mismas 27 particiones externas. En cada entrenamiento, GFS evalúa hasta ocho incorporaciones. La búsqueda se detiene tras dos incrementos consecutivos de macro-F1 inferiores a 0,001 y devuelve el prefijo con mayor puntuación interna entre los evaluados. Top-4 conserva los cuatro primeros bloques del orden de cada partición. El valor cuatro surgió de una exploración previa de las pruebas de texturas y su comparación es exploratoria.
 
-La evaluación principal utiliza la SVM lineal de scikit-learn con $C=1$, ponderación balanceada y un máximo de 10.000 iteraciones. El control estático incluye además ResMLP, con 256 unidades y tres bloques residuales. Su ajuste con AdamW emplea una tasa de $10^{-3}$, decaimiento de $10^{-4}$, lotes de 256 y hasta 100 épocas con paciencia de diez.
+Todos los métodos utilizan la SVM lineal de scikit-learn con $C=1$, ponderación balanceada y un máximo de 10.000 iteraciones. El orden de los bloques y las selecciones se fijan antes de calcular las predicciones externas. La auditoría comprueba la exactitud y el macro-F1 de los cinco controles a partir de las predicciones de cada partición.
 
 La exactitud es la fracción de imágenes bien clasificadas. El macro-F1 promedia los valores F1 de las clases con igual peso. La exactitud se informa en porcentaje y las diferencias se calculan antes del redondeo.
 
@@ -302,32 +304,33 @@ axis lines=left,axis line style={-},ymajorgrids=true,grid style={gray!25}]
 \end{figure}
 
 
-\subsection{¿Qué aporta el orden de los descriptores?}
-La Tabla~\ref{tab:estatica} resume la comparación estática con SVM. A igual número de bloques, el ordenamiento individual superó a GFS en 0,45 puntos porcentuales en promedio. La validación interna de KTH-TIPS2-b agrupada por muestra física redujo esa ventaja media a 0,06 puntos al sustituir solo ese conjunto. Con ResMLP, las medias originales fueron 94,27 y 94,22\,\%, respectivamente. Estos resultados no establecen una ventaja general de un criterio de selección.
+\subsection{¿Qué cambia al elegir los bloques y su cantidad?}
+La Tabla~\ref{tab:estatica} separa la elección de los bloques de la elección de su cantidad. A igual tamaño, Top-$g$ obtuvo un 94,39\,\% de exactitud media y GFS un 94,42\,\%. La diferencia de $-0{,}03$ puntos porcentuales oculta cambios de signo entre conjuntos. En KTH-TIPS2-b, Top-$g$ aventajó a GFS en 0,72 puntos. En Outex quedó 1,62 puntos por debajo.
 
 \begin{table}[pos=htbp]
 \centering\small
-\caption{Exactitud de la SVM (\%) en el control histórico de 47 condiciones de texturas. Las dos últimas columnas comparan subconjuntos del mismo tamaño determinado por GFS. Cada conjunto tiene el mismo peso en la media. El tamaño de Top-4 se eligió tras explorar la prueba.}
+\caption{Exactitud de la SVM (\%) sobre las mismas 27 particiones. Individual y Completa usan uno y 22 bloques. GFS y Top-$g$ usan el mismo tamaño por partición, cuya media es $\bar g$. Top-$k$ directo selecciona el tamaño por validación anidada. La última fila pondera por igual los seis conjuntos.}
 \label{tab:estatica}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
-Conjunto & $n$ & Individual & Completa-22 & Top-4 & GFS & Top-$k$ \\
+Conjunto & $n$ & Individual & Completa & Top-4 & $\bar g$ & GFS & Top-$g$ & Top-$k$ directo \\
 \midrule
-DTD & 10 & 84,48 & 86,54 & 87,03 & 87,16 & 87,14\\
-FMD & 15 & 97,27 & 96,47 & 98,23 & 97,67 & 98,20\\
-CUReT & 2 & 99,48 & 99,89 & 99,86 & 99,88 & 99,89\\
-Outex & 1 & 91,03 & 96,62 & 92,94 & 96,03 & 94,41\\
-Soil & 15 & 90,44 & 92,81 & 92,72 & 91,52 & 92,25\\
-KTH-TIPS2-b & 4 & 94,15 & 96,09 & 95,75 & 91,12 & 94,19\\
+FMD & 5 & 97,00 & 96,50 & 98,20 & 4,20 & 98,00 & 98,30 & 97,70\\
+Soil & 5 & 90,53 & 93,33 & 92,89 & 5,80 & 91,40 & 91,84 & 93,07\\
+Outex & 1 & 91,03 & 96,62 & 92,94 & 8,00 & 96,03 & 94,41 & 96,47\\
+KTH-TIPS2-b & 4 & 93,60 & 96,09 & 95,75 & 5,50 & 94,04 & 94,76 & 94,89\\
+CUReT & 2 & 99,48 & 99,89 & 99,86 & 4,50 & 99,88 & 99,89 & 99,88\\
+DTD & 10 & 84,48 & 86,54 & 87,03 & 5,90 & 87,16 & 87,14 & 87,17\\
 \midrule
-Media & 47 & 92,81 & 94,73 & 94,42 & 93,90 & 94,35\\
+Media & 27 & 92,69 & 94,83 & 94,44 & 5,65 & 94,42 & 94,39 & 94,86\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-El cuarteto fijo superó al descriptor individual en los seis conjuntos. Frente a la biblioteca completa perdió 0,31 puntos porcentuales en promedio. La mayor diferencia se observó en Outex, donde perdió 3,68 puntos. Estas comparaciones no estiman el efecto de sustituir cuatro por el tamaño adaptativo, ya que también cambia la cobertura de particiones.
+Top-4 superó a Individual en los seis conjuntos. Su media quedó 0,38 puntos por debajo de Completa-22. La mayor pérdida se produjo en Outex (3,68 puntos). En ese conjunto, la validación eligió 18 bloques para el uso directo y la diferencia frente a los 22 se redujo a 0,15 puntos.
 
-Una comparación adicional en línea usó las mismas imágenes de prueba para el cuarteto y las adaptaciones locales de métodos publicados. La adaptación de Neshov et al. \citep{neshov2025aggregation} fue la más exacta de las adaptaciones en cada conjunto. El cuarteto la superó en 42 de 47 condiciones. Las cinco excepciones correspondieron a Soil. En ese conjunto, el cuarteto en línea alcanzó el 91,58\,\% frente al 90,82\,\% de la adaptación. El 92,72\,\% de la Tabla~\ref{tab:estatica} corresponde a la evaluación estática. Las diferencias entre extractores y clasificadores impiden aislar el efecto de la concatenación en esta comparación.
+En promedio, la concatenación adaptativa directa obtuvo un 94,86\,\% de exactitud con 10,90 bloques y Completa-22 un 94,83\,\% con 22. El macro-F1 medio fue 0,9404 y 0,9409, respectivamente. La diferencia de exactitud favoreció al método adaptativo en FMD y DTD, y a Completa-22 en los otros cuatro conjuntos. La proximidad de las medias no demuestra equivalencia.
 \FloatBarrier
 
 \subsection{¿Qué imágenes se benefician de una segunda evaluación?}\label{sec:rankresult}
@@ -430,14 +433,14 @@ La selección de $k$ excluyó la prueba externa de cada partición. Los seis con
 \section{Conclusión}
 \label{sec:conclusion}
 
-La concatenación adaptativa separa dos decisiones. La validación interna elige cuántos descriptores combinar según los datos de entrenamiento. El margen determina qué imágenes requieren esa combinación. En seis conjuntos de texturas, la cascada redujo el número medio de bloques de 10,90 a 3,08. La exactitud media disminuyó 0,15 puntos porcentuales antes del redondeo. A igual número de consultas, el margen superó al azar en los seis conjuntos.
+La exactitud media del uso directo con 10,90 bloques fue cercana a la de la biblioteca de 22 bloques. La selección del tamaño y la activación por imagen redujeron el número de extracciones en etapas distintas. En seis conjuntos de texturas, la cascada redujo el número medio de bloques de 10,90 a 3,08. La exactitud media disminuyó 0,15 puntos porcentuales antes del redondeo. A igual número de consultas, el margen superó al azar en los seis conjuntos.
 
 En el piloto de latencia, la cascada redujo el tiempo medio un 73,8\,\% y la exactitud de las llamadas medidas disminuyó 0,52 puntos porcentuales. Las diferencias entre los vectores extraídos y los almacenados justifican informar ambas medidas juntas. La estabilidad del ahorro entre sesiones y su transferencia a otros equipos quedan por comprobar.
 
 
 \section*{Disponibilidad de datos y código}
 
-\textbf{Selección adaptativa.} El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/topk_adaptativo}{material de verificación} reúne las curvas internas, los resultados por condición y las mediciones agregadas del piloto.
+\textbf{Selección adaptativa.} El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/topk_adaptativo}{material de verificación} reúne las métricas de los cinco controles estáticos, las curvas internas, los resultados por condición y las mediciones agregadas del piloto.
 
 La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/5095398311a4759e05563f159bd7ebc6f0d828f4/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica las colecciones de texturas. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/b90062a6e399b9d87b53c677ae68375b5f6bef18/carlos/main_topk_margen.pdf}{informe ampliado} documenta los controles históricos y las adaptaciones de métodos publicados. Los archivos agregados permiten verificar las medias. La repetición de la inferencia requiere las imágenes, los pesos y el entorno de ejecución.
 

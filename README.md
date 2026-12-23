@@ -61,7 +61,9 @@ concatenación mediante el margen de un clasificador base?
 
 El protocolo principal del artículo comprende 27 condiciones de texturas con SVM. Cada pliegue interno vuelve a estimar el orden de los 22 bloques, incluidos los n-gramas RGB con SVD. El menor tamaño que maximiza el macro-F1 interno determina la entrada del clasificador conjunto. El margen se configura en entrenamiento. El estudio compara uso directo, activación por margen y activación aleatoria a igual número de consultas.
 
-Los controles de texturas incluyen Individual, Completa-22, GFS y Top-k a igual tamaño que GFS. El cuarteto fijo surgió de la exploración de las pruebas y su comparación es exploratoria. El control anterior de 21 candidatos usa un orden fijo. Las métricas de estos protocolos se informan por separado.
+La [Tabla 1 y sus datos](docs/topk_adaptativo/estatica_medias.csv) comparan los cinco controles estáticos y el uso directo adaptativo sobre las mismas 27 particiones. Top-g toma los primeros g descriptores, donde g es el tamaño elegido por GFS. Top-k adaptativo determina el tamaño por validación interna. El cuarteto fijo sigue siendo exploratorio.
+
+Con el mismo peso por conjunto, Completa-22 alcanzó el 94,83 % de exactitud y Top-k directo el 94,86 % con 10,90 bloques de media. La cascada alcanzó el 94,72 % con 3,08 bloques. Las diferencias son descriptivas. La latencia se midió en una sesión con 64 pares por partición.
 
 La tesis vigente está en [paper/tesis.pdf](paper/tesis.pdf), con fuente
 [paper/tesis.tex](paper/tesis.tex). El cierre E1/E2 contiene 27 condiciones en
@@ -99,7 +101,7 @@ El barrido histórico de 47 condiciones de texturas añade las semillas 123 y 20
 
 ### Artículo médico independiente
 
-[Leer el PDF de 11 páginas](paper/medicina/main.pdf) · [Fuente LaTeX](paper/medicina/main.tex) · [Datos y verificación](paper/medicina/README.md)
+[Leer el PDF de 12 páginas](paper/medicina/main.pdf) · [Fuente LaTeX](paper/medicina/main.tex) · [Datos y verificación](paper/medicina/README.md)
 
 Este borrador en formato Springer LNCS compara el mejor descriptor individual elegido por validación interna con la concatenación de los 22 descriptores. Incluye tres colecciones de fondo de ojo, dos clasificadores y 62 condiciones. La separación por paciente solo se verificó en DeepDRiD.
 
@@ -174,7 +176,7 @@ y respaldos en `archive/local/`. Detalle en `.gitignore`.
 
 ## Resultados históricos de macro-F1 (lectura complementaria)
 
-La matriz principal contiene 94 condiciones externas (47 por clasificador) y
+La matriz histórica contiene 94 condiciones externas (47 por clasificador) y
 470 resultados. Friedman, Iman--Davenport y Quade detectan diferencias globales
 entre estrategias con SVM y ResMLP; Friedman alineado no rechaza. Tras Holm,
 GFS supera a Individual con ResMLP; ningún par es significativo con SVM.
@@ -192,6 +194,6 @@ con `scripts/build_primary22_beitv2_paper.py`; ver
 
 ## Estado
 
-El artículo analiza 27 particiones de texturas y 1.728 pares cronometrados. El archivo de verificación conserva las 89 condiciones del estudio ampliado, incluidas las 62 de la extensión separada. La fidelidad de algunos descriptores y la estabilidad entre sesiones siguen en revisión. El material publicado permite verificar los agregados. El depósito inmutable sigue pendiente.
+El artículo analiza 27 particiones de texturas y 1.728 pares cronometrados. El archivo de verificación conserva las 89 condiciones del estudio ampliado, incluidas las 62 de la extensión separada. La campaña se cerró sin un control RGB adicional ni nuevas sesiones de latencia. Se conservan las discrepancias de fidelidad y no se estima la variación entre sesiones. El material publicado permite verificar los agregados. El depósito inmutable sigue pendiente.
 
 El panel histórico de 94 condiciones y la evaluación de E1/E2 en 27 particiones conservan sus propios protocolos y limitaciones. La revisión del manuscrito no constituye aprobación universitaria.

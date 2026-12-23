@@ -239,7 +239,27 @@ La dimensión por sí sola tampoco explicó el tamaño de la mejora. Glaucoma y 
 
 \textbf{Estabilidad de los resultados.} El contraste entre el registro de validación y los archivos de ajuste confirmó la identidad del descriptor elegido en todas las condiciones. En nueve de las 30 condiciones de SVM de glaucoma y toxoplasmosis, la puntuación interna del ganador difirió entre registros en hasta 0,77 puntos porcentuales. La Tabla~\ref{tab:validacion} utiliza el registro de selección y la Tabla~\ref{tab:individual} conserva las métricas externas originales.
 
-Un segundo ajuste independiente de ambos métodos mantuvo las particiones y la selección de glaucoma y toxoplasmosis. De los 120 ajustes, 44 presentaron alguna diferencia en exactitud o macro-F1 respecto del archivo original. El mayor cambio absoluto de exactitud en una condición alcanzó 5,21 puntos en Completa-22 con ResMLP. En las cuatro combinaciones de colección y clasificador se mantuvo la dirección de la diferencia media. En glaucoma, por ejemplo, la ventaja de ResMLP pasó de 4,71 a 4,30 puntos. La repetición no incluyó la prueba reservada de DeepDRiD.
+La auditoría del segundo ajuste mantuvo las particiones y las selecciones originales de glaucoma y toxoplasmosis. En 44 de los 120 ajustes cambió la exactitud o el macro-F1. Las diferencias se concentraron en Completa-22 (37 de 60 ajustes) frente a Individual (7 de 60). El mayor cambio absoluto de exactitud en una condición alcanzó 5,21 puntos con Completa-22 y ResMLP. La repetición no incluyó la prueba reservada de DeepDRiD.
+
+La Tabla~\ref{tab:repeticion} muestra que la dirección de la diferencia media se conservó en las cuatro combinaciones. La ventaja de Completa-22 en glaucoma con ResMLP pasó de 4,71 a 4,30 puntos de exactitud. La estabilidad del signo en esta repetición no garantiza que los ajustes sean intercambiables.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Ventaja media de Completa-22 sobre Individual en puntos porcentuales. Cada fila compara los mismos 15 pares de una colección entre el ajuste original y la repetición.}
+\label{tab:repeticion}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Exactitud} & \multicolumn{2}{c}{Macro-F1}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Colección & Modelo & Original & Repetición & Original & Repetición\\
+\midrule
+Glaucoma & SVM & +9,09 & +9,09 & +9,51 & +9,55\\
+Glaucoma & ResMLP & +4,71 & +4,30 & +5,49 & +5,13\\
+Toxoplasmosis & SVM & +8,59 & +8,67 & +8,70 & +8,63\\
+Toxoplasmosis & ResMLP & +1,21 & +1,13 & +2,74 & +2,68\\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \textbf{Alcance.} Las pruebas de glaucoma y toxoplasmosis ya se habían examinado en la investigación previa. El análisis de estas dos colecciones es retrospectivo. La ausencia de identificadores de paciente limita la interpretación de sus mayores ganancias. En DeepDRiD la separación por paciente se verificó, pero solo se evaluó una partición externa. Las tres tareas difieren en clases, composición y protocolo. La media resume estos experimentos y no estima el rendimiento esperado en una población clínica.
 

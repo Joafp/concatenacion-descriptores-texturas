@@ -86,7 +86,19 @@ def main():
     check(len(repeat) == 60 and set(map(key, repeat)) ==
           {key(r) for r in base if r['dataset'] != 'DeepDRiD'}, 'repeticiones')
     estimates = summary(base, 'resumen')
-    summary(repeat, 'sensibilidad')
+    repeated = summary(repeat, 'sensibilidad')
+    original = {key(row): row for row in base}
+    for method, expected in [('individual', 7), ('full', 37)]:
+        fields = [method + '_accuracy', method + '_macro_f1']
+        changed = sum(any(abs(float(row[m]) - float(original[key(row)][m])) > 1e-10
+                          for m in fields) for row in repeat)
+        check(changed == expected, (method, changed))
+        print(method, 'ajustes con cambios', changed, '/ 60')
+    for row in repeated:
+        base_row, = [b for b in estimates if group(b) == group(row)]
+        deltas = [100 * (float(r['full_'+m]) - float(r['individual_'+m]))
+                  for m in ('accuracy', 'macro_f1') for r in (base_row, row)]
+        print('Tabla 6', *group(row), *(round(v, 2) for v in deltas))
     curves = defaultdict(list)
     descriptors = defaultdict(list)
     for row in read('validacion_condiciones'):
