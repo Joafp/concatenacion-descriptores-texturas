@@ -1,0 +1,262 @@
+% Plantilla Springer LNCS (llncs.cls, versión 2.21) y estilo de referencias splncs04.
+\documentclass[runningheads]{llncs}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{cite}
+\usepackage{xurl} % permite cortar las URL largas de la bibliografía en cualquier carácter
+
+\definecolor{celda}{RGB}{40,110,170}
+\renewcommand{\arraystretch}{1.05}
+% Nombres de la clase LNCS en español (babel los fija al empezar el documento).
+\addto\captionsspanish{%
+  \def\abstractname{Resumen.}%
+  \def\tablename{Tabla}%
+  \def\figurename{Fig.}%
+  \def\refname{Referencias}}
+\def\keywordname{{\bfseries Palabras clave:}}
+\def\andname{y}
+\def\ackname{Agradecimientos.}
+\def\discintname{Conflicto de intereses.}
+
+\begin{document}
+
+\title{Concatenar descriptores clásicos y preentrenados en imágenes de fondo de ojo: ¿mejora al mejor descriptor individual?}
+\titlerunning{Concatenación de descriptores en imágenes de fondo de ojo}
+\author{Carlos Ayala \and Joaquín Delgado}
+\authorrunning{C. Ayala y J. Delgado}
+\institute{Facultad Politécnica, Universidad Nacional de Asunción (FP-UNA),\\
+San Lorenzo, Paraguay\\
+\email{ayalabicho018@fpuna.edu.py}, \email{joad.d@fpuna.edu.py}}
+
+\maketitle
+
+\begin{abstract}
+Una fotografía de fondo de ojo admite representaciones que describen desde patrones locales hasta estructuras de mayor escala. Este trabajo compara dos formas de representar la misma imagen. La primera utiliza el descriptor que obtiene el mayor macro-F1 en validación interna. La segunda concatena los 22 descriptores disponibles tras normalizar cada bloque. La evaluación abarca tres colecciones de imágenes etiquetadas para glaucoma, toxoplasmosis ocular y retinopatía diabética. Con el mismo peso para cada colección, la exactitud media pasó del 79,84 al 85,40\,\% con una máquina de vectores de soporte lineal (SVM) y del 81,44 al 84,25\,\% con una red residual sobre vectores (ResMLP). La concatenación mejoró la exactitud en cinco de las seis combinaciones de colección y clasificador. En retinopatía diabética, la única colección con separación verificada por paciente, la SVM perdió un punto porcentual y ResMLP ganó 2,50. La representación completa contiene 20.652 coordenadas, unas 27 a 33 veces la dimensión media de la alternativa individual. Los resultados describen un compromiso entre exactitud y dimensión en estas tres colecciones. Su alcance se limita a la clasificación de imágenes.
+
+\keywords{Fondo de ojo \and Fusión temprana \and Descriptores visuales \and Clasificación de imágenes}
+\end{abstract}
+
+\section{Introducción}
+
+En una fotografía de fondo de ojo, un descriptor local resume diferencias de intensidad entre píxeles vecinos. Una red preentrenada puede representar relaciones entre regiones más distantes. La combinación de ambas fuentes de información resulta atractiva cuando los indicios útiles para separar clases aparecen a escalas distintas \cite{ojala2002lbp,salam,zhou2023retfound}.
+
+La concatenación conserva todas las coordenadas de los vectores originales. Esa propiedad permite combinar extractores sin modificar sus pesos, pero también incorpora información redundante y aumenta el número de entradas del clasificador. La alternativa más sencilla consiste en elegir un único descriptor con los datos de entrenamiento.
+
+La comparación depende de cómo se elige ese descriptor. El mayor resultado individual observado en la prueba sería una referencia difícil de reproducir ante imágenes nuevas. En este trabajo, la elección se realiza por separado en cada partición de entrenamiento. El clasificador individual y el de la concatenación se evalúan después en las mismas imágenes externas.
+
+La pregunta del estudio es si la concatenación de una biblioteca de 22 descriptores mejora el rendimiento de esa alternativa individual. El análisis comprende tres aspectos:
+\begin{itemize}
+\item el desempeño de cada descriptor durante la validación interna y la frecuencia con que resulta elegido;
+\item las diferencias de exactitud y macro-F1 entre ambas representaciones para dos clasificadores;
+\item el aumento de dimensión que acompaña a las diferencias de rendimiento.
+\end{itemize}
+
+\section{Trabajos relacionados}
+
+Las representaciones clásicas caracterizan propiedades locales mediante histogramas, filtros orientados y relaciones de coocurrencia \cite{ojala2002lbp,jain1991gabor,haralick1979glcm}. En imágenes de fondo de ojo, Salam et al. combinaron medidas estructurales de la región del disco óptico con características de intensidad y textura para el estudio del glaucoma \cite{salam}. Ese trabajo ilustra cómo una misma fotografía admite descripciones complementarias.
+
+El preentrenamiento ofrece otra forma de construir representaciones. DINOv2 aprende características visuales mediante supervisión propia \cite{oquab2024dinov2}. SigLIP utiliza pares de imágenes y textos \cite{zhai2023siglip}. En el dominio de la retina, Zhou et al. desarrollaron RETFound mediante preentrenamiento con imágenes naturales y luego con imágenes retinianas \cite{zhou2023retfound}. El presente estudio utiliza una biblioteca fija de extractores de propósito general. La comparación mantiene los pesos de cada extractor y cambia el conjunto de vectores que recibe el clasificador.
+
+Las tareas también difieren entre colecciones. Cardozo et al. publicaron imágenes de fondo de ojo para el estudio de la toxoplasmosis ocular \cite{cardozo}. El desafío DeepDRiD incluyó la graduación de retinopatía diabética y la evaluación de calidad de imagen \cite{liuDR}. Aquí la tarea de DeepDRiD se reduce a distinguir el grado cero de los grados uno a cuatro. Por ello, sus cifras no son directamente comparables con las de la graduación original.
+
+\section{Metodología}
+
+\subsection{Biblioteca de descriptores}
+
+La biblioteca reúne 22 descriptores (Tabla~\ref{tab:biblioteca}). Seis son descriptores clásicos: LBP multiescala \cite{ojala2002lbp}, una variante propia de LBP que concatena histogramas de la imagen rotada (LBP-rot), Gabor \cite{jain1991gabor}, GLCM \cite{haralick1979glcm}, HOG \cite{dalal2005hog} y RGB N-gramas comprimidos con SVD \cite{paiva2023rgb}. Los dieciséis restantes son redes preentrenadas usadas con pesos congelados. Seis son convolucionales: VGG16 \cite{simonyan2015vgg}, ResNet-50 y ResNet-101 \cite{he2016resnet}, DenseNet-121 \cite{huang2017densenet}, EfficientNet-B0 \cite{tan2019efficientnet} y ConvNeXt V2-T \cite{woo2023convnextv2}. Cuatro son transformers de visión: ViT-B/16 \cite{dosovitskiy2021vit}, DeiT-S \cite{touvron2021deit} y Swin-T \cite{liu2021swin}, entrenados de forma supervisada, y EVA-02 B \cite{fang2024eva02}, que usa pesos preentrenados con modelado de imagen enmascarada y sin ajuste fino supervisado. Las otras seis provienen de preentrenamiento autosupervisado o multimodal: DINOv2 en tres tamaños \cite{oquab2024dinov2}, MAE \cite{he2022mae}, SigLIP \cite{zhai2023siglip} y BEiTv2 \cite{peng2022beitv2}. Los pesos de BEiTv2-B incluyen además un ajuste fino supervisado en ImageNet. De cada red se toma la salida inmediatamente anterior a su clasificador o, según el modelo, la salida agrupada o el token de clase.
+
+\begin{table}[t]
+\centering
+\caption{Biblioteca de 22 descriptores y dimensión de cada bloque. La concatenación completa suma 20.652 dimensiones.}
+\label{tab:biblioteca}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Familia & Descriptores (dimensión) & Total \\
+\midrule
+Clásicos & LBP (54), LBP-rot (80), Gabor (48), & 2.220 \\
+ & GLCM (18), HOG (1.764), N-gramas (256) & \\
+CNN & VGG16 (4.096), ResNet-50 (2.048), & 11.264 \\
+ & ResNet-101 (2.048), DenseNet-121 (1.024), & \\
+ & EfficientNet-B0 (1.280), ConvNeXt V2-T (768) & \\
+Transformer & ViT-B/16 (768), DeiT-S (384), & 2.688 \\
+ & Swin-T (768), EVA-02 B (768) & \\
+Autosup./ & DINOv2-S (384), DINOv2-B (768), & 4.480 \\
+multimodal & DINOv2-L (1.024), MAE-B (768), & \\
+ & SigLIP-B (768), BEiTv2-B (768) & \\
+\midrule
+Total & 22 descriptores & 20.652 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Normalización y concatenación}
+
+La normalización ocurre en dos niveles. El primero es propio de cada descriptor. LBP y LBP-rot producen histogramas normalizados. Gabor resume cada filtro con la media y la desviación de su respuesta. GLCM promedia sobre cuatro ángulos seis propiedades de coocurrencia (por ejemplo, contraste y energía) en tres distancias. HOG aplica la norma L2-Hys por bloque, y los N-gramas producen un vector normalizado después de la SVD, ajustada solo con entrenamiento. Las redes entregan sus activaciones sin una normalización adicional.
+
+El segundo nivel es común a todos los bloques. Sea $z_j(x)\in\mathbb{R}^{d_j}$ el descriptor $j$ de la imagen $x$. Antes de clasificar, cada bloque se divide por su norma euclídea, y la concatenación de un conjunto $S$ de bloques es
+\begin{equation}
+v_S(x)=\mathop{\Vert}_{j\in S}\frac{z_j(x)}{\max\bigl(\lVert z_j(x)\rVert_2,\,10^{-12}\bigr)},\qquad d_S=\sum_{j\in S}d_j ,
+\label{eq:concat}
+\end{equation}
+donde $\Vert$ indica la concatenación de coordenadas. El denominador protege el cálculo cuando la norma es nula. Ambas alternativas aplican la misma transformación a cada bloque. La opción \emph{Individual} utiliza un solo bloque. La opción \emph{Completa-22} utiliza los 22 en un orden fijo.
+
+\subsection{Clasificadores}
+
+La máquina de vectores de soporte lineal (SVM) de cuML utiliza $C=1$, pesos de clase balanceados, pérdida \emph{hinge} cuadrática, regularización $L_2$ y una estrategia uno contra el resto. La tolerancia es $10^{-4}$ y el límite es de 1.000 iteraciones.
+
+La segunda alternativa es una red residual sobre vectores (ResMLP). Esta implementación recibe características ya extraídas y se distingue del modelo homónimo que procesa imágenes por parches \cite{touvron2021resmlp}. Una proyección inicial reduce o amplía la entrada a 256 unidades. Tres bloques residuales aplican normalización de capa, activación GELU y \emph{dropout} de 0,1. El ajuste utiliza AdamW con tasa $10^{-3}$, decaimiento $10^{-4}$ y lotes de 256. La parada temprana observa la pérdida de entrenamiento y restaura el mejor estado, con paciencia de diez épocas y un máximo de 100. Ambos clasificadores se ejecutan en GPU con hiperparámetros fijos para las dos representaciones.
+
+\subsection{Elección del descriptor individual}
+
+Cada partición externa separa entrenamiento y prueba. El entrenamiento se divide en cuatro pliegues internos estratificados y agrupados. Cada descriptor recibe una puntuación igual al macro-F1 medio de validación de su clasificador. El orden alfabético de los identificadores resuelve los empates. El ajuste de la SVD de los n-gramas usa únicamente las filas de entrenamiento de la división correspondiente.
+
+El descriptor con la mayor puntuación interna define la opción Individual. El clasificador se ajusta de nuevo con todo el entrenamiento externo sobre ese bloque. Otro ajuste utiliza la concatenación completa. Ambos clasificadores se evalúan sobre la misma prueba externa. El procedimiento se repite para SVM y ResMLP, por lo que el descriptor elegido puede cambiar entre clasificadores.
+
+\subsection{Conjuntos de datos y protocolo}
+
+La Tabla~\ref{tab:datasets} reúne las tres colecciones. Una condición combina una partición externa y un clasificador. En total se comparan 31 pares de resultados por clasificador. Cada par corresponde a las dos representaciones sobre las mismas imágenes.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Colecciones y particiones. La última columna cuenta condiciones por clasificador. Las 2.000 fotografías de DeepDRiD incluyen las 400 de la partición B, reservada para validación oficial y ajena a la selección presentada.}
+\label{tab:datasets}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrlr@{}}
+\toprule
+Colección & Imágenes & Clases & Partición externa & Cond.\\
+\midrule
+Glaucoma & 1.536 & 3 & 5 pliegues $\times$ 3 semillas & 15\\
+Toxoplasmosis & 411 & 4 & 5 pliegues $\times$ 3 semillas & 15\\
+DeepDRiD & 2.000 & 2 & A para ajuste, C para prueba & 1\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Glaucoma.} El archivo procesado de Harvard Dataverse \cite{kim2018hvd} contiene cuatro pares de archivos idénticos con etiquetas incompatibles. Tras excluir esos ocho archivos quedan 784 imágenes de control, 285 con etiqueta de glaucoma temprano y 467 con etiqueta de glaucoma avanzado.
+
+\textbf{Toxoplasmosis ocular.} La versión 3 de la colección de Zenodo \cite{parra2021ocular} aporta 411 imágenes emparejadas con sus etiquetas. Una fila sin archivo y un archivo sin fila quedaron fuera. Las clases reúnen 132 imágenes sanas, 34 con lesiones activas, 188 con lesiones inactivas y 57 con ambas. El estudio conserva la categoría mixta como clase separada.
+
+Las dos colecciones anteriores usan cinco pliegues externos estratificados con las semillas 42, 123 y 2026. El agrupamiento por huella SHA-256 mantiene juntos los archivos idénticos. Los metadatos disponibles no permiten identificar a cada paciente. Distintas fotografías de una persona podrían pertenecer a pliegues diferentes.
+
+\textbf{Retinopatía diabética.} DeepDRiD \cite{deepdrid2023,liuDR} aporta cuatro fotografías convencionales por paciente, dos por ojo. Las particiones oficiales A, B y C contienen respectivamente 300, 100 y 100 pacientes sin solapamiento. Los cuatro pliegues internos de A agrupan las vistas por paciente y utilizan la semilla 42. La etiqueta procede del grado del ojo correspondiente. En once vistas de A con discordancias de lateralidad se utilizó la única columna de grado completa. El análisis conservó las imágenes de baja calidad que tenían grado disponible.
+
+Las selecciones y la definición binaria de la tarea quedaron fijadas antes de consultar las etiquetas de C. En esa prueba hay 200 imágenes de grado cero y 200 de grados uno a cuatro. Los resultados corresponden a imágenes. Las cuatro vistas de un paciente son observaciones relacionadas.
+
+\subsection{Métricas y pruebas}
+
+La exactitud expresa la proporción de imágenes clasificadas correctamente. El macro-F1 promedia el F1 de las clases con igual peso. Para cada clasificador, las métricas se promedian primero entre particiones de una colección y después entre las tres colecciones. Las diferencias se calculan antes del redondeo como Completa-22 menos Individual.
+
+La prueba exacta bilateral de rangos con signo de Wilcoxon toma como unidad cada colección \cite{demsar2006statistical}. Los pliegues repetidos comparten imágenes y no se cuentan como muestras independientes. Con tres diferencias distintas de cero, el menor valor bilateral posible es $2/2^3=0{,}25$. Por tanto, el análisis se centra en la dirección y magnitud de las diferencias. La prueba se informa como descripción complementaria para cada clasificador y métrica.
+
+\section{Resultados}
+\subsection{Cada descriptor por separado}
+
+La Tabla~\ref{tab:validacion} muestra las puntuaciones que sustentan la selección. Cada columna resume los resultados internos de una colección y un clasificador. El máximo de una columna puede diferir del descriptor que gana con mayor frecuencia en sus particiones.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Macro-F1 medio de validación interna (\%) por descriptor. Gla. corresponde a glaucoma, Toxo. a toxoplasmosis y RD a retinopatía diabética. La intensidad de azul aumenta con el valor. La negrita indica el máximo de cada columna antes del redondeo.}
+\label{tab:validacion}
+\setlength{\tabcolsep}{3pt}
+\input{tabla_validacion_interna.tex}
+\end{table}
+
+En glaucoma, ViT-B/16 encabezó la validación de la SVM con un macro-F1 medio del 73,25\,\%. El procedimiento lo eligió en seis de las quince particiones. Swin-T ocupó el primer puesto en cinco y BEiTv2-B en cuatro. Con ResMLP, BEiTv2-B encabezó once particiones.
+
+En toxoplasmosis, BEiTv2-B alcanzó la media más alta con ambos clasificadores. Con ResMLP la diferencia entre BEiTv2-B y DINOv2-S fue de apenas 0,05 puntos. DINOv2-S ganó siete particiones y BEiTv2-B ganó seis. La condición única de DeepDRiD seleccionó DINOv2-B para la SVM y MAE-B para ResMLP.
+
+Las 62 elecciones corresponden a representaciones preentrenadas. Este recuento describe la selección individual. La comparación de los 22 bloques juntos no permite determinar cuánto aporta cada familia por separado.
+
+\subsection{Individual frente a Completa-22}
+
+La Tabla~\ref{tab:individual} presenta la evaluación externa. Las mayores ganancias de exactitud se registraron en glaucoma con ambos clasificadores. En toxoplasmosis, la SVM ganó 8,59 puntos y ResMLP ganó 1,21. En DeepDRiD las dos representaciones completas alcanzaron el 87,00\,\% de exactitud. La referencia individual del 88,00\,\% con SVM y del 84,50\,\% con ResMLP explica el signo opuesto de las dos diferencias.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Exactitud y macro-F1 de prueba (\%). Ind. designa el descriptor elegido en validación y Comp. la concatenación completa. $\Delta$ expresa la diferencia en puntos porcentuales. La media da el mismo peso a cada colección.}
+\label{tab:individual}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Exactitud} & \multicolumn{3}{c}{Macro-F1}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Modelo & Colección & Ind. & Comp. & $\Delta$ & Ind. & Comp. & $\Delta$\\
+\midrule
+SVM & Glaucoma & 76,82 & 85,91 & $+9{,}09$ & 73,17 & 82,67 & $+9{,}51$\\
+ & Toxoplasmosis & 74,70 & 83,30 & $+8{,}59$ & 67,73 & 76,43 & $+8{,}70$\\
+ & DeepDRiD & 88,00 & 87,00 & $-1{,}00$ & 88,00 & 86,99 & $-1{,}01$\\
+ & \textbf{Media} & 79,84 & 85,40 & $+5{,}56$ & 76,30 & 82,03 & $+5{,}73$\\
+\midrule
+ResMLP & Glaucoma & 80,90 & 85,61 & $+4{,}71$ & 76,25 & 81,75 & $+5{,}49$\\
+ & Toxoplasmosis & 78,92 & 80,13 & $+1{,}21$ & 69,60 & 72,34 & $+2{,}74$\\
+ & DeepDRiD & 84,50 & 87,00 & $+2{,}50$ & 84,50 & 86,96 & $+2{,}46$\\
+ & \textbf{Media} & 81,44 & 84,25 & $+2{,}81$ & 76,78 & 80,35 & $+3{,}57$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+En DeepDRiD, la diferencia de exactitud equivale a cuatro aciertos menos con SVM y diez más con ResMLP entre 400 imágenes. Los recuentos no indican cuántos pacientes cambiaron de clasificación. En toxoplasmosis, la mejora del macro-F1 de ResMLP superó a la de exactitud. El promedio por clase asigna el mismo peso a la categoría activa, con 34 imágenes, que a la inactiva, con 188.
+
+En las dos métricas, la prueba bilateral dio $W=1$ y $p=0{,}50$ para SVM y $W=0$ y $p=0{,}25$ para ResMLP. Estos resultados no permiten afirmar superioridad general ni equivalencia entre las representaciones.
+
+\subsection{Dimensión de la concatenación}
+
+La Tabla~\ref{tab:dimension} compara el tamaño de la entrada al clasificador. En glaucoma y DeepDRiD, los bloques elegidos tuvieron 768 coordenadas. En toxoplasmosis la selección de DINOv2-S, con 384 coordenadas, contribuyó a reducir la dimensión media de Individual, especialmente con ResMLP.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Dimensión media de Individual y cociente entre las 20.652 coordenadas de Completa-22 y esa media. El cociente mide el aumento de dimensión de entrada.}
+\label{tab:dimension}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{SVM}&\multicolumn{2}{c}{ResMLP}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Colección & Individual & Cociente & Individual & Cociente\\
+\midrule
+Glaucoma & 768,00 & 26,89 & 768,00 & 26,89\\
+Toxoplasmosis & 733,87 & 28,14 & 622,93 & 33,15\\
+DeepDRiD & 768,00 & 26,89 & 768,00 & 26,89\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+La diferencia también afecta al número de parámetros del clasificador. Con una entrada de 768 coordenadas, la proyección inicial de ResMLP a 256 unidades contiene 196.608 pesos sin contar el sesgo. Con la concatenación completa contiene 5.286.912. El número de extractores pasa de uno a 22. Estas cantidades describen la representación y la arquitectura. Los tiempos de ejecución no se estiman a partir de ellas.
+
+\section{Discusión}\label{sec:discusion}
+
+\textbf{¿Cuándo mejoró la concatenación?} La SVM ganó más de ocho puntos de exactitud en dos colecciones, pero perdió un punto en la tercera. En DeepDRiD, las dos alternativas individuales también partían de rendimientos distintos. El resultado de una concatenación depende tanto de la calidad de la referencia elegida como del clasificador que recibe el vector.
+
+La dimensión por sí sola tampoco explicó el tamaño de la mejora. Glaucoma y DeepDRiD tuvieron la misma dimensión individual y el mismo incremento al concatenar. Sin embargo, la SVM cambió en direcciones opuestas. El diseño evalúa el efecto conjunto de incorporar todos los bloques. Una atribución a la complementariedad de los descriptores clásicos y los preentrenados exigiría aislar esas familias.
+
+\textbf{Estabilidad de los resultados.} El contraste entre el registro de validación y los archivos de ajuste confirmó la identidad del descriptor elegido en todas las condiciones. En nueve de las 30 condiciones de SVM de glaucoma y toxoplasmosis, la puntuación interna del ganador difirió entre registros en hasta 0,77 puntos porcentuales. La Tabla~\ref{tab:validacion} utiliza el registro de selección y la Tabla~\ref{tab:individual} conserva las métricas externas originales.
+
+Un segundo ajuste independiente de ambos métodos mantuvo las particiones y la selección de glaucoma y toxoplasmosis. De los 120 ajustes, 44 presentaron alguna diferencia en exactitud o macro-F1 respecto del archivo original. El mayor cambio absoluto de exactitud en una condición alcanzó 5,21 puntos en Completa-22 con ResMLP. En las cuatro combinaciones de colección y clasificador se mantuvo la dirección de la diferencia media. En glaucoma, por ejemplo, la ventaja de ResMLP pasó de 4,71 a 4,30 puntos. La repetición no incluyó la prueba reservada de DeepDRiD.
+
+\textbf{Alcance.} Las pruebas de glaucoma y toxoplasmosis ya se habían examinado en la investigación previa. El análisis de estas dos colecciones es retrospectivo. La ausencia de identificadores de paciente limita la interpretación de sus mayores ganancias. En DeepDRiD la separación por paciente se verificó, pero solo se evaluó una partición externa. Las tres tareas difieren en clases, composición y protocolo. La media resume estos experimentos y no estima el rendimiento esperado en una población clínica.
+
+\section{Conclusiones}
+
+La concatenación completa mejoró la exactitud media en 5,56 puntos con SVM y en 2,81 con ResMLP. El aumento de dimensión fue de unas 27 a 33 veces respecto a la dimensión media individual. La ventaja dependió de la colección y del clasificador. En la única prueba con separación comprobada por paciente, el descriptor individual fue la opción más exacta con SVM y la concatenación lo fue con ResMLP. La generalización a otros pacientes requiere evaluaciones independientes con agrupamiento por persona.
+
+\begin{credits}
+\subsubsection{\ackname} Los autores agradecen al Prof. José Vázquez la tutoría de este trabajo. El estudio no recibió financiamiento específico.
+
+\subsubsection{Disponibilidad de datos y código.} Las colecciones se identifican mediante sus registros públicos \cite{kim2018hvd,parra2021ocular,deepdrid2023}. El material de apoyo incluye tablas por condición y un programa para comprobar las medias y las selecciones. Los archivos agregados no contienen fotografías ni identificadores de paciente.
+
+\subsubsection{Uso de herramientas de IA.} Los autores utilizaron un asistente de inteligencia artificial para preparar el borrador, organizar los resultados archivados y comprobar los cálculos de las tablas.
+
+\subsubsection{\discintname} Los autores declaran no tener conflictos de intereses.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

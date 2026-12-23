@@ -97,7 +97,13 @@ condiciones), seguí [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) y
 | KTH-TIPS2-b | 4.752 | 11 | cuatro particiones por muestra física |
 El barrido histórico de 47 condiciones de texturas añade las semillas 123 y 2026 en FMD y Soil.
 
-### Extensión separada del artículo actual
+### Artículo médico independiente
+
+[Leer el PDF de 11 páginas](paper/medicina/main.pdf) · [Fuente LaTeX](paper/medicina/main.tex) · [Datos y verificación](paper/medicina/README.md)
+
+Este borrador en formato Springer LNCS compara el mejor descriptor individual elegido por validación interna con la concatenación de los 22 descriptores. Incluye tres colecciones de fondo de ojo, dos clasificadores y 62 condiciones. La separación por paciente solo se verificó en DeepDRiD.
+
+### Colecciones de la extensión ocular
 
 | Colección | Muestras | Clases | Protocolo externo |
 |---|---:|---:|---|
