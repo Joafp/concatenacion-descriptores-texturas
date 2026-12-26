@@ -1,0 +1,349 @@
+\documentclass[runningheads]{llncs}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\graphicspath{{suplemento/figuras/}}
+\begin{document}
+\title{Suplemento. Matrices de confusión y métricas por clase}
+\author{Carlos Ayala \and Joaquín Delgado}
+\institute{Facultad Politécnica, Universidad Nacional de Asunción}
+\maketitle
+\section{Alcance}
+Las matrices usan recuentos agregados. Cada celda muestra el recuento y el porcentaje de la fila.
+El soporte es el denominador de la fila. La especificidad es uno contra el resto.
+Glaucoma y toxoplasmosis del contraste principal usan repeticiones independientes, porque las predicciones originales de Individual y Completa-22 no quedaron archivadas.
+Los reajustes de familias y de RETFound se informan por separado.
+DeepDRiD C usa las predicciones originales. DeepDRiD B es exploratorio y no se compara con C.
+En glaucoma y toxoplasmosis cada imagen aparece una vez por semilla: 1.536 imágenes y 4.608 predicciones en glaucoma; 411 imágenes y 1.233 predicciones en toxoplasmosis.
+\section{Métricas por clase}
+Fuente abreviada: Repetici\'on, repetici\'on independiente; C original, predicciones originales de DeepDRiD~C; Familias, reajuste con L2 por bloque; RETFound, corrida RETFound; B familias y B RETFound, DeepDRiD~B exploratorio.
+{\scriptsize
+\begin{longtable}{@{}llllrrrrr@{}}
+\toprule
+Fuente & Colección & Método & Clase & Soporte & Prec. & Sens. & Esp. & F1\\
+\midrule
+\endhead
+B familias/svm & DeepDRiD & Completa-22 & grado 0 & 174 & 78.8 & 81.0 & 83.2 & 79.9\\
+B familias/svm & DeepDRiD & Completa-22 & grados 1-4 & 226 & 85.1 & 83.2 & 81.0 & 84.1\\
+B familias/svm & DeepDRiD & DINOv2-L & grado 0 & 174 & 77.4 & 84.5 & 81.0 & 80.8\\
+B familias/svm & DeepDRiD & DINOv2-L & grados 1-4 & 226 & 87.1 & 81.0 & 84.5 & 83.9\\
+B familias/svm & DeepDRiD & Preentrenados-16 & grado 0 & 174 & 79.2 & 81.0 & 83.6 & 80.1\\
+B familias/svm & DeepDRiD & Preentrenados-16 & grados 1-4 & 226 & 85.1 & 83.6 & 81.0 & 84.4\\
+B RETFound/svm & DeepDRiD & Completa-22 & grado 0 & 174 & 79.2 & 81.0 & 83.6 & 80.1\\
+B RETFound/svm & DeepDRiD & Completa-22 & grados 1-4 & 226 & 85.1 & 83.6 & 81.0 & 84.4\\
+B RETFound/svm & DeepDRiD & DINOv2-L & grado 0 & 174 & 77.4 & 84.5 & 81.0 & 80.8\\
+B RETFound/svm & DeepDRiD & DINOv2-L & grados 1-4 & 226 & 87.1 & 81.0 & 84.5 & 83.9\\
+B RETFound/svm & DeepDRiD & Preentrenados-16 & grado 0 & 174 & 80.7 & 83.9 & 84.5 & 82.3\\
+B RETFound/svm & DeepDRiD & Preentrenados-16 & grados 1-4 & 226 & 87.2 & 84.5 & 83.9 & 85.8\\
+B RETFound/svm & DeepDRiD & RETFound & grado 0 & 174 & 74.5 & 78.7 & 79.2 & 76.5\\
+B RETFound/svm & DeepDRiD & RETFound & grados 1-4 & 226 & 82.9 & 79.2 & 78.7 & 81.0\\
+C original/resmlp & DeepDRiD & Completa-22 & grado 0 & 200 & 91.6 & 81.5 & 92.5 & 86.2\\
+C original/resmlp & DeepDRiD & Completa-22 & grados 1-4 & 200 & 83.3 & 92.5 & 81.5 & 87.7\\
+C original/resmlp & DeepDRiD & GFS & grado 0 & 200 & 87.4 & 86.5 & 87.5 & 86.9\\
+C original/resmlp & DeepDRiD & GFS & grados 1-4 & 200 & 86.6 & 87.5 & 86.5 & 87.1\\
+C original/resmlp & DeepDRiD & Individual & grado 0 & 200 & 83.8 & 85.5 & 83.5 & 84.7\\
+C original/resmlp & DeepDRiD & Individual & grados 1-4 & 200 & 85.2 & 83.5 & 85.5 & 84.3\\
+C original/svm & DeepDRiD & Completa-22 & grado 0 & 200 & 88.9 & 84.5 & 89.5 & 86.7\\
+C original/svm & DeepDRiD & Completa-22 & grados 1-4 & 200 & 85.2 & 89.5 & 84.5 & 87.3\\
+C original/svm & DeepDRiD & GFS & grado 0 & 200 & 90.8 & 83.5 & 91.5 & 87.0\\
+C original/svm & DeepDRiD & GFS & grados 1-4 & 200 & 84.7 & 91.5 & 83.5 & 88.0\\
+C original/svm & DeepDRiD & Individual & grado 0 & 200 & 88.0 & 88.0 & 88.0 & 88.0\\
+C original/svm & DeepDRiD & Individual & grados 1-4 & 200 & 88.0 & 88.0 & 88.0 & 88.0\\
+Repetición/resmlp & Glaucoma & Completa-22 & avanzado & 1401 & 86.3 & 90.0 & 93.8 & 88.1\\
+Repetición/resmlp & Glaucoma & Completa-22 & temprano & 855 & 65.5 & 65.6 & 92.1 & 65.6\\
+Repetición/resmlp & Glaucoma & Completa-22 & control & 2352 & 91.8 & 89.5 & 91.7 & 90.6\\
+Repetición/resmlp & Glaucoma & GFS & avanzado & 1401 & 82.7 & 88.1 & 92.0 & 85.3\\
+Repetición/resmlp & Glaucoma & GFS & temprano & 855 & 59.6 & 56.3 & 91.3 & 57.9\\
+Repetición/resmlp & Glaucoma & GFS & control & 2352 & 89.2 & 87.6 & 89.0 & 88.4\\
+Repetición/resmlp & Glaucoma & Individual & avanzado & 1401 & 83.1 & 84.4 & 92.5 & 83.8\\
+Repetición/resmlp & Glaucoma & Individual & temprano & 855 & 56.9 & 57.3 & 90.1 & 57.1\\
+Repetición/resmlp & Glaucoma & Individual & control & 2352 & 88.4 & 87.4 & 88.1 & 87.9\\
+Repetición/svm & Glaucoma & Completa-22 & avanzado & 1401 & 85.0 & 92.1 & 92.9 & 88.4\\
+Repetición/svm & Glaucoma & Completa-22 & temprano & 855 & 67.9 & 69.9 & 92.5 & 68.9\\
+Repetición/svm & Glaucoma & Completa-22 & control & 2352 & 93.8 & 88.1 & 94.0 & 90.9\\
+Repetición/svm & Glaucoma & GFS & avanzado & 1401 & 83.2 & 89.5 & 92.1 & 86.2\\
+Repetición/svm & Glaucoma & GFS & temprano & 855 & 61.5 & 71.7 & 89.8 & 66.2\\
+Repetición/svm & Glaucoma & GFS & control & 2352 & 94.8 & 84.8 & 95.2 & 89.5\\
+Repetición/svm & Glaucoma & Individual & avanzado & 1401 & 74.7 & 85.2 & 87.4 & 79.6\\
+Repetición/svm & Glaucoma & Individual & temprano & 855 & 48.3 & 63.3 & 84.5 & 54.8\\
+Repetición/svm & Glaucoma & Individual & control & 2352 & 95.7 & 76.8 & 96.4 & 85.2\\
+Repetición/resmlp & Toxoplasmosis & Completa-22 & sana & 396 & 91.0 & 94.9 & 95.6 & 93.0\\
+Repetición/resmlp & Toxoplasmosis & Completa-22 & inactiva & 564 & 82.5 & 82.1 & 85.4 & 82.3\\
+Repetición/resmlp & Toxoplasmosis & Completa-22 & mixta & 171 & 50.9 & 49.1 & 92.4 & 50.0\\
+Repetición/resmlp & Toxoplasmosis & Completa-22 & activa & 102 & 68.1 & 62.7 & 97.3 & 65.3\\
+Repetición/resmlp & Toxoplasmosis & GFS & sana & 396 & 90.7 & 95.7 & 95.3 & 93.1\\
+Repetición/resmlp & Toxoplasmosis & GFS & inactiva & 564 & 83.3 & 79.8 & 86.5 & 81.5\\
+Repetición/resmlp & Toxoplasmosis & GFS & mixta & 171 & 48.8 & 47.4 & 92.0 & 48.1\\
+Repetición/resmlp & Toxoplasmosis & GFS & activa & 102 & 66.1 & 70.6 & 96.7 & 68.2\\
+Repetición/resmlp & Toxoplasmosis & Individual & sana & 396 & 91.0 & 94.9 & 95.6 & 93.0\\
+Repetición/resmlp & Toxoplasmosis & Individual & inactiva & 564 & 80.8 & 82.3 & 83.6 & 81.5\\
+Repetición/resmlp & Toxoplasmosis & Individual & mixta & 171 & 46.6 & 40.4 & 92.6 & 43.3\\
+Repetición/resmlp & Toxoplasmosis & Individual & activa & 102 & 65.3 & 62.7 & 97.0 & 64.0\\
+Repetición/svm & Toxoplasmosis & Completa-22 & sana & 396 & 90.7 & 98.0 & 95.2 & 94.2\\
+Repetición/svm & Toxoplasmosis & Completa-22 & inactiva & 564 & 87.8 & 84.0 & 90.1 & 85.9\\
+Repetición/svm & Toxoplasmosis & Completa-22 & mixta & 171 & 61.1 & 56.1 & 94.3 & 58.5\\
+Repetición/svm & Toxoplasmosis & Completa-22 & activa & 102 & 66.7 & 70.6 & 96.8 & 68.6\\
+Repetición/svm & Toxoplasmosis & GFS & sana & 396 & 86.2 & 98.0 & 92.6 & 91.7\\
+Repetición/svm & Toxoplasmosis & GFS & inactiva & 564 & 87.8 & 75.4 & 91.2 & 81.1\\
+Repetición/svm & Toxoplasmosis & GFS & mixta & 171 & 45.6 & 48.0 & 90.8 & 46.7\\
+Repetición/svm & Toxoplasmosis & GFS & activa & 102 & 62.2 & 72.5 & 96.0 & 67.0\\
+Repetición/svm & Toxoplasmosis & Individual & sana & 396 & 81.9 & 98.2 & 89.7 & 89.3\\
+Repetición/svm & Toxoplasmosis & Individual & inactiva & 564 & 88.9 & 67.0 & 93.0 & 76.4\\
+Repetición/svm & Toxoplasmosis & Individual & mixta & 171 & 40.5 & 43.9 & 89.6 & 42.1\\
+Repetición/svm & Toxoplasmosis & Individual & activa & 102 & 54.7 & 79.4 & 94.1 & 64.8\\
+Familias/svm & Glaucoma & Completa-22 & avanzado & 1401 & 85.2 & 91.9 & 93.0 & 88.4\\
+Familias/svm & Glaucoma & Completa-22 & temprano & 855 & 67.8 & 69.4 & 92.5 & 68.6\\
+Familias/svm & Glaucoma & Completa-22 & control & 2352 & 93.6 & 88.5 & 93.7 & 91.0\\
+Familias/svm & Glaucoma & Preentrenados-16 & avanzado & 1401 & 83.6 & 91.1 & 92.2 & 87.2\\
+Familias/svm & Glaucoma & Preentrenados-16 & temprano & 855 & 64.3 & 64.3 & 91.9 & 64.3\\
+Familias/svm & Glaucoma & Preentrenados-16 & control & 2352 & 92.5 & 87.6 & 92.6 & 90.0\\
+Familias/svm & Toxoplasmosis & Completa-22 & sana & 396 & 90.2 & 98.0 & 95.0 & 93.9\\
+Familias/svm & Toxoplasmosis & Completa-22 & inactiva & 564 & 87.5 & 83.5 & 90.0 & 85.5\\
+Familias/svm & Toxoplasmosis & Completa-22 & mixta & 171 & 60.1 & 55.6 & 94.1 & 57.8\\
+Familias/svm & Toxoplasmosis & Completa-22 & activa & 102 & 67.3 & 70.6 & 96.9 & 68.9\\
+Familias/svm & Toxoplasmosis & Preentrenados-16 & sana & 396 & 90.6 & 97.5 & 95.2 & 93.9\\
+Familias/svm & Toxoplasmosis & Preentrenados-16 & inactiva & 564 & 85.6 & 81.2 & 88.5 & 83.3\\
+Familias/svm & Toxoplasmosis & Preentrenados-16 & mixta & 171 & 52.1 & 50.9 & 92.5 & 51.5\\
+Familias/svm & Toxoplasmosis & Preentrenados-16 & activa & 102 & 64.8 & 66.7 & 96.7 & 65.7\\
+RETFound/svm & Glaucoma & Completa-22 & avanzado & 1401 & 85.1 & 92.6 & 92.9 & 88.7\\
+RETFound/svm & Glaucoma & Completa-22 & temprano & 855 & 69.3 & 69.0 & 93.0 & 69.2\\
+RETFound/svm & Glaucoma & Completa-22 & control & 2352 & 93.5 & 88.7 & 93.5 & 91.0\\
+RETFound/svm & Glaucoma & Completa-23 & avanzado & 1401 & 85.1 & 92.7 & 92.9 & 88.7\\
+RETFound/svm & Glaucoma & Completa-23 & temprano & 855 & 68.8 & 68.9 & 92.9 & 68.8\\
+RETFound/svm & Glaucoma & Completa-23 & control & 2352 & 93.5 & 88.5 & 93.6 & 90.9\\
+RETFound/svm & Glaucoma & DINOv2-L & avanzado & 1401 & 77.2 & 81.7 & 89.4 & 79.4\\
+RETFound/svm & Glaucoma & DINOv2-L & temprano & 855 & 44.9 & 62.6 & 82.5 & 52.3\\
+RETFound/svm & Glaucoma & DINOv2-L & control & 2352 & 93.3 & 76.7 & 94.2 & 84.2\\
+RETFound/svm & Glaucoma & Preentrenados-16 & avanzado & 1401 & 83.7 & 91.2 & 92.2 & 87.3\\
+RETFound/svm & Glaucoma & Preentrenados-16 & temprano & 855 & 64.4 & 62.9 & 92.1 & 63.7\\
+RETFound/svm & Glaucoma & Preentrenados-16 & control & 2352 & 92.3 & 88.1 & 92.3 & 90.2\\
+RETFound/svm & Glaucoma & RETFound & avanzado & 1401 & 76.7 & 88.0 & 88.3 & 82.0\\
+RETFound/svm & Glaucoma & RETFound & temprano & 855 & 42.1 & 63.6 & 80.1 & 50.7\\
+RETFound/svm & Glaucoma & RETFound & control & 2352 & 96.0 & 69.7 & 96.9 & 80.7\\
+RETFound/svm & Toxoplasmosis & Completa-22 & sana & 396 & 90.6 & 97.2 & 95.2 & 93.8\\
+RETFound/svm & Toxoplasmosis & Completa-22 & inactiva & 564 & 86.9 & 83.7 & 89.4 & 85.3\\
+RETFound/svm & Toxoplasmosis & Completa-22 & mixta & 171 & 60.0 & 56.1 & 94.0 & 58.0\\
+RETFound/svm & Toxoplasmosis & Completa-22 & activa & 102 & 69.5 & 71.6 & 97.2 & 70.5\\
+RETFound/svm & Toxoplasmosis & Completa-23 & sana & 396 & 90.2 & 97.5 & 95.0 & 93.7\\
+RETFound/svm & Toxoplasmosis & Completa-23 & inactiva & 564 & 87.1 & 83.9 & 89.5 & 85.5\\
+RETFound/svm & Toxoplasmosis & Completa-23 & mixta & 171 & 59.9 & 55.0 & 94.1 & 57.3\\
+RETFound/svm & Toxoplasmosis & Completa-23 & activa & 102 & 68.6 & 70.6 & 97.1 & 69.6\\
+RETFound/svm & Toxoplasmosis & DINOv2-L & sana & 396 & 90.2 & 97.2 & 95.0 & 93.6\\
+RETFound/svm & Toxoplasmosis & DINOv2-L & inactiva & 564 & 88.0 & 76.4 & 91.2 & 81.8\\
+RETFound/svm & Toxoplasmosis & DINOv2-L & mixta & 171 & 42.4 & 50.3 & 89.0 & 46.0\\
+RETFound/svm & Toxoplasmosis & DINOv2-L & activa & 102 & 61.1 & 67.6 & 96.1 & 64.2\\
+RETFound/svm & Toxoplasmosis & Preentrenados-16 & sana & 396 & 90.6 & 97.2 & 95.2 & 93.8\\
+RETFound/svm & Toxoplasmosis & Preentrenados-16 & inactiva & 564 & 85.9 & 83.2 & 88.5 & 84.5\\
+RETFound/svm & Toxoplasmosis & Preentrenados-16 & mixta & 171 & 54.4 & 50.3 & 93.2 & 52.3\\
+RETFound/svm & Toxoplasmosis & Preentrenados-16 & activa & 102 & 63.5 & 64.7 & 96.6 & 64.1\\
+RETFound/svm & Toxoplasmosis & RETFound & sana & 396 & 77.2 & 90.7 & 87.3 & 83.4\\
+RETFound/svm & Toxoplasmosis & RETFound & inactiva & 564 & 80.6 & 57.6 & 88.3 & 67.2\\
+RETFound/svm & Toxoplasmosis & RETFound & mixta & 171 & 36.4 & 44.4 & 87.5 & 40.0\\
+RETFound/svm & Toxoplasmosis & RETFound & activa & 102 & 44.2 & 67.6 & 92.3 & 53.5\\
+\bottomrule
+\end{longtable}
+}
+Prec., Sens., Esp. y F1 se expresan en porcentaje de la matriz agrupada.
+La sensibilidad media por pliegue del artículo puede diferir de la sensibilidad de esta matriz agrupada.
+\section{Matrices}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_original__DeepDRiD__resmlp__complete22.png}
+\caption{DeepDRiD, resmlp, Completa-22, predicciones originales de C. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_original__DeepDRiD__resmlp__gfs.png}
+\caption{DeepDRiD, resmlp, GFS, predicciones originales de C. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_original__DeepDRiD__resmlp__individual.png}
+\caption{DeepDRiD, resmlp, Individual, predicciones originales de C. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_original__DeepDRiD__svm__complete22.png}
+\caption{DeepDRiD, svm, Completa-22, predicciones originales de C. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_original__DeepDRiD__svm__gfs.png}
+\caption{DeepDRiD, svm, GFS, predicciones originales de C. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_original__DeepDRiD__svm__individual.png}
+\caption{DeepDRiD, svm, Individual, predicciones originales de C. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__HVDGlaucoma__resmlp__complete22.png}
+\caption{Glaucoma, resmlp, Completa-22, repetición independiente. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__HVDGlaucoma__resmlp__gfs.png}
+\caption{Glaucoma, resmlp, GFS, repetición independiente. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__HVDGlaucoma__resmlp__individual.png}
+\caption{Glaucoma, resmlp, Individual, repetición independiente. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__HVDGlaucoma__svm__complete22.png}
+\caption{Glaucoma, svm, Completa-22, repetición independiente. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__HVDGlaucoma__svm__gfs.png}
+\caption{Glaucoma, svm, GFS, repetición independiente. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__HVDGlaucoma__svm__individual.png}
+\caption{Glaucoma, svm, Individual, repetición independiente. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__OcularToxoplasmosis__resmlp__complete22.png}
+\caption{Toxoplasmosis, resmlp, Completa-22, repetición independiente. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__OcularToxoplasmosis__resmlp__gfs.png}
+\caption{Toxoplasmosis, resmlp, GFS, repetición independiente. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__OcularToxoplasmosis__resmlp__individual.png}
+\caption{Toxoplasmosis, resmlp, Individual, repetición independiente. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__OcularToxoplasmosis__svm__complete22.png}
+\caption{Toxoplasmosis, svm, Completa-22, repetición independiente. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__OcularToxoplasmosis__svm__gfs.png}
+\caption{Toxoplasmosis, svm, GFS, repetición independiente. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{medical_repeat__OcularToxoplasmosis__svm__individual.png}
+\caption{Toxoplasmosis, svm, Individual, repetición independiente. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{originalnorm_refit__HVDGlaucoma__svm__pretrained16.png}
+\caption{Glaucoma, svm, Preentrenados-16, reajuste, L2 por bloque. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{originalnorm_refit__HVDGlaucoma__svm__complete22.png}
+\caption{Glaucoma, svm, Completa-22, reajuste, L2 por bloque. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{originalnorm_refit__OcularToxoplasmosis__svm__pretrained16.png}
+\caption{Toxoplasmosis, svm, Preentrenados-16, reajuste, L2 por bloque. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{originalnorm_refit__OcularToxoplasmosis__svm__complete22.png}
+\caption{Toxoplasmosis, svm, Completa-22, reajuste, L2 por bloque. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__HVDGlaucoma__svm__retfound.png}
+\caption{Glaucoma, svm, RETFound, reajuste RETFound. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__HVDGlaucoma__svm__dinov2_l.png}
+\caption{Glaucoma, svm, DINOv2-L, reajuste RETFound. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__HVDGlaucoma__svm__pretrained16.png}
+\caption{Glaucoma, svm, Preentrenados-16, reajuste RETFound. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__HVDGlaucoma__svm__complete22.png}
+\caption{Glaucoma, svm, Completa-22, reajuste RETFound. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__HVDGlaucoma__svm__complete23.png}
+\caption{Glaucoma, svm, Completa-23, reajuste RETFound. Denominador: 4608 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__OcularToxoplasmosis__svm__retfound.png}
+\caption{Toxoplasmosis, svm, RETFound, reajuste RETFound. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__OcularToxoplasmosis__svm__dinov2_l.png}
+\caption{Toxoplasmosis, svm, DINOv2-L, reajuste RETFound. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__OcularToxoplasmosis__svm__pretrained16.png}
+\caption{Toxoplasmosis, svm, Preentrenados-16, reajuste RETFound. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__OcularToxoplasmosis__svm__complete22.png}
+\caption{Toxoplasmosis, svm, Completa-22, reajuste RETFound. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{retfound_refit__OcularToxoplasmosis__svm__complete23.png}
+\caption{Toxoplasmosis, svm, Completa-23, reajuste RETFound. Denominador: 1233 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_b_originalnorm__DeepDRiD__svm__pretrained16.png}
+\caption{DeepDRiD, svm, Preentrenados-16, DeepDRiD B exploratorio. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_b_originalnorm__DeepDRiD__svm__complete22.png}
+\caption{DeepDRiD, svm, Completa-22, DeepDRiD B exploratorio. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_b_originalnorm__DeepDRiD__svm__dinov2_l.png}
+\caption{DeepDRiD, svm, DINOv2-L, DeepDRiD B exploratorio. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_b_retfound__DeepDRiD__svm__retfound.png}
+\caption{DeepDRiD, svm, RETFound, DeepDRiD B, corrida RETFound. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_b_retfound__DeepDRiD__svm__dinov2_l.png}
+\caption{DeepDRiD, svm, DINOv2-L, DeepDRiD B, corrida RETFound. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_b_retfound__DeepDRiD__svm__pretrained16.png}
+\caption{DeepDRiD, svm, Preentrenados-16, DeepDRiD B, corrida RETFound. Denominador: 400 predicciones.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{deepdrid_b_retfound__DeepDRiD__svm__complete22.png}
+\caption{DeepDRiD, svm, Completa-22, DeepDRiD B, corrida RETFound. Denominador: 400 predicciones.}
+\end{figure}
+\end{document}

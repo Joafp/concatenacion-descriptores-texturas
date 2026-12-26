@@ -1,0 +1,23 @@
+bloque,identificador_pesos,transformacion,salida,dimension,codigo_referencia
+lbp,No aplica,"Gris 256×256 bilineal; LBP uniforme (P,R)=(8,1),(16,2),(24,3)",Histogramas concatenados,54,src/01_extract_features.py | src/time_extraction.py
+drlbp,No aplica,Gris 256×256 bilineal; rotaciones 0–315° cada 45°; LBP ror P=8 R=1,Histogramas concatenados,80,src/01_extract_features.py | src/time_extraction.py
+gabor,No aplica,"Gris 256×256 bilineal; frecuencias 0.1,0.2,0.4,0.8; seis orientaciones",Media y desviación de respuesta real,48,src/01_extract_features.py | src/time_extraction.py
+glcm,No aplica,"Gris 256×256 bilineal; distancias 1,2,3 y ángulos 0,45,90,135°",Seis propiedades; media por ángulos,18,src/01_extract_features.py | src/time_extraction.py
+hog,No aplica,Gris 128×128 bilineal; celdas 16×16; bloques 2×2; 9 orientaciones,Vector HOG L2-Hys,1764,src/01_extract_features.py | src/time_extraction.py
+rgb_ngram_svd,No aplica,Conteos RGB n-gram impl1; hash 8192; SVD ajustada en entrenamiento; normalización L2,Proyección SVD,min(256; n de ajuste menos 1),src/rgb_ngram_descriptor.py | results/analysis/med_metodologia_1_4_20261220_v1/code/common.py
+vgg16,vgg16.tv_in1k,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,4096,src/01_extract_features.py | src/time_extraction.py
+resnet50,resnet50.a1_in1k,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,2048,src/01_extract_features.py | src/time_extraction.py
+resnet101,resnet101.a1_in1k,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,2048,src/01_extract_features.py | src/time_extraction.py
+densenet121,densenet121.tv_in1k,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,1024,src/01_extract_features.py | src/time_extraction.py
+efficientnet_b0,efficientnet_b0.ra_in1k,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,1280,src/01_extract_features.py | src/time_extraction.py
+convnext_v2_t,convnextv2_tiny.fcmae_ft_in22k_in1k,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,768,src/01_extract_features.py | src/time_extraction.py
+vit_b16,google/vit-base-patch16-224,RGB; AutoImageProcessor del modelo,pooler_output si existe; en otro caso token 0,768,src/01_extract_features.py | src/time_extraction.py
+deit_s,facebook/deit-small-patch16-224,RGB; AutoImageProcessor del modelo,pooler_output si existe; en otro caso token 0,384,src/01_extract_features.py | src/time_extraction.py
+swin_t,microsoft/swin-tiny-patch4-window7-224,RGB; AutoImageProcessor del modelo,pooler_output si existe; en otro caso token 0,768,src/01_extract_features.py | src/time_extraction.py
+eva02_base,eva02_base_patch14_224,RGB; create_transform de timm en evaluación,Salida timm con num_classes=0,768,src/extract_sota_2024.py | src/time_extraction.py
+dinov2_small,vit_small_patch14_dinov2.lvd142m,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,384,src/01_extract_features.py | src/time_extraction.py
+dinov2,vit_base_patch14_dinov2.lvd142m,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,768,src/01_extract_features.py | src/time_extraction.py
+dinov2_large,vit_large_patch14_dinov2.lvd142m,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,1024,src/01_extract_features.py | src/time_extraction.py
+mae_base,facebook/vit-mae-base,RGB; Resize 224×224; ToTensor y normalización del processor,pooler_output si existe; en otro caso token 0,768,src/extract_sota_2024.py | src/time_extraction.py
+siglip_base,google/siglip-base-patch16-224,RGB; Resize 224×224; ToTensor y normalización del processor,pooler_output si existe; en otro caso token 0,768,src/extract_sota_2024.py | src/time_extraction.py
+beitv2_base,beitv2_base_patch16_224.in1k_ft_in22k_in1k,RGB; Resize y CenterCrop según configuración timm; ToTensor y Normalize,Salida timm con num_classes=0,768,src/extract_beitv2_extension.py | src/01_extract_features.py

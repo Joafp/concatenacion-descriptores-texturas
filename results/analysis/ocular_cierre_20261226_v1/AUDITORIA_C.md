@@ -1,0 +1,102 @@
+# Extremos de C en validación interna
+
+C se eligió en {0,01; 0,1; 1; 10; 100} por el mayor macro-F1 medio interno.
+El empate prefiere el menor C. Un valor en el borde no demuestra un óptimo global.
+Meseta: al menos dos valores de C a menos de 0.001 del máximo interno.
+No se usó la prueba para elegir C. DeepDRiD A→B permanece exploratorio. Set-C no se reabrió.
+
+| Campaña | Colección | Familia | n | C=0,01 | C=100 | meseta | máximo único |
+|---|---|---|---:|---:|---:|---:|---:|
+| doble_l2 | HVDGlaucoma | auto6 | 15 | 0 | 12 | 0 | 15 |
+| doble_l2 | HVDGlaucoma | classic6 | 15 | 0 | 3 | 1 | 15 |
+| doble_l2 | HVDGlaucoma | cnn6 | 15 | 0 | 10 | 0 | 15 |
+| doble_l2 | HVDGlaucoma | complete22 | 15 | 0 | 7 | 2 | 15 |
+| doble_l2 | HVDGlaucoma | dinov2_b | 15 | 0 | 12 | 3 | 15 |
+| doble_l2 | HVDGlaucoma | dinov2_l | 15 | 0 | 12 | 2 | 15 |
+| doble_l2 | HVDGlaucoma | pretrained16 | 15 | 0 | 12 | 1 | 15 |
+| doble_l2 | HVDGlaucoma | transformer4 | 15 | 0 | 8 | 2 | 15 |
+| doble_l2 | OcularToxoplasmosis | auto6 | 15 | 0 | 8 | 3 | 15 |
+| doble_l2 | OcularToxoplasmosis | classic6 | 15 | 0 | 14 | 0 | 15 |
+| doble_l2 | OcularToxoplasmosis | cnn6 | 15 | 0 | 7 | 0 | 15 |
+| doble_l2 | OcularToxoplasmosis | complete22 | 15 | 0 | 6 | 0 | 15 |
+| doble_l2 | OcularToxoplasmosis | dinov2_b | 15 | 0 | 7 | 0 | 15 |
+| doble_l2 | OcularToxoplasmosis | dinov2_l | 15 | 0 | 8 | 0 | 15 |
+| doble_l2 | OcularToxoplasmosis | pretrained16 | 15 | 0 | 3 | 1 | 15 |
+| doble_l2 | OcularToxoplasmosis | transformer4 | 15 | 0 | 5 | 1 | 15 |
+| l2_bloque | HVDGlaucoma | auto6 | 15 | 0 | 0 | 2 | 15 |
+| l2_bloque | HVDGlaucoma | classic6 | 15 | 0 | 0 | 0 | 15 |
+| l2_bloque | HVDGlaucoma | cnn6 | 15 | 0 | 1 | 1 | 15 |
+| l2_bloque | HVDGlaucoma | complete22 | 15 | 0 | 1 | 2 | 15 |
+| l2_bloque | HVDGlaucoma | dinov2_b | 15 | 0 | 12 | 2 | 15 |
+| l2_bloque | HVDGlaucoma | dinov2_l | 15 | 0 | 12 | 2 | 15 |
+| l2_bloque | HVDGlaucoma | pretrained16 | 15 | 0 | 1 | 1 | 15 |
+| l2_bloque | HVDGlaucoma | transformer4 | 15 | 0 | 1 | 0 | 15 |
+| l2_bloque | OcularToxoplasmosis | auto6 | 15 | 0 | 7 | 1 | 15 |
+| l2_bloque | OcularToxoplasmosis | classic6 | 15 | 0 | 6 | 0 | 15 |
+| l2_bloque | OcularToxoplasmosis | cnn6 | 15 | 0 | 4 | 2 | 15 |
+| l2_bloque | OcularToxoplasmosis | complete22 | 15 | 0 | 0 | 1 | 15 |
+| l2_bloque | OcularToxoplasmosis | dinov2_b | 15 | 0 | 8 | 0 | 15 |
+| l2_bloque | OcularToxoplasmosis | dinov2_l | 15 | 0 | 8 | 1 | 15 |
+| l2_bloque | OcularToxoplasmosis | pretrained16 | 15 | 0 | 1 | 1 | 15 |
+| l2_bloque | OcularToxoplasmosis | transformer4 | 15 | 0 | 6 | 0 | 15 |
+| sin_l2 | HVDGlaucoma | auto6 | 15 | 10 | 0 | 3 | 15 |
+| sin_l2 | HVDGlaucoma | classic6 | 15 | 5 | 2 | 4 | 15 |
+| sin_l2 | HVDGlaucoma | cnn6 | 15 | 11 | 0 | 4 | 15 |
+| sin_l2 | HVDGlaucoma | complete22 | 15 | 4 | 2 | 5 | 15 |
+| sin_l2 | HVDGlaucoma | dinov2_b | 15 | 14 | 0 | 0 | 15 |
+| sin_l2 | HVDGlaucoma | dinov2_l | 15 | 15 | 0 | 1 | 15 |
+| sin_l2 | HVDGlaucoma | pretrained16 | 15 | 10 | 0 | 2 | 15 |
+| sin_l2 | HVDGlaucoma | transformer4 | 15 | 13 | 0 | 1 | 15 |
+| sin_l2 | OcularToxoplasmosis | auto6 | 15 | 4 | 0 | 4 | 15 |
+| sin_l2 | OcularToxoplasmosis | classic6 | 15 | 15 | 0 | 15 | 0 |
+| sin_l2 | OcularToxoplasmosis | cnn6 | 15 | 4 | 1 | 2 | 15 |
+| sin_l2 | OcularToxoplasmosis | complete22 | 15 | 15 | 0 | 15 | 0 |
+| sin_l2 | OcularToxoplasmosis | dinov2_b | 15 | 6 | 3 | 1 | 15 |
+| sin_l2 | OcularToxoplasmosis | dinov2_l | 15 | 7 | 2 | 2 | 15 |
+| sin_l2 | OcularToxoplasmosis | pretrained16 | 15 | 6 | 0 | 1 | 15 |
+| sin_l2 | OcularToxoplasmosis | transformer4 | 15 | 7 | 0 | 2 | 15 |
+| retfound_l2_bloque | HVDGlaucoma | complete22 | 15 | 0 | 0 | 3 | 15 |
+| retfound_l2_bloque | HVDGlaucoma | complete23 | 15 | 0 | 0 | 2 | 15 |
+| retfound_l2_bloque | HVDGlaucoma | dinov2_b | 15 | 0 | 13 | 3 | 15 |
+| retfound_l2_bloque | HVDGlaucoma | dinov2_l | 15 | 0 | 11 | 4 | 15 |
+| retfound_l2_bloque | HVDGlaucoma | pretrained16 | 15 | 0 | 1 | 2 | 15 |
+| retfound_l2_bloque | HVDGlaucoma | pretrained17 | 15 | 0 | 2 | 4 | 15 |
+| retfound_l2_bloque | HVDGlaucoma | retfound | 15 | 0 | 12 | 0 | 15 |
+| retfound_l2_bloque | OcularToxoplasmosis | complete22 | 15 | 0 | 0 | 1 | 15 |
+| retfound_l2_bloque | OcularToxoplasmosis | complete23 | 15 | 0 | 1 | 0 | 15 |
+| retfound_l2_bloque | OcularToxoplasmosis | dinov2_b | 15 | 0 | 8 | 0 | 15 |
+| retfound_l2_bloque | OcularToxoplasmosis | dinov2_l | 15 | 0 | 10 | 1 | 15 |
+| retfound_l2_bloque | OcularToxoplasmosis | pretrained16 | 15 | 0 | 1 | 1 | 15 |
+| retfound_l2_bloque | OcularToxoplasmosis | pretrained17 | 15 | 0 | 0 | 0 | 15 |
+| retfound_l2_bloque | OcularToxoplasmosis | retfound | 15 | 0 | 14 | 1 | 15 |
+| deepdrid_doble_l2 | DeepDRiD-A | auto6 | 1 | 0 | 1 | 0 | 1 |
+| deepdrid_doble_l2 | DeepDRiD-A | classic6 | 1 | 0 | 0 | 1 | 1 |
+| deepdrid_doble_l2 | DeepDRiD-A | cnn6 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_doble_l2 | DeepDRiD-A | complete22 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_doble_l2 | DeepDRiD-A | dinov2_b | 1 | 0 | 0 | 1 | 1 |
+| deepdrid_doble_l2 | DeepDRiD-A | dinov2_l | 1 | 0 | 1 | 1 | 1 |
+| deepdrid_doble_l2 | DeepDRiD-A | pretrained16 | 1 | 0 | 0 | 1 | 1 |
+| deepdrid_doble_l2 | DeepDRiD-A | transformer4 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_l2_bloque | DeepDRiD-A | auto6 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_l2_bloque | DeepDRiD-A | classic6 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_l2_bloque | DeepDRiD-A | cnn6 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_l2_bloque | DeepDRiD-A | complete22 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_l2_bloque | DeepDRiD-A | dinov2_b | 1 | 0 | 0 | 1 | 1 |
+| deepdrid_l2_bloque | DeepDRiD-A | dinov2_l | 1 | 0 | 1 | 0 | 1 |
+| deepdrid_l2_bloque | DeepDRiD-A | pretrained16 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_l2_bloque | DeepDRiD-A | transformer4 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_sin_l2 | DeepDRiD-A | auto6 | 1 | 1 | 0 | 0 | 1 |
+| deepdrid_sin_l2 | DeepDRiD-A | classic6 | 1 | 1 | 0 | 1 | 0 |
+| deepdrid_sin_l2 | DeepDRiD-A | cnn6 | 1 | 1 | 0 | 0 | 1 |
+| deepdrid_sin_l2 | DeepDRiD-A | complete22 | 1 | 1 | 0 | 1 | 0 |
+| deepdrid_sin_l2 | DeepDRiD-A | dinov2_b | 1 | 1 | 0 | 0 | 1 |
+| deepdrid_sin_l2 | DeepDRiD-A | dinov2_l | 1 | 1 | 0 | 0 | 1 |
+| deepdrid_sin_l2 | DeepDRiD-A | pretrained16 | 1 | 0 | 0 | 1 | 1 |
+| deepdrid_sin_l2 | DeepDRiD-A | transformer4 | 1 | 1 | 0 | 0 | 1 |
+| deepdrid_retfound | DeepDRiD-A | complete22 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_retfound | DeepDRiD-A | complete23 | 1 | 0 | 0 | 1 | 1 |
+| deepdrid_retfound | DeepDRiD-A | dinov2_b | 1 | 0 | 0 | 1 | 1 |
+| deepdrid_retfound | DeepDRiD-A | dinov2_l | 1 | 0 | 1 | 0 | 1 |
+| deepdrid_retfound | DeepDRiD-A | pretrained16 | 1 | 0 | 0 | 0 | 1 |
+| deepdrid_retfound | DeepDRiD-A | pretrained17 | 1 | 0 | 0 | 1 | 1 |
+| deepdrid_retfound | DeepDRiD-A | retfound | 1 | 0 | 1 | 1 | 1 |

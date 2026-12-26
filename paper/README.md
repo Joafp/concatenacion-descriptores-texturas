@@ -19,3 +19,7 @@ El título y el recorrido Top-k directo → optimización por margen se conserva
 Compilación desde paper:
 
     ../.tools/tectonic-0.16.9/tectonic --keep-logs --keep-intermediates tesis.tex
+
+## Redacción de artículos experimentales
+
+Usar la [guía de resumen e introducción](plantillas/introduccion/README.md) y su [plantilla LaTeX](plantillas/introduccion/introduccion.tex) al preparar o revisar un artículo. Integrar los trabajos relacionados en la introducción y mantener el orden de las tres primeras oraciones del resumen indicado por el profesor. Si el título plantea la pregunta, formular el objetivo en prosa declarativa. Conservar los aportes enumerados y el recorrido por las secciones salvo que la convocatoria exija otra estructura.
