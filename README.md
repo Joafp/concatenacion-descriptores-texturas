@@ -6,7 +6,7 @@ Universidad Nacional de Asunción. Tutor: Prof. José Vázquez.
 
 ## Artículo para revisión y envío
 
-**[Leer el artículo actual de texturas · 11 páginas](carlos/articulo_breve.pdf)** · [Fuente de la edición breve](carlos/articulo_breve.tex)
+**[Leer el artículo actual de texturas · 12 páginas](carlos/articulo_breve.pdf)** · [Fuente de la edición breve](carlos/articulo_breve.tex)
 
 [Consultar el informe ampliado anterior · 36 páginas](carlos/main_topk_margen.pdf) · [Fuente de la versión ampliada](carlos/main.tex)
 
@@ -61,7 +61,7 @@ concatenación mediante el margen de un clasificador base?
 
 El protocolo principal del artículo comprende 27 condiciones de texturas con SVM. Cada pliegue interno vuelve a estimar el orden de los 22 bloques, incluidos los n-gramas RGB con SVD. El menor tamaño que maximiza el macro-F1 interno determina la entrada del clasificador conjunto. El margen se configura en entrenamiento. El estudio compara uso directo, activación por margen y activación aleatoria a igual número de consultas.
 
-La [Tabla 1 y sus datos](docs/topk_adaptativo/estatica_medias.csv) comparan los cinco controles estáticos y el uso directo adaptativo sobre las mismas 27 particiones. Top-g toma los primeros g descriptores, donde g es el tamaño elegido por GFS. Top-k adaptativo determina el tamaño por validación interna. El cuarteto fijo sigue siendo exploratorio.
+La [Tabla 1 y sus datos](docs/topk_adaptativo/estatica_medias.csv) comparan los controles estáticos y el uso directo adaptativo sobre las mismas 27 particiones. Top-g toma los primeros g descriptores, donde g es el tamaño elegido por GFS. Top-k adaptativo determina el tamaño por validación interna. El tamaño fijo de cuatro bloques se eligió con datos de prueba y ya no forma parte del artículo. Los archivos de verificación lo conservan como registro.
 
 Con el mismo peso por conjunto, Completa-22 alcanzó el 94,83 % de exactitud y Top-k directo el 94,86 % con 10,90 bloques de media. La cascada alcanzó el 94,72 % con 3,08 bloques. Las diferencias son descriptivas. La latencia se midió en una sesión con 64 pares por partición.
 

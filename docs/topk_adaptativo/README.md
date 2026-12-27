@@ -2,7 +2,7 @@
 
 La [edición breve](../../carlos/articulo_breve.pdf) distingue la selección por partición, la evaluación externa y la medición de tiempo. Estos archivos corresponden al protocolo de 22 candidatos de la metodología 1.4. La versión ampliada documenta el control de 21 candidatos y el origen del cuarteto histórico.
 
-La numeración de la tabla siguiente corresponde a la [versión ampliada](../../carlos/main_topk_margen.pdf). En la edición breve, la Figura 3 muestra las curvas y la Tabla 1 compara los cinco controles estáticos y el uso directo adaptativo en las mismas 27 particiones. Las Tablas 2, 3 y 4 presentan la selección adaptativa, el control aleatorio y la latencia. La edición breve incluye solo las 27 condiciones de texturas. En los CSV por condición se identifican mediante `family=texture`. El verificador mantiene también las 62 condiciones oculares del informe ampliado.
+La numeración de la tabla siguiente corresponde a la [versión ampliada](../../carlos/main_topk_margen.pdf). En la edición breve, la Figura 3 muestra las curvas y la Tabla 1 compara cuatro controles estáticos y el uso directo adaptativo en las mismas 27 particiones. Las Tablas 2, 3 y 4 presentan la selección adaptativa, el control aleatorio y la latencia. La edición breve incluye solo las 27 condiciones de texturas. En los CSV por condición se identifican mediante `family=texture`. El verificador mantiene también las 62 condiciones oculares del informe ampliado.
 
 ## Cómo comprobar las cifras
 
@@ -13,7 +13,7 @@ Desde la raíz del repositorio, con Python 3.9 o posterior y su biblioteca está
 
 El primer programa comprueba las huellas de los CSV, las 89 condiciones, las 1.958 puntuaciones internas y los 5.696 pares de llamadas. El cálculo utiliza métricas agregadas. La ejecución no entrena clasificadores ni requiere GPU.
 
-El segundo programa reconstruye la comparación estática de la Tabla 1 del artículo breve a partir de las [135 filas por método y partición](estatica_texturas.csv) y la selección adaptativa. El [resumen por conjunto](estatica_medias.csv) incluye exactitud, macro-F1, número de bloques y diferencias antes del redondeo. En el CSV, `topk` es Top-g a igual tamaño que GFS y `adaptive_direct` es la concatenación elegida por validación anidada. La fila Top-4 usa el tamaño histórico en la repetición de 27 particiones.
+El segundo programa reconstruye la comparación estática de la Tabla 1 del artículo breve a partir de las [135 filas por método y partición](estatica_texturas.csv) y la selección adaptativa. El [resumen por conjunto](estatica_medias.csv) incluye exactitud, macro-F1, número de bloques y diferencias antes del redondeo. En el CSV, `topk` es Top-g a igual tamaño que GFS y `adaptive_direct` es la concatenación elegida por validación anidada. La columna `top4` conserva el tamaño histórico de cuatro bloques, elegido con datos de prueba. El artículo ya no incluye ese control.
 
 La auditoría local de controles_repro_20261222_v1 cerró el 23 de diciembre con 159.920 predicciones de cinco métodos y las mismas 31.984 observaciones por método. Se contrastaron identificadores y etiquetas con las predicciones de la ruta directa adaptativa. El verificador público trabaja sobre las métricas agregadas. Las huellas de los archivos de origen sirven para cotejar copias locales. Las predicciones por imagen no se incluyen.
 

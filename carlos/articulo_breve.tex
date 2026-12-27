@@ -260,7 +260,7 @@ Cada partición externa reserva una prueba. La validación interna utiliza hasta
 
 El pliegue interno excluido sirve para evaluar cada uno de los 22 prefijos. Sus imágenes no intervienen en el orden de ese pliegue. El tamaño elegido es el menor $k$ que alcanza el máximo macro-F1 medio de validación.
 
-El análisis de rendimientos decrecientes utiliza las curvas de validación interna de las 27 particiones de texturas. Para cada tamaño $k$, el análisis promedia primero el macro-F1 entre particiones de un mismo conjunto. El segundo promedio abarca los seis conjuntos. El recuento indica en cuántas particiones el primer descenso estricto se produjo al pasar de cuatro a cinco bloques. Este análisis descriptivo se realizó después de la selección. Su resultado no modificó el tamaño elegido en ninguna partición.
+El análisis de rendimientos decrecientes utiliza las curvas de validación interna de las 27 particiones de texturas. Para cada tamaño $k$, el análisis promedia primero el macro-F1 entre particiones de un mismo conjunto. El segundo promedio abarca los seis conjuntos. El recuento indica en cuántas particiones el macro-F1 bajó antes de alcanzar su máximo. Este análisis descriptivo se realizó después de la selección. Su resultado no modificó el tamaño elegido en ninguna partición.
 
 Las etapas iniciales candidatas usan ResNet-50, SigLIP-B, BEiTv2-B o ConvNeXt V2-T. Cada candidata se evalúa con los cuantiles 0,25, 0,50 y 0,75 de sus márgenes fuera de pliegue. Una cascada es admisible si su macro-F1 interno agregado queda a lo sumo 0,005 por debajo del uso directo.
 
@@ -281,9 +281,9 @@ El control aleatorio de texturas asigna uniformemente el mismo número de consul
 
 Cada condición combina una partición externa y una configuración de evaluación. DTD tiene diez particiones oficiales \citep{cimpoi2014dtd}. En ellas, las imágenes de entrenamiento y validación forman el grupo de selección interna. Ese grupo excluye los duplicados de las imágenes de prueba. FMD \citep{sharan2013fmd} y Soil usan cinco pliegues estratificados y agrupados con semilla 42. Soil comprende 1.140 imágenes originales de la versión 1 de una colección pública de suelos \citep{ai4alab2025soil,sheth2025soil}. Este conjunto excluye las imágenes generadas con CycleGAN y los duplicados exactos. Las familias de archivos se agrupan en las particiones. CUReT \citep{varma2003filter} aporta un subconjunto en gris con 61 clases y 92 condiciones de captura comunes. La alternancia de los identificadores de captura produce dos mitades complementarias de 46 condiciones. Outex es un marco de evaluación de textura \citep{ojala2002outex}. Su protocolo TC 00013 usa 680 imágenes para entrenamiento y otras 680 para prueba. KTH-TIPS2-b se evalúa con cuatro particiones \citep{mallikarjuna2006kth,scabini2023radam}. Cada partición reserva una muestra física por clase para prueba. Las otras tres muestras forman el entrenamiento.
 
-Los cinco controles estáticos y el método adaptativo usan las mismas 27 particiones externas. En cada entrenamiento, GFS evalúa hasta ocho incorporaciones. La búsqueda se detiene tras dos incrementos consecutivos de macro-F1 inferiores a 0,001. Su resultado es el prefijo con mayor puntuación interna entre los evaluados. Top-4 conserva los cuatro primeros bloques del orden de cada partición. El valor cuatro surgió de una exploración previa de las pruebas de texturas. Por ello, su comparación es exploratoria.
+Los cuatro controles estáticos y el método adaptativo usan las mismas 27 particiones externas. En cada entrenamiento, GFS evalúa hasta ocho incorporaciones. La búsqueda se detiene tras dos incrementos consecutivos de macro-F1 inferiores a 0,001. Su resultado es el prefijo con mayor puntuación interna entre los evaluados.
 
-Todos los métodos utilizan la SVM lineal de scikit-learn con $C=1$, ponderación balanceada y un máximo de 10.000 iteraciones. El orden de los bloques y las selecciones se fijan antes de calcular las predicciones externas. La auditoría comprueba la exactitud y el macro-F1 de los cinco controles a partir de las predicciones de cada partición.
+Todos los métodos utilizan la SVM lineal de scikit-learn con $C=1$, ponderación balanceada y un máximo de 10.000 iteraciones. El orden de los bloques y las selecciones se fijan antes de calcular las predicciones externas. La auditoría comprueba la exactitud y el macro-F1 de los cuatro controles a partir de las predicciones de cada partición.
 
 La exactitud es la fracción de imágenes bien clasificadas. El macro-F1 promedia los valores F1 de las clases con igual peso. La exactitud se informa en porcentaje. Las diferencias se calculan antes del redondeo.
 
@@ -292,9 +292,9 @@ La exactitud es la fracción de imágenes bien clasificadas. El macro-F1 promedi
 \label{sec:resultados}
 
 \subsection{¿Cuántos descriptores conviene combinar?}
-En texturas, la ganancia media de macro-F1 en validación se redujo a 0,02 puntos porcentuales al pasar de cuatro a cinco descriptores. El sexto descriptor aportó una ganancia mayor, de 0,22 puntos (Figura~\ref{fig:curva-interna}). La curva media alcanzó su máximo con seis bloques (92,16\,\%), frente al 91,92\,\% con cuatro. El primer descenso de la media se produjo al añadir el séptimo bloque.
+La Figura~\ref{fig:curva-interna} muestra el macro-F1 medio de validación según el número de descriptores. La curva subió del 90,30\,\% con un bloque a un máximo del 92,16\,\% con seis. El séptimo bloque produjo el primer descenso de la media. Los tamaños mayores no recuperaron ese máximo.
 
-En siete de las 27 particiones, el primer descenso se produjo al pasar de cuatro a cinco bloques. Solo en dos de esas siete la validación eligió cuatro al comparar los 22 tamaños. En total, el procedimiento eligió cuatro en tres de las 27 particiones. Por tanto, una detención en el primer descenso puede descartar mejoras posteriores. La prueba externa conserva el tamaño elegido en cada partición, con independencia del máximo de la curva media.
+El mejor tamaño cambió entre particiones. La validación anidada eligió entre 2 y 20 bloques. Solo dos de las 27 particiones eligieron seis. En 20 particiones, el macro-F1 bajó en algún tamaño anterior al máximo. Por tanto, una detención en el primer descenso puede descartar mejoras posteriores. La prueba externa conserva el tamaño elegido en cada partición, con independencia del máximo de la curva media.
 
 \begin{figure}[pos=htbp]
 \centering
@@ -306,10 +306,10 @@ scaled y ticks=false,yticklabel style={/pgf/number format/fixed,/pgf/number form
 tick label style={font=\footnotesize},label style={font=\small},
 axis lines=left,axis line style={-},ymajorgrids=true,grid style={gray!25}]
 \addplot[thick,blue!50!black,mark=*,mark size=1.25pt] coordinates {(1,90.29551) (2,91.29282) (3,91.78198) (4,91.91850) (5,91.94076) (6,92.16268) (7,92.11103) (8,92.00860) (9,91.74304) (10,91.71665) (11,91.78740) (12,91.85985) (13,91.78054) (14,91.86203) (15,91.82555) (16,91.76708) (17,91.86309) (18,91.95361) (19,91.89007) (20,91.90399) (21,91.89751) (22,91.89793)};
-\addplot[only marks,mark=square*,mark size=2.6pt,orange!85!black] coordinates {(4,91.91850)};
+\addplot[only marks,mark=square*,mark size=2.6pt,orange!85!black] coordinates {(6,92.16268)};
 \end{axis}
 \end{tikzpicture}
-\caption{Macro-F1 de validación interna de la SVM al concatenar los primeros $k$ descriptores del orden estimado en cada pliegue. Cada conjunto de texturas recibe el mismo peso. El cuadrado identifica el tamaño histórico de cuatro bloques.}
+\caption{Macro-F1 de validación interna de la SVM al concatenar los primeros $k$ descriptores del orden estimado en cada pliegue. Cada conjunto de texturas recibe el mismo peso. El cuadrado señala el máximo de la curva media.}
 \label{fig:curva-interna}
 \end{figure}
 
@@ -322,23 +322,23 @@ La Tabla~\ref{tab:estatica} separa la elección de los bloques de la elección d
 \caption{Exactitud de la SVM (\%) sobre las mismas 27 particiones. Individual y Completa usan uno y 22 bloques. GFS y Top-$g$ usan el mismo tamaño por partición, cuya media es $\bar g$. Top-$k$ directo selecciona el tamaño por validación anidada. La última fila pondera por igual los seis conjuntos.}
 \label{tab:estatica}
 \setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
-Conjunto & $n$ & Individual & Completa & Top-4 & $\bar g$ & GFS & Top-$g$ & Top-$k$ directo \\
+Conjunto & $n$ & Individual & Completa & $\bar g$ & GFS & Top-$g$ & Top-$k$ directo \\
 \midrule
-FMD & 5 & 97,00 & 96,50 & 98,20 & 4,20 & 98,00 & 98,30 & 97,70\\
-Soil & 5 & 90,53 & 93,33 & 92,89 & 5,80 & 91,40 & 91,84 & 93,07\\
-Outex & 1 & 91,03 & 96,62 & 92,94 & 8,00 & 96,03 & 94,41 & 96,47\\
-KTH-TIPS2-b & 4 & 93,60 & 96,09 & 95,75 & 5,50 & 94,04 & 94,76 & 94,89\\
-CUReT & 2 & 99,48 & 99,89 & 99,86 & 4,50 & 99,88 & 99,89 & 99,88\\
-DTD & 10 & 84,48 & 86,54 & 87,03 & 5,90 & 87,16 & 87,14 & 87,17\\
+FMD & 5 & 97,00 & 96,50 & 4,20 & 98,00 & 98,30 & 97,70\\
+Soil & 5 & 90,53 & 93,33 & 5,80 & 91,40 & 91,84 & 93,07\\
+Outex & 1 & 91,03 & 96,62 & 8,00 & 96,03 & 94,41 & 96,47\\
+KTH-TIPS2-b & 4 & 93,60 & 96,09 & 5,50 & 94,04 & 94,76 & 94,89\\
+CUReT & 2 & 99,48 & 99,89 & 4,50 & 99,88 & 99,89 & 99,88\\
+DTD & 10 & 84,48 & 86,54 & 5,90 & 87,16 & 87,14 & 87,17\\
 \midrule
-Media & 27 & 92,69 & 94,83 & 94,44 & 5,65 & 94,42 & 94,39 & 94,86\\
+Media & 27 & 92,69 & 94,83 & 5,65 & 94,42 & 94,39 & 94,86\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Top-4 superó a Individual en los seis conjuntos. Su media quedó 0,38 puntos por debajo de Completa-22. La mayor pérdida se produjo en Outex (3,68 puntos). En ese conjunto, la validación eligió 18 bloques para el uso directo. La diferencia frente a los 22 se redujo entonces a 0,15 puntos.
+El método adaptativo directo superó a Individual en los seis conjuntos. La ventaja media fue de 2,18 puntos porcentuales. La mayor diferencia se produjo en Outex (5,44 puntos). En ese conjunto, la validación eligió 18 bloques.
 
 En promedio, la concatenación adaptativa directa obtuvo un 94,86\,\% de exactitud con 10,90 bloques y Completa-22 un 94,83\,\% con 22. El macro-F1 medio fue 0,9404 y 0,9409, respectivamente. La diferencia de exactitud favoreció al método adaptativo en FMD y DTD, y a Completa-22 en los otros cuatro conjuntos. La proximidad de las medias no demuestra equivalencia.
 \FloatBarrier
@@ -452,7 +452,7 @@ En el piloto de latencia, la cascada redujo el tiempo medio un 73,8\,\%. La exac
 
 \section*{Disponibilidad de datos y código}
 
-\textbf{Selección adaptativa.} El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/topk_adaptativo}{material de verificación} reúne las métricas de los cinco controles estáticos, las curvas internas, los resultados por condición y las mediciones agregadas del piloto.
+\textbf{Selección adaptativa.} El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/tree/main/docs/topk_adaptativo}{material de verificación} reúne las métricas de los controles estáticos, las curvas internas, los resultados por condición y las mediciones agregadas del piloto.
 
 La \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/5095398311a4759e05563f159bd7ebc6f0d828f4/carlos/revision_paper/DATA_AVAILABILITY.md}{guía de datos} identifica las colecciones de texturas. El \href{https://github.com/Joafp/concatenacion-descriptores-texturas/blob/b90062a6e399b9d87b53c677ae68375b5f6bef18/carlos/main_topk_margen.pdf}{informe ampliado} documenta los controles históricos y las adaptaciones de métodos publicados. Los archivos agregados permiten verificar las medias. La repetición de la inferencia requiere las imágenes, los pesos y el entorno de ejecución.
 
